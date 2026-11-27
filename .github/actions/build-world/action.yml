@@ -5,12 +5,12 @@ description: Test the world and build the apworld and the YAML template into dis
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v6.0.2
+    - uses: actions/checkout@v7.0.1
       with:
         repository: ArchipelagoMW/Archipelago
         ref: "0.6.8"
         path: Archipelago
-    - uses: actions/setup-python@v6.2.0
+    - uses: actions/setup-python@v7.1.0
       with:
         python-version: "3.12"
     - name: Install Archipelago
