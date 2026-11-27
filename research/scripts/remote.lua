@@ -7,12 +7,14 @@
 --                                    avec un nom, photo mémoire à la dernière image enfoncée
 --   wait <images>              laisser tourner le jeu n images (60 images = 1 seconde)
 --   shot <nom>                 capture d'écran -> REMOTE_DIR/<nom>.png
+--   speed <pour cent>          vitesse de l'émulation (100 = normale)
 --   dump <nom>                 photo de Main RAM -> DUMP_DIR/<nom>.bin
 --   read <adresse> <taille>    lire des octets de Main RAM (adresse en hexadécimal, ex. 0CC398)
 --   write <adresse> <octets>   écrire des octets en hexadécimal (ex. « write 0CDB80 C8 00 00 00 »)
 --   save <emplacement>         état de sauvegarde dans l'emplacement 0-9
 --   load <emplacement>         charger l'état de sauvegarde 0-9
---   touch <x> <y> <images>     toucher l'écran tactile en (x, y)
+--   touch <x> <y> <images>     toucher l'écran tactile en (x, y) — SANS EFFET dans Inazuma Eleven : utiliser
+--                              research/scripts/touch.py (souris de Windows), issue #41
 --   drag <x1> <y> <x2> [images] glisser le stylet de x1 à x2 sur la ligne y
 --   buttons                    lister les noms des boutons de la manette
 --   frame                      numéro de l'image en cours
@@ -93,6 +95,10 @@ local function run_order(words)
         end
         memory.write_bytes_as_array(tonumber(words[2], 16), bytes, DOMAIN)
         note("write " .. words[2] .. " ok")
+    elseif order == "speed" then
+        -- speed <pour cent> : vitesse de l'émulation (100 = normale, 800 = 8 fois plus vite)
+        client.speedmode(tonumber(words[2]))
+        note("speed " .. words[2] .. " ok")
     elseif order == "save" then
         savestate.saveslot(tonumber(words[2]))
         note("save " .. words[2] .. " ok")

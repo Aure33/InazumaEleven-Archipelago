@@ -76,7 +76,9 @@ Lancer BizHawk pour la recherche :
 offset « Main RAM »** (`0CAD51`, sans `02`). Traçage des accès : session `ie1_research\trace_session.luases` (télécommande +
 `trace.lua`), piloté par `research/scripts/trace.py` (adresses DS). Procédure complète : skill `ram-diff` ; carte
 mémoire : [research/ram_map.md](research/ram_map.md). États 7, 8, 9 = Claude. Les `.lua` de `research/scripts/` sont
-recopiés dans `ie1_research\` (BizHawk lit ces copies).
+recopiés dans `ie1_research\` (BizHawk lit ces copies). **Stylet** : l'ordre `touch` n'a aucun effet dans ce jeu ; utiliser
+`python3 research/scripts/touch.py tap|hold|drag …` (souris de Windows : ne pas utiliser le PC en même temps) ; marcher =
+`drag 128 85 <x> <y> <ms>` depuis le personnage. Accélérer : ordre `speed 800`.
 
 ## Leçons des deux premiers worlds (à appliquer dès le début)
 - **Sécurité des parties de l'utilisateur** : il joue sur le même PC. Ne jamais lancer d'essai pendant qu'il joue
