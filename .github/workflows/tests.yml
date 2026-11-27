@@ -14,7 +14,7 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
       - name: No game data tracked by Git
         run: tools/check_no_game_files.sh
       - uses: actions/setup-python@v6.2.0
@@ -28,7 +28,7 @@ jobs:
   world:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
         with:
           path: world
       - name: Is there a world yet?
@@ -39,7 +39,7 @@ jobs:
           else
             echo "No world yet: nothing to test."
           fi
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@v7.0.1
         if: steps.world.outputs.exists == 'true'
         with:
           repository: ArchipelagoMW/Archipelago
