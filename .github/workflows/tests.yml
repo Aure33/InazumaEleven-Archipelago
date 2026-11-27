@@ -1,9 +1,10 @@
-# Hygiene checks on every push and pull request, and the world tests against the Archipelago version it targets.
+# Hygiene checks on every pull request and push to main, and the world tests against the Archipelago version it targets.
 # The world job only runs its steps once worlds/inazuma_eleven exists (milestone M3).
 name: Tests
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
