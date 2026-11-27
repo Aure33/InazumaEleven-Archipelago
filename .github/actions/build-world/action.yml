@@ -1,0 +1,41 @@
+# Shared by dev-release.yml and release.yml: install Archipelago 0.6.8, run the world tests, then build the
+# apworld and the YAML template into $GITHUB_WORKSPACE/dist. Expects this repository checked out in "world/".
+name: Build the world
+description: Test the world and build the apworld and the YAML template into dist/.
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v6.0.2
+      with:
+        repository: ArchipelagoMW/Archipelago
+        ref: "0.6.8"
+        path: Archipelago
+    - uses: actions/setup-python@v6.2.0
+      with:
+        python-version: "3.12"
+    - name: Install Archipelago
+      shell: bash
+      working-directory: Archipelago
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r ci-requirements.txt
+        python ModuleUpdate.py --yes --force --append "WebHostLib/requirements.txt"
+        python Launcher.py --update_settings
+    - name: Add the world
+      shell: bash
+      run: ln -s "$GITHUB_WORKSPACE/world/worlds/inazuma_eleven" Archipelago/worlds/inazuma_eleven
+    - name: Tests of the world
+      shell: bash
+      working-directory: Archipelago
+      env:
+        AP_TEST_WORLDS: inazuma_eleven
+      run: pytest -n auto -q
+    - name: Build the apworld and the YAML template
+      shell: bash
+      working-directory: Archipelago
+      run: |
+        python Launcher.py "Build APWorlds" -- "Inazuma Eleven" --skip_open_folder
+        python -c "from Options import generate_yaml_templates; generate_yaml_templates('templates', False)"
+        mkdir -p "$GITHUB_WORKSPACE/dist"
+        cp build/apworlds/inazuma_eleven.apworld "$GITHUB_WORKSPACE/dist/"
+        cp "templates/Inazuma Eleven.yaml" "$GITHUB_WORKSPACE/dist/Inazuma_Eleven.yaml"
