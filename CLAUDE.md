@@ -31,7 +31,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-11-27 : #7 objets clés (C9–C13, D21) : format des scripts SSD, adresses de l'inventaire et de l'argent lues dans
   le code, 11 portes à clé, 13 objets clés abandonnés.
 - 2026-11-27 : #5 cartes (C14–C16, D22) : graphe complet des 94 cartes, zones et chapitres d'ouverture, lieux en
-  français (non officiels). Suite M1 : #6 (noms FR des techniques).
+  français (non officiels).
+- 2026-11-27 : #6 techniques (C17–C18) : 331 noms FR reliés aux codes et aux manuels. **Jalon M1 terminé** (reste #31,
+  noms anglais, qui attend l'utilisateur). Suite : jalon M2 (essais en jeu), à commencer quand l'utilisateur ne joue pas.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
