@@ -665,6 +665,73 @@ développement (`SCRIPTINFOMAP.TXT`), quand ils existent.
 | 691 | mr06b01 | ? | 334 | Scie circulaire | manuel de technique | 0 |
 | 692 | mr06b01 | ? | 12 | Barre énergétique | soin (nourriture) | 0 |
 
+## Objets clés et documents (39)
+
+Qui donne, vérifie ou retire chaque objet, d'après les scripts (constantes seulement ; scripts de débogage
+exclus) et les coffres. « Menu » = présent dans `itemsortlist.dat` (liste d'affichage du menu) : un objet
+absent du menu et que rien ne donne est sans doute du contenu abandonné (à vérifier en jeu).
+
+| N° | Nom (FR) | Menu | Donné par | Vérifié par | Retiré par |
+|---|---|---|---|---|---|
+| 36 | Magazine de foot | oui | coffre 92 (mr01i03) | — | — |
+| 37 | Note sur Yosemite | oui | script 92070400 (ch. 7) | — | — |
+| 38 | Note sur Gladstone | oui | script 92070400 (ch. 7) | — | — |
+| 39 | Note sur Builder | oui | script 92070400 (ch. 7) | — | — |
+| 41 | Scarabée | oui | — | — | — |
+| 62 | Carte magnétique n. 1 | non | — | — | — |
+| 63 | Carte magnétique n. 2 | non | — | — | — |
+| 64 | Carte magnétique n. 3 | non | — | — | — |
+| 65 | Carte magnétique n. 4 | non | — | — | — |
+| 66 | Clé mystérieuse | oui | script 92081200 (ch. 8) | — | — |
+| 67 | Clé de la salle info. | oui | script 92051400 (ch. 5) | porte mr02i08 → mr02i09 | — |
+| 68 | Clé du club de base-ball | oui | coffre 43 (mr01b05) | porte mr01b04 → mr01i12 | — |
+| 69 | Clé du club de tennis | oui | coffre 51 (mr01b06) | porte mr01b04 → mr01i13 | — |
+| 70 | Clé du club d'athlétisme | oui | script 81000350 | porte mr01b04 → mr01i14 | — |
+| 71 | Clé du club de cyclisme | oui | script 81000380 | porte mr01b04 → mr01i15 | — |
+| 72 | Clé du dojo | oui | coffre 441 (mr02b09) | porte mr01b03 → mr01i20 | — |
+| 73 | Clé du club de natation | oui | coffre 321 (mr01i26) | porte mr01b05 → mr01i25 | — |
+| 74 | Clé du gymnase | oui | coffre 403 (mr02b04) | porte mr01b06 → mr01i19 | — |
+| 75 | Clé cabane de la tour | oui | — | porte mr02b02 → mr02i11; porte mr02b91 → mr02i11 | — |
+| 76 | Clé remise du gymnase | oui | — | porte mr01i19 → mr01i30 | — |
+| 77 | Clé du hangar secret | non | — | — | — |
+| 78 | Clé du phare | non | — | — | — |
+| 81 | Carnet tactique | oui | script 92060600 (ch. 6) | — | — |
+| 82 | Magazine coquin | oui | script 92030550 (ch. 3) | — | — |
+| 83 | Etrange machine | oui | script 92040450 (ch. 4) | — | — |
+| 84 | Page déchirée | oui | script 92030250 (ch. 3) | — | script 92030910 (ch. 3) |
+| 85 | Archives de piratage | oui | script 92051600 (ch. 5); script 92051700 (ch. 5) | — | script 92051600 (ch. 5); script 92051800 (ch. 5) |
+| 86 | Note de Sonny | oui | script 92080300 (ch. 8) | — | — |
+| 87 | Preuves de Sonny | oui | script 92081020 (ch. 8) | — | — |
+| 88 | Biscuits pour daims | non | — | — | — |
+| 89 | Nectar | oui | — | — | — |
+| 90 | Grande chaussure | oui | script 97000012 | script 91010000 (ch. 1); script 91020000 (ch. 2); script 91030000 (ch. 3) ; … (12 en tout) | — |
+| 91 | Shadosaurus cimmerii | non | — | — | — |
+| 92 | Maillot Cloister | non | — | — | — |
+| 93 | Crampons fétiches | non | — | — | — |
+| 94 | Cahier caché | non | — | — | — |
+| 95 | Pendentif mystérieux | non | — | — | — |
+| 96 | Vieux badge | non | — | — | — |
+| 97 | Lunettes de soleil | oui | script 97000011 | script 91010000 (ch. 1); script 91020000 (ch. 2); script 91030000 (ch. 3) ; … (12 en tout) | — |
+
+## Portes fermées à clé (11)
+
+Objets de carte `0x4021` à 23 arguments dont le dernier est un objet ; destination = texte de
+l'instruction. Que la porte s'ouvre seulement avec la clé dans l'inventaire reste à vérifier en jeu (issue #13).
+
+| Carte | Instruction | Clé | Mène à | Coffres de la destination |
+|---|---|---|---|---|
+| mr01b03 | 26 | 72 Clé du dojo | mr01i20 | 261, 262 |
+| mr01b04 | 39 | 71 Clé du club de cyclisme | mr01i15 | 211, 212 |
+| mr01b04 | 41 | 69 Clé du club de tennis | mr01i13 | 191, 192 |
+| mr01b04 | 43 | 70 Clé du club d'athlétisme | mr01i14 | 201, 202 |
+| mr01b04 | 45 | 68 Clé du club de base-ball | mr01i12 | 181, 182 |
+| mr01b05 | 25 | 73 Clé du club de natation | mr01i25 | 311, 312 |
+| mr01b06 | 33 | 74 Clé du gymnase | mr01i19 | 251, 252, 253, 254, 255 |
+| mr01i19 | 18 | 76 Clé remise du gymnase | mr01i30 | 361, 362 |
+| mr02b02 | 32 | 75 Clé cabane de la tour | mr02i11 | 591, 592, 593, 594 |
+| mr02b91 | 32 | 75 Clé cabane de la tour | mr02i11 | 591, 592, 593, 594 |
+| mr02i08 | 11 | 67 Clé de la salle info. | mr02i09 | — |
+
 ## Objets (611)
 
 ### points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) (`0x00`, 2)
