@@ -85,3 +85,11 @@ Format : numéro — décision ou constat — raison. Les plus récentes en bas.
 | C20 | L'utilisateur a fourni la **version anglaise européenne** : `YEEP` rév. 0, SHA-1 `d55169c0b93d26b4037379d3b81a61b5404945e5`, compilée le même jour que la FR (`ROM_TIME.TXT` 10/12/03 14:13). Copie de Claude : `ie1_research\ie1_research_en.nds`. **Mêmes tables et mêmes numéros** (dossiers `en` au lieu de `fr`), mais **code différent** : ARM9 décompressé de 795 864 octets (FR 797 240), les 91 overlays diffèrent. Les adresses mémoire FR ne valent donc pas pour l'EN | Lecture des deux ROM |
 | D23 | Les noms du world (objets, équipes, techniques, étapes, zones) sont les **noms anglais officiels de `YEEP`**, colonnes « EN » de `rom_names.md` (`extract_rom_data.py --en`). Ex. Main céleste = God Hand, Main magique = Majin The Hand, Raimon = Raimon Jr High ; quelques noms anglais surprennent mais sont officiels (Cybertech = « Brainwashing », Terria = « Farm » dans les titres d'étapes) | Remplace l'hypothèse d'un guide anglais ; un seul jeu de noms, tiré de la ROM |
 | D24 | Le client acceptera aussi la ROM anglaise (issue #38, jalon M7) ; la recherche en mémoire reste faite d'abord sur la FR (la version de l'utilisateur) | La plupart des joueurs d'Archipelago auront la version anglaise |
+
+## 2026-11-27 — Outils de recherche en mémoire (issue #8)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| D25 | Outils repris d'AotS et adaptés : `research/scripts/ram_diff.py` (comparaison des photos de la télécommande), `trace.lua` + `trace.py` (traçage des accès, session `ie1_research\trace_session.luases`), skill `.claude/skills/ram-diff` ; carte mémoire dans `research/ram_map.md` | Méthodes qui ont marché sur AotS |
+| C21 | **Premier essai en jeu** (état 9 de Claude, début du ch. 1) : l'inventaire est bien à `0x020CACEC` + n° d'objet ; le traçage montre l'écriture par la fonction « ajouter » (`pc 0x0207661C`) appelée par la commande `0x404B` (`lr 0x02158424`) : le désassemblage de C10 est confirmé | Statut 🟡 dans `ram_map.md` (un essai) |
+| C22 | Pièges : les ordres `read` / `write` de la télécommande prennent un offset « Main RAM » (sans `02`) ; le clavier tactile du nom ne répond pas, A et Start suffisent (nom de la partie de Claude : « 1 ») ; la vidéo d'introduction se passe en touchant l'écran | Rencontré pendant l'essai |
