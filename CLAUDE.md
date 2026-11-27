@@ -24,7 +24,10 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   de l'histoire + 40 étapes ; techniques bloquées à tester (Tornade de feu) ; objectif = Football Frontier ; options
   plus tard. Décisions D1–D9 dans [research/decisions.md](research/decisions.md).
 - 2026-11-27 : gestion de projet en place (issue #1, D10–D18) : [ROADMAP.md](ROADMAP.md), jalons M0–M9, 26 issues,
-  kanban, modèles, CI. Prochaine étape : jalon **M1** (issues #3, #4) ; #2 (Discord) attend l'utilisateur.
+  kanban, modèles, CI. #2 (Discord) et #31 (source des noms anglais) attendent l'utilisateur ; #28/#29 (Dependabot)
+  vérifiées, à fusionner par l'utilisateur, puis #30.
+- 2026-11-27 : M1 commencé : #3 script d'extraction → [research/rom_names.md](research/rom_names.md) (C2–C4, D19–D20).
+  Suite : #4 (cases inconnues des coffres), #5 (coffre ↔ carte), #6 (noms FR des techniques), #7 (objets clés).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -38,7 +41,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   et ce fichier. Chaque changement visible par les joueurs va dans `## Unreleased` du `CHANGELOG.md`.
 - Releases : pré-version `dev` reconstruite à chaque push sur `main` (dès que `worlds/inazuma_eleven` existe) ;
   stable = tag `vX.Y.Z` égal à `world_version`. Construction commune dans `.github/actions/build-world/`.
-- Avant un commit : `tools/check_no_game_files.sh` et `uvx ruff check research/scripts tools`.
+- Avant un commit : `tools/check_no_game_files.sh`, `uvx ruff check research tools`, `research/.venv/bin/python -m pytest -q research/tests`.
+- Noms du jeu : `research/rom_names.md`, produit par `research/.venv/bin/python research/scripts/extract_rom_data.py` (ne pas l'éditer à la main).
 
 ## Environnement
 | Élément | Emplacement |
@@ -48,7 +52,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 | BizHawk | `C:\Users\Aurelien\Desktop\archipelago\BizHawk-2.11.1-win-x64\EmuHawk.exe` (cœur melonDS) |
 | ROM de l'utilisateur | `C:\Users\Aurelien\Desktop\TOUT\Jeu\SAve jeu\Rom DS\Inazuma Eleven.nds` (FR `YEEF` rév. 0, SHA-1 `7fd6dfbd…2b52`) — **jamais dans Git**, **ne jamais toucher à ses sauvegardes** |
 | Dossier de recherche (Windows) | `C:\Users\Aurelien\Desktop\archipelago\ie1_research\` : copie de la ROM `ie1_research.nds` (sa sauvegarde BizHawk et ses états sont à Claude, séparés de ceux de l'utilisateur), `remote.lua`, `test_session.luases` (télécommande + connecteur), `remote/` (ordres, captures), `dumps/` (photos de la mémoire) |
-| Outils Python de recherche | `research/.venv` du dépôt Attack of the Saiyans (ndspy, capstone) : `~/Coding/ArchipelagoRom/DragonBallZAttackoftheSaiyans-Archipelago/research/.venv/bin/python` (ou en créer un ici) |
+| Outils Python de recherche | `research/.venv` de ce dépôt (`python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt`) |
 
 BizHawk et son script Lua tournent sous **Windows** ; le BizHawk Client aussi (il ne parle au script que par
 `localhost` côté Windows). Code, tests et génération : dans WSL.

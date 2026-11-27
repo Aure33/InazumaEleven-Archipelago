@@ -30,3 +30,13 @@ Format : numéro — décision ou constat — raison. Les plus récentes en bas.
 | D16 | Versions `0.x` jusqu'à la première partie à plusieurs réussie, puis `1.0.0` | La 1.0 = utilisable par d'autres joueurs |
 | D17 | Dossier du world : `worlds/inazuma_eleven` ; nom du jeu : **`Inazuma Eleven`** | Pas de caractère interdit sous Windows (leçon D4bis d'AotS) |
 | D18 | CI : job `hygiene` (aucun fichier du jeu suivi, `ruff`) à chaque push/PR ; tests du world seulement quand `worlds/inazuma_eleven/__init__.py` existe | Les tests du world n'ont pas de sens avant M3, mais la règle « pas de ROM dans Git » vaut dès maintenant |
+
+## 2026-11-27 — Extraction des données de la ROM (issue #3)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C2 | **Encodage du texte FR** : ASCII + lettres accentuées sur un octet `0xB1`–`0xCF` (Latin-1 minuscule décalé de −0x2F, `÷` sauté : `0xC9` = ù, `0xCB` = û) + symboles et restes japonais en Shift-JIS. Aucune majuscule accentuée | 12 lettres vues dans les textes (`research/scripts/rom_text.py`, tests dans `research/tests/`) |
+| C3 | **`JinmyakuData.dat`** = les 40 étapes : u16 type, u16 numéro, u16 longueur paire, texte. Type 2 = 33 étapes d'histoire numérotées **101 à 255 dans l'ordre de l'histoire** ; chaque numéro a son objectif (« Aller voir le squat ! ») en fin de fichier (u8 numéro, u8 longueur, texte). Type 0 = 7 recrutements | Lecture de la ROM ; le numéro servira sans doute de drapeau (à vérifier, issue #11) |
+| C4 | Numéro d'un recrutement − **67** = fiche du joueur dans `unitbase.dat` (Paul Peabody 1093 → 1026…) | Vérifié sur les 7 noms |
+| D19 | `research/rom_names.md` est **produit** par `research/scripts/extract_rom_data.py` (ne pas le modifier à la main) ; le script refuse une ROM d'un autre SHA-1 et recopie les tables lues dans `research/extracted/` (ignoré) | Une seule source de vérité pour les noms du world |
+| D20 | Environnement de recherche propre au dépôt : `research/.venv` (`research/requirements.txt` : ndspy 4.2.0, capstone 5.0.9, pytest) | Ne plus dépendre du venv d'AotS |

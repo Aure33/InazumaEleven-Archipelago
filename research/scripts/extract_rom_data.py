@@ -1,0 +1,311 @@
+"""Lit dans la ROM les données utiles au world et écrit leurs noms dans research/rom_names.md.
+
+    research/.venv/bin/python research/scripts/extract_rom_data.py [ROM] [--out FICHIER] [--extract-dir DOSSIER]
+
+Seuls les noms vont dans rom_names.md (versionné). Les tables brutes lues sont recopiées dans --extract-dir
+(par défaut research/extracted/, ignoré par Git) pour les recherches suivantes.
+Formats : voir research/rom_names.md, section « Formats ».
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import struct
+from dataclasses import dataclass
+from pathlib import Path
+
+import ndspy.rom
+from rom_text import ACCENTS, SEEN_ACCENTS, cstring, decode
+
+REPO = Path(__file__).resolve().parents[2]
+DEFAULT_ROM = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/ie1_research.nds")
+EXPECTED_SHA1 = "7fd6dfbd3821b17e0f8dbbf0bcea151c659d2b52"  # FR YEEF rév. 0
+
+FILES = {
+    "item": "data_iz/logic/fr/item.dat",
+    "treasure": "data_iz/script/treasurebox.dat",
+    "games": "data_iz/logic/fr/games.dat",
+    "team_pkh": "data_iz/logic/fr/team.pkh",
+    "team_pkb": "data_iz/logic/fr/team.pkb",
+    "milestones": "data_iz/logic/fr/JinmyakuData.dat",
+    "units": "data_iz/logic/fr/unitbase.dat",
+    "scriptinfo": "data_iz/SCRIPTINFO.TXT",
+}
+
+# Catégorie = octet 33 d'une fiche d'objet. Libellés déduits des noms (hypothèses, sauf indication).
+ITEM_CATEGORIES = {
+    0x00: "inconnu",
+    0x01: "soin (boisson)",
+    0x02: "soin (nourriture)",
+    0x03: "soin (nourriture, gros)",
+    0x0B: "document",
+    0x0C: "objet clé",
+    0x0E: "formation",
+    0x0F: "manuel de technique",
+    0x11: "formation (0x11, autre type)",
+    0x15: "maillot",
+    0x16: "crampons",
+    0x17: "gants",
+    0x18: "bracelet",
+    0x19: "pendentif",
+}
+
+# Groupes de matchs (numéro de fiche de games.dat), d'après les équipes adverses ; à vérifier en jeu.
+MATCH_GROUPS = [
+    (1, 14, "histoire"),
+    (15, 19, "? (variantes de matchs d'histoire)"),
+    (20, 33, "mini-match scénarisé"),
+    (34, 53, "revanche (après-jeu)"),
+    (54, 71, "équipe spéciale (après-jeu)"),
+]
+
+ITEM_SIZE = 48
+UNIT_SIZE = 0x60
+TEAM_SIZE = 320
+TREASURE_HEADER = 16
+TREASURE_SIZE = 16
+# Recrutements de JinmyakuData.dat : numéro − 67 = fiche du joueur dans unitbase.dat (vrai pour les 7 recrues).
+RECRUIT_TO_UNIT = 67
+
+
+@dataclass
+class Item:
+    id: int
+    category: int
+    name: str
+
+
+def read_items(data: bytes) -> dict[int, Item]:
+    items: dict[int, Item] = {}
+    for i in range(1, len(data) // ITEM_SIZE):
+        base = i * ITEM_SIZE
+        name = cstring(data, base, 32)
+        if name:
+            items[i] = Item(i, data[base + 33], name)
+    return items
+
+
+def read_treasure(data: bytes) -> list[tuple[int, int, int]]:
+    """(case, objet, quantité) des cases qui contiennent un objet."""
+    count = struct.unpack_from("<I", data, 0)[0]
+    chests = []
+    for i in range(count):
+        item, quantity = struct.unpack_from("<HH", data, TREASURE_HEADER + i * TREASURE_SIZE)
+        if item:
+            chests.append((i, item, quantity))
+    return chests
+
+
+def read_teams(pkh: bytes, pkb: bytes) -> dict[int, str]:
+    count = len(pkb) // TEAM_SIZE
+    ids = struct.unpack_from(f"<{count}I", pkh, 0x30)
+    return {team_id: cstring(pkb, k * TEAM_SIZE, 32) for k, team_id in enumerate(ids)}
+
+
+def read_matches(data: bytes) -> list[tuple[int, int, int]]:
+    """(fiche, équipe adverse, octet haut du 2e mot = niveau ?) des fiches non vides."""
+    matches = []
+    for i in range(len(data) // ITEM_SIZE):
+        words = struct.unpack_from("<24H", data, i * ITEM_SIZE)
+        if words[0]:
+            matches.append((i, words[0], words[1] >> 8))
+    return matches
+
+
+def read_units(data: bytes) -> dict[int, str]:
+    return {i: cstring(data, i * UNIT_SIZE, 32) for i in range(len(data) // UNIT_SIZE)}
+
+
+_TEXT_BYTES = set(range(0x20, 0x7F)) | set(ACCENTS) | {0x0A}
+
+
+def read_milestones(data: bytes) -> tuple[list[tuple[int, int, str]], list[tuple[int, str]]]:
+    """Étapes (type, numéro, titre) et objectifs (numéro, texte) de JinmyakuData.dat.
+
+    Titres : u16 type, u16 numéro, u16 longueur (paire), texte. Type 2 = étape d'histoire (numéro 101–255),
+    type 0 = recrutement (numéro − RECRUIT_TO_UNIT = fiche du joueur dans unitbase.dat).
+    Objectifs, en fin de fichier : u8 numéro, u8 longueur, texte.
+    """
+    objectives_start = data.find(b"Il faut %s points") - 2
+    titles = []
+    i = 4
+    while i < objectives_start - 2:
+        length = struct.unpack_from("<H", data, i)[0]
+        body = data[i + 2:i + 2 + length].rstrip(b"\0")
+        if (4 <= length <= 64 and len(body) >= length - 1 and all(c in _TEXT_BYTES for c in body)
+                and sum(chr(c).isalpha() for c in body) > 3):
+            kind, number = struct.unpack_from("<HH", data, i - 4)
+            titles.append((kind, number, decode(body)))
+            i += 2 + length
+        else:
+            i += 2
+    objectives = []
+    i = objectives_start
+    while i + 2 <= len(data) and data[i + 1]:
+        objectives.append((data[i], decode(data[i + 2:i + 2 + data[i + 1]])))
+        i += 2 + data[i + 1]
+    return titles, objectives
+
+
+def read_technique_names(text: bytes) -> dict[int, str]:
+    """Code → nom anglais interne, d'après les lignes « 0143, act100020.ssd, Fire Tornado » de SCRIPTINFO.TXT."""
+    names: dict[int, str] = {}
+    for match in re.finditer(rb"^(\d{4}), act\d+\.ssd, ([ -~]+?)\r?$", text, re.MULTILINE):
+        names.setdefault(int(match.group(1)), match.group(2).decode("ascii"))
+    return names
+
+
+def md(value: str) -> str:
+    return value.replace("|", "\\|").replace("\n", " ")
+
+
+def match_group(number: int) -> str:
+    return next((label for low, high, label in MATCH_GROUPS if low <= number <= high), "?")
+
+
+def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
+    def get(key: str) -> bytes:
+        return rom.getFileByName(FILES[key])
+
+    items = read_items(get("item"))
+    chests = read_treasure(get("treasure"))
+    teams = read_teams(get("team_pkh"), get("team_pkb"))
+    matches = read_matches(get("games"))
+    units = read_units(get("units"))
+    titles, objectives = read_milestones(get("milestones"))
+    techniques = read_technique_names(get("scriptinfo"))
+    objective_by_number = dict(objectives)
+
+    lines = [
+        "# Noms tirés de la ROM",
+        "",
+        "Fichier produit par `research/scripts/extract_rom_data.py` : **ne pas le modifier à la main**, relancer le",
+        f"script. ROM : FR `YEEF` rév. 0, SHA-1 `{sha1}`. Seuls les noms sont ici ; les tables brutes restent dans",
+        "`research/extracted/` (ignoré par Git).",
+        "",
+        "Les noms anglais officiels des objets et des équipes ne sont pas dans cette ROM (issue #31). Les joueurs",
+        "ont déjà leurs noms anglais (version européenne).",
+        "",
+        "## Encodage du texte",
+        "",
+        "ASCII, plus les lettres accentuées sur un octet de `0xB1` à `0xCF` (Latin-1 minuscule décalé, `÷` sauté),",
+        "plus des symboles et des restes japonais en Shift-JIS sur deux octets. Détail dans",
+        "`research/scripts/rom_text.py`.",
+        "",
+        "| Octet | Lettre | Vue dans le jeu |",
+        "|---|---|---|",
+    ]
+    for byte, letter in sorted(ACCENTS.items()):
+        lines.append(f"| `0x{byte:02X}` | {letter} | {'oui' if letter in SEEN_ACCENTS else 'déduite'} |")
+
+    lines += [
+        "",
+        "## Formats",
+        "",
+        "| Fichier | Format |",
+        "|---|---|",
+        f"| `{FILES['item']}` | fiches de {ITEM_SIZE} octets, n° = identifiant de l'objet ; nom sur 32 octets, catégorie à l'octet 33 |",
+        f"| `{FILES['treasure']}` | u32 nombre de cases (1024) + 12 octets, puis cases de {TREASURE_SIZE} octets : u16 objet, u16 quantité |",
+        f"| `{FILES['games']}` | fiches de {ITEM_SIZE} octets ; u16 n° 0 = équipe adverse ; octet haut du u16 n° 1 = niveau ? |",
+        f"| `{FILES['team_pkh']}` / `team.pkb` | `.pkh` : liste de u32 (n° d'équipe) dès `0x30` ; `.pkb` : fiches de {TEAM_SIZE} octets dans le même ordre, nom sur 32 octets |",
+        f"| `{FILES['milestones']}` | titres : u16 type, u16 numéro, u16 longueur (paire), texte ; objectifs en fin de fichier : u8 numéro, u8 longueur, texte |",
+        f"| `{FILES['units']}` | fiches de {UNIT_SIZE} octets, n° = identifiant du joueur ; nom complet sur 32 octets, puis nom court |",
+        "",
+        f"## Étapes de l'histoire ({len(titles)})",
+        "",
+        "Dans l'ordre du fichier. Type 2 = étape (son numéro sert aussi à l'objectif affiché avant) ; type 0 =",
+        "recrutement (numéro − 67 = fiche du joueur dans `unitbase.dat` ; vérifié sur les 7 noms).",
+        "",
+        "| # | Type | Numéro | Titre (FR) | Objectif avant l'étape (FR) / joueur |",
+        "|---|---|---|---|---|",
+    ]
+    for n, (kind, number, title) in enumerate(titles, 1):
+        if kind == 2:
+            extra = objective_by_number.get(number, "")
+        else:
+            unit = number - RECRUIT_TO_UNIT
+            extra = f"fiche joueur {unit} : {units.get(unit, '?')}"
+        lines.append(f"| {n} | {kind} | {number} | {md(title)} | {md(extra)} |")
+
+    lines += ["", "Autres textes d'objectifs (conditions et recrutements) :", ""]
+    for number, text in objectives:
+        if number < 101:
+            lines.append(f"- {number} : {md(text)}")
+
+    lines += [
+        "",
+        f"## Matchs ({len(matches)} fiches non vides de `games.dat`)",
+        "",
+        "| Fiche | Groupe (hypothèse) | Équipe adverse | Niveau ? |",
+        "|---|---|---|---|",
+    ]
+    for number, team, level in matches:
+        lines.append(f"| {number} | {match_group(number)} | {team} {md(teams.get(team, '?'))} | {level} |")
+
+    lines += ["", f"## Équipes ({len(teams)})", "", "| N° | Nom (FR) |", "|---|---|"]
+    lines += [f"| {team_id} | {md(name)} |" for team_id, name in teams.items()]
+
+    lines += [
+        "",
+        f"## Coffres ({len(chests)} cases avec un objet sur {struct.unpack_from('<I', get('treasure'), 0)[0]})",
+        "",
+        "| Case | Objet | Nom (FR) | Catégorie | Quantité |",
+        "|---|---|---|---|---|",
+    ]
+    for index, item_id, quantity in chests:
+        item = items.get(item_id)
+        name, category = (item.name, ITEM_CATEGORIES.get(item.category, hex(item.category))) if item else ("?", "?")
+        lines.append(f"| {index} | {item_id} | {md(name)} | {category} | {quantity} |")
+
+    lines += ["", f"## Objets ({len(items)})", ""]
+    for category, label in ITEM_CATEGORIES.items():
+        group = [item for item in items.values() if item.category == category]
+        if not group:
+            continue
+        lines += [f"### {label} (`0x{category:02X}`, {len(group)})", "", "| N° | Nom (FR) |", "|---|---|"]
+        lines += [f"| {item.id} | {md(item.name)} |" for item in group]
+        lines.append("")
+    others = [item for item in items.values() if item.category not in ITEM_CATEGORIES]
+    if others:
+        lines += ["### Autres catégories", "", "| N° | Catégorie | Nom |", "|---|---|---|"]
+        lines += [f"| {item.id} | `0x{item.category:02X}` | {md(item.name)} |" for item in others]
+        lines.append("")
+
+    lines += [
+        f"## Techniques : noms anglais internes ({len(techniques)})",
+        "",
+        "Tirés de `data_iz/SCRIPTINFO.TXT` (liste de développement). Le lien avec les noms français",
+        "(`logic/fr/command.STR`) reste à faire (issue #6).",
+        "",
+        "| Code | Nom interne (EN) |",
+        "|---|---|",
+    ]
+    lines += [f"| {code:04d} | {md(name)} |" for code, name in sorted(techniques.items())]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("rom", nargs="?", type=Path, default=DEFAULT_ROM)
+    parser.add_argument("--out", type=Path, default=REPO / "research" / "rom_names.md")
+    parser.add_argument("--extract-dir", type=Path, default=REPO / "research" / "extracted")
+    args = parser.parse_args()
+
+    raw = args.rom.read_bytes()
+    sha1 = hashlib.sha1(raw).hexdigest()
+    if sha1 != EXPECTED_SHA1:
+        raise SystemExit(f"ROM inattendue (SHA-1 {sha1}) : ce script ne connaît que FR YEEF rév. 0 ({EXPECTED_SHA1}).")
+    rom = ndspy.rom.NintendoDSRom(raw)
+
+    for path in FILES.values():
+        target = args.extract_dir / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(rom.getFileByName(path))
+
+    args.out.write_text(build_markdown(rom, sha1), encoding="utf-8")
+    print(f"Écrit : {args.out} ; tables brutes dans {args.extract_dir}")
+
+
+if __name__ == "__main__":
+    main()

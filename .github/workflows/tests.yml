@@ -23,7 +23,11 @@ jobs:
       - name: Lint research scripts and tools
         run: |
           pip install ruff
-          ruff check research/scripts tools
+          ruff check research tools
+      - name: Unit tests of research scripts (no ROM needed)
+        run: |
+          pip install pytest
+          python -m pytest -q research/tests
 
   world:
     runs-on: ubuntu-latest
