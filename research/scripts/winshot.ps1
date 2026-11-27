@@ -1,0 +1,26 @@
+# Capture la fenêtre principale d'EmuHawk (sans la mettre au premier plan) dans ie1_research\remote\win.png
+Add-Type -AssemblyName System.Drawing
+Add-Type @"
+using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
+public class WS {
+  public delegate bool EnumProc(IntPtr h, IntPtr p);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr p);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+  public struct RECT { public int L, T, R, B; }
+  public static List<IntPtr> Of(uint pid) { var l = new List<IntPtr>(); EnumWindows((h, p) => { uint q; GetWindowThreadProcessId(h, out q); if (q == pid && IsWindowVisible(h)) l.Add(h); return true; }, IntPtr.Zero); return l; }
+}
+"@
+foreach ($h in [WS]::Of((Get-Process EmuHawk).Id)) {
+  $s = New-Object System.Text.StringBuilder 256; [void][WS]::GetWindowText($h, $s, 256)
+  if (-not $s.ToString().Contains("BizHawk")) { continue }
+  $r = New-Object WS+RECT; [void][WS]::GetWindowRect($h, [ref]$r)
+  $bmp = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
+  $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()
+  [void][WS]::PrintWindow($h, $dc, 3); $g.ReleaseHdc($dc)
+  $bmp.Save("C:\Users\Aurelien\Desktop\archipelago\ie1_research\remote\win.png")
+  Write-Output "fenêtre $($r.L),$($r.T) -> $($r.R),$($r.B)"
+}

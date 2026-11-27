@@ -13,7 +13,8 @@
 --   write <adresse> <octets>   écrire des octets en hexadécimal (ex. « write 0CDB80 C8 00 00 00 »)
 --   save <emplacement>         état de sauvegarde dans l'emplacement 0-9
 --   load <emplacement>         charger l'état de sauvegarde 0-9
---   touch <x> <y> <images>     toucher l'écran tactile en (x, y)
+--   touch <x> <y> <images>     toucher l'écran tactile en (x, y) — SANS EFFET dans Inazuma Eleven : utiliser
+--                              research/scripts/touch.py (souris de Windows), issue #41
 --   drag <x1> <y> <x2> [images] glisser le stylet de x1 à x2 sur la ligne y
 --   buttons                    lister les noms des boutons de la manette
 --   frame                      numéro de l'image en cours
