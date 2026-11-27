@@ -27,8 +27,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   kanban, modèles, CI. #2 (Discord) et #31 (source des noms anglais) attendent l'utilisateur ; #28/#29 (Dependabot)
   vérifiées, à fusionner par l'utilisateur, puis #30.
 - 2026-11-27 : M1 commencé : #3 script d'extraction → [research/rom_names.md](research/rom_names.md) (C2–C4, D19–D20).
-- 2026-11-27 : #4 coffres compris (C5–C8) : 142 coffres, chacun relié à sa carte. Suite : #5 (noms des cartes),
-  #6 (noms FR des techniques), #7 (objets clés).
+- 2026-11-27 : #4 coffres compris (C5–C8) : 142 coffres, chacun relié à sa carte.
+- 2026-11-27 : #7 objets clés (C9–C13, D21) : format des scripts SSD, adresses de l'inventaire et de l'argent lues dans
+  le code, 11 portes à clé, 13 objets clés abandonnés. Suite M1 : #5 (noms des cartes), #6 (noms FR des techniques).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

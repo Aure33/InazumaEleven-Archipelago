@@ -18,6 +18,7 @@ from pathlib import Path
 import ndspy.fnt
 import ndspy.rom
 from rom_text import ACCENTS, SEEN_ACCENTS, cstring, decode
+from ssd import Instruction, parse, read_pack, records
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_ROM = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/ie1_research.nds")
@@ -33,7 +34,22 @@ FILES = {
     "units": "data_iz/logic/fr/unitbase.dat",
     "scriptinfo": "data_iz/SCRIPTINFO.TXT",
     "mapinfo": "data_iz/SCRIPTINFOMAP.TXT",
+    "eve_pkh": "data_iz/script/eve.pkh",
+    "eve_pkb": "data_iz/script/eve.pkb",
+    "sortlist": "data_iz/logic/fr/itemsortlist.dat",
+    "script_list": "data_iz/DEBUG_SCRIPT_LIST.txt",
 }
+MAP_SCRIPTS = re.compile(r"data_iz/script/fr/(mr\w{5})\.(mbld|mdjd)")
+
+# Commandes de script qui touchent l'inventaire, trouvées dans le code (aiguillage des opcodes 0x40xx de l'overlay 15
+# à 0x0214AE78 : cas = opcode − 0x4001). Voir research/decisions.md (C9–C11).
+OP_GIVE = (0x404B, 0x404C)  # ajoute (objet, quantité = 1) : fonction ARM9 0x020765D4
+OP_CHECK = 0x409D  # compte un objet (sac + équipement) : 0x020766E8
+OP_REMOVE = 0x40A5  # retire (objet, quantité) : 0x02076BA0
+OP_DOOR = 0x4021  # objet de carte ; avec 23 arguments, le dernier = clé exigée (porte fermée à clé)
+OP_FUNCTION = 0x3001  # déclaration : args[1] = n° de fonction 0x20xx, args[2:] = variables des paramètres
+DEBUG_SCRIPTS = {90000000, 90000005, 90000006, 90000007, 99993333}  # EVENTINFO.TXT : débogage, tests
+KEY_CATEGORIES = (0x0B, 0x0C)
 MAP_OBJECTS = re.compile(r"data_iz/script/(mr\w{5})obj\.dat")
 
 # Catégorie = octet 33 d'une fiche d'objet. Libellés déduits des noms (hypothèses, sauf indication).
@@ -123,6 +139,57 @@ def read_map_chests(rom: ndspy.rom.NintendoDSRom) -> dict[int, list[str]]:
                 number = struct.unpack_from("<I", data, base + 0x28)[0]
                 chests.setdefault(number, []).append(match.group(1))
     return chests
+
+
+def item_operations(code: list[Instruction]) -> list[tuple[str, int]]:
+    """(« donne » / « vérifie » / « retire », objet) des constantes d'un script, y compris par une fonction locale
+    (opcode 0x20xx) qui passe son paramètre à une commande d'inventaire."""
+    kinds = {**{op: "donne" for op in OP_GIVE}, OP_CHECK: "vérifie", OP_REMOVE: "retire"}
+    functions: dict[int, set[tuple[str, int]]] = {}
+    current = None
+    params: tuple[int, ...] = ()
+    for ins in code:
+        if ins.opcode == OP_FUNCTION:
+            current = ins.args[1] if len(ins.args) >= 2 and 0x2000 <= ins.args[1] < 0x2100 else None
+            params = ins.args[2:]
+            if current is not None:
+                functions[current] = set()
+        elif current is not None and ins.opcode in kinds:
+            for kind, value in zip(ins.types, ins.args):
+                if kind == 5 and value in params:
+                    functions[current].add((kinds[ins.opcode], params.index(value)))
+    found = []
+    for ins in code:
+        if ins.opcode in kinds and ins.types and ins.types[0] == 1:
+            found.append((kinds[ins.opcode], ins.args[0]))
+        for kind, position in functions.get(ins.opcode, ()):
+            if position < len(ins.types) and ins.types[position] == 1:
+                found.append((kind, ins.args[position]))
+    return found
+
+
+def locked_doors(code: list[Instruction], texts: dict[int, list[bytes]]) -> list[tuple[int, int, str]]:
+    """(n° d'instruction, clé, carte de destination) des portes fermées à clé d'un script de carte."""
+    doors = []
+    for ins in code:
+        if ins.opcode == OP_DOOR and len(ins.args) == 23 and ins.args[22]:
+            names = [t.decode("ascii", "replace") for t in texts.get(ins.number, []) if t.startswith(b"mr")]
+            doors.append((ins.number, ins.args[22], names[0] if names else "?"))
+    return doors
+
+
+def read_script_chapters(text: bytes) -> dict[int, int]:
+    """N° de script → chapitre, d'après DEBUG_SCRIPT_LIST.txt (« -chap05- » puis un n° par ligne)."""
+    chapters = {}
+    chapter = 0
+    for line in text.decode("shift_jis", errors="replace").splitlines():
+        line = line.strip()
+        match = re.fullmatch(r"-chap(\d+)-", line)
+        if match:
+            chapter = int(match.group(1))
+        elif line.isdigit():
+            chapters[int(line)] = chapter
+    return chapters
 
 
 def _all_names(rom: ndspy.rom.NintendoDSRom) -> list[str]:
@@ -222,6 +289,35 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
     chests = read_treasure(get("treasure"))
     chest_maps = read_map_chests(rom)
     map_names = read_map_names(get("mapinfo"))
+    chapters = read_script_chapters(get("script_list"))
+    menu_items = set(struct.unpack_from(f"<{len(get('sortlist')) // 2}H", get("sortlist")))
+    uses: dict[int, dict[str, set[str]]] = {}
+
+    def add_use(item: int, kind: str, where: str) -> None:
+        uses.setdefault(item, {}).setdefault(kind, set()).add(where)
+
+    for number, data in sorted(read_pack(get("eve_pkh"), get("eve_pkb")).items()):
+        if number in DEBUG_SCRIPTS:
+            continue
+        chapter = chapters.get(number)
+        label = f"script {number:08d}" + (f" (ch. {chapter})" if chapter else "")
+        for kind, item in item_operations(parse(data)[0]):
+            add_use(item, kind, label)
+    doors = []
+    for path in _all_names(rom):
+        match = MAP_SCRIPTS.fullmatch(path)
+        if not match:
+            continue
+        data = rom.getFileByName(path)
+        code, end = parse(data)
+        for kind, item in item_operations(code):
+            add_use(item, kind, f"carte {match.group(1)}")
+        for number, key, target in locked_doors(code, records(data, end)):
+            doors.append((match.group(1), number, key, target))
+            add_use(key, "vérifie", f"porte {match.group(1)} → {target}")
+    for number, content in chests.items():
+        for item_id, _ in content:
+            add_use(item_id, "donne", f"coffre {number} ({', '.join(chest_maps.get(number, ['?']))})")
     teams = read_teams(get("team_pkh"), get("team_pkb"))
     matches = read_matches(get("games"))
     units = read_units(get("units"))
@@ -326,6 +422,47 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
     lonely = sorted(set(chest_maps) - set(chests))
     if lonely:
         lines += ["", f"Numéros placés sur une carte mais vides dans la table : {lonely}."]
+
+    key_items = [item for item in items.values() if item.category in KEY_CATEGORIES]
+    lines += [
+        "",
+        f"## Objets clés et documents ({len(key_items)})",
+        "",
+        "Qui donne, vérifie ou retire chaque objet, d'après les scripts (constantes seulement ; scripts de débogage",
+        "exclus) et les coffres. « Menu » = présent dans `itemsortlist.dat` (liste d'affichage du menu) : un objet",
+        "absent du menu et que rien ne donne est sans doute du contenu abandonné (à vérifier en jeu).",
+        "",
+        "| N° | Nom (FR) | Menu | Donné par | Vérifié par | Retiré par |",
+        "|---|---|---|---|---|---|",
+    ]
+
+    def cell(item_id: int, kind: str) -> str:
+        where = sorted(uses.get(item_id, {}).get(kind, ()))
+        if len(where) > 4:
+            return md("; ".join(where[:3]) + f" ; … ({len(where)} en tout)")
+        return md("; ".join(where)) or "—"
+
+    for item in key_items:
+        lines.append(f"| {item.id} | {md(item.name)} | {'oui' if item.id in menu_items else 'non'} | "
+                     f"{cell(item.id, 'donne')} | {cell(item.id, 'vérifie')} | {cell(item.id, 'retire')} |")
+
+    behind: dict[str, list[str]] = {}
+    for number, content in sorted(chests.items()):
+        for map_code in chest_maps.get(number, []):
+            behind.setdefault(map_code, []).append(str(number))
+    lines += [
+        "",
+        f"## Portes fermées à clé ({len(doors)})",
+        "",
+        f"Objets de carte `0x{OP_DOOR:04X}` à 23 arguments dont le dernier est un objet ; destination = texte de",
+        "l'instruction. Que la porte s'ouvre seulement avec la clé dans l'inventaire reste à vérifier en jeu (issue #13).",
+        "",
+        "| Carte | Instruction | Clé | Mène à | Coffres de la destination |",
+        "|---|---|---|---|---|",
+    ]
+    for map_code, number, key, target in doors:
+        name = items[key].name if key in items else "?"
+        lines.append(f"| {map_code} | {number} | {key} {md(name)} | {target} | {', '.join(behind.get(target, [])) or '—'} |")
 
     lines += ["", f"## Objets ({len(items)})", ""]
     for category, label in ITEM_CATEGORIES.items():
