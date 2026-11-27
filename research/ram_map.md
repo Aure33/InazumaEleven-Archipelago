@@ -8,7 +8,7 @@ après rechargement), 🟡 vu en jeu une fois, ❓ lu dans le code seulement. M�
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |
 |---|---|---|---|---|---|---|---|
-| Quantité de l'objet n° *n* (1–1023, n° de `logic/fr/item.dat`) | `0x0CACEC` + *n* | `0x020CACEC` + *n* | 1 octet | quantité dans le sac, plafond 99 (0x63) | 🟡 | Code (C10) ; en jeu au début du ch. 1 : les 8 objets donnés par `91010000` (101, 201, 450, 463, 468, 474, 475, 476) valent 1, les boissons 0 ; traçage : écriture de 1 en `0x020CAD51` (objet 101) par `pc 0207661C lr 02158424` = « ajouter » appelé par la commande `0x404B` | 2026-11-27 |
+| Quantité de l'objet n° *n* (1–1023, n° de `logic/fr/item.dat`) | `0x0CACEC` + *n* | `0x020CACEC` + *n* | 1 octet | quantité dans le sac, plafond 99 (0x63) ; écrire ici donne / retire l'objet (porte de club ouverte en écrivant la clé, C27) | ✅ | Code (C10) ; en jeu au début du ch. 1 : les 8 objets donnés par `91010000` (101, 201, 450, 463, 468, 474, 475, 476) valent 1, les boissons 0 ; traçage : écriture de 1 en `0x020CAD51` (objet 101) par `pc 0207661C lr 02158424` = « ajouter » appelé par la commande `0x404B` | 2026-11-27 |
 | Argent | `0x0CB100` | `0x020CB100` | u32 | plafond 999 999 | ❓ | Code (achat `0x02076620`) ; vaut 0 au début du ch. 1 | 2026-11-27 |
 
 ## Carte et position
@@ -31,6 +31,7 @@ La position du joueur n'est pas encore trouvée (pour se placer devant une porte
 | `0x02076BA0` | retirer (objet, quantité) | C10 |
 | `0x02076620` | acheter (débite l'argent) | C10 |
 | `0x021583B4` | commande de script `0x404B` (donner) ; revient en `0x02158424` après l'ajout | C10, trace |
+| `0x020538E8` | vérification d'une porte à clé : appelle « quantité dans le sac » (`0x020767A4`, lecture en `0x020767B8`) | trace du 2026-11-28 (C27) |
 
 ## États de sauvegarde de Claude (`ie1_research`)
 
@@ -38,7 +39,7 @@ La position du joueur n'est pas encore trouvée (pour se placer devant une porte
 |---|---|---|
 | 9 | début du chapitre 1 (scène d'ouverture, nom du joueur « 1 ») | 2026-11-27 |
 | 8 | ch. 1, première prise en main : devant le local du club (`mr01b04`, « Foyer sportif »), objectif « Aller s'entraîner sur le terrain ! » | 2026-11-27 |
-| 7 | ch. 1, même carte, sur la pelouse près du rond-point | 2026-11-27 |
+| 7 | ch. 1, `mr01b04`, face à la porte du club d'athlétisme (message « fermée à clé » fermé) | 2026-11-28 |
 
 ## Hypothèses à vérifier
 - Drapeaux des coffres, des étapes, des matchs : issues #10, #11.
