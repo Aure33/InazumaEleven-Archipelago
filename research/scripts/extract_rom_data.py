@@ -41,7 +41,11 @@ FILES = {
     "evet_pkh": "data_iz/script/fr/evet.pkh",
     "evet_pkb": "data_iz/script/fr/evet.pkb",
     "world_map": "data_iz/logic/fr/gmapbase.dat",
+    "command": "data_iz/logic/fr/command.dat",
+    "command_str": "data_iz/logic/fr/command.STR",
 }
+COMMAND_SIZE = 28  # fiche de command.dat ; u16 n° 10 = case du nom, u16 n° 11 = case de la description
+COMMAND_TEXT_SLOT = 32  # command.STR : cases de 32 octets (une description peut en occuper plusieurs)
 MAP_SCRIPTS = re.compile(r"data_iz/script/fr/(mr\w{5})\.(mbld|mdjd)")
 
 # Commandes de script qui touchent l'inventaire, trouvées dans le code (aiguillage des opcodes 0x40xx de l'overlay 15
@@ -131,6 +135,7 @@ class Item:
     id: int
     category: int
     name: str
+    technique: int = 0  # manuel de technique : n° de la technique apprise (u16 à l'octet 34)
 
 
 def read_items(data: bytes) -> dict[int, Item]:
@@ -139,7 +144,9 @@ def read_items(data: bytes) -> dict[int, Item]:
         base = i * ITEM_SIZE
         name = cstring(data, base, 32)
         if name:
-            items[i] = Item(i, data[base + 33], name)
+            category = data[base + 33]
+            technique = struct.unpack_from("<H", data, base + 34)[0] if category == 0x0F else 0
+            items[i] = Item(i, category, name, technique)
     return items
 
 
@@ -352,6 +359,17 @@ def read_milestones(data: bytes) -> tuple[list[tuple[int, int, str]], list[tuple
     return titles, objectives
 
 
+def read_command_names(data: bytes, text: bytes) -> dict[int, str]:
+    """N° de fiche de command.dat (= code des techniques de SCRIPTINFO.TXT) → nom français."""
+    names = {}
+    for k in range(1, len(data) // COMMAND_SIZE):
+        slot = struct.unpack_from("<H", data, k * COMMAND_SIZE + 20)[0]
+        name = cstring(text, slot * COMMAND_TEXT_SLOT, COMMAND_TEXT_SLOT) if slot else ""
+        if name:
+            names[k] = name
+    return names
+
+
 def read_technique_names(text: bytes) -> dict[int, str]:
     """Code → nom anglais interne, d'après les lignes « 0143, act100020.ssd, Fire Tornado » de SCRIPTINFO.TXT."""
     names: dict[int, str] = {}
@@ -422,6 +440,7 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
     units = read_units(get("units"))
     titles, objectives = read_milestones(get("milestones"))
     techniques = read_technique_names(get("scriptinfo"))
+    commands = read_command_names(get("command"), get("command_str"))
     objective_by_number = dict(objectives)
 
     lines = [
@@ -615,15 +634,26 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         lines.append("")
 
     lines += [
-        f"## Techniques : noms anglais internes ({len(techniques)})",
+        f"## Techniques et capacités ({len(commands)})",
         "",
-        "Tirés de `data_iz/SCRIPTINFO.TXT` (liste de développement). Le lien avec les noms français",
-        "(`logic/fr/command.STR`) reste à faire (issue #6).",
+        f"`{FILES['command']}` (fiches de {COMMAND_SIZE} octets) et `command.STR` (cases de {COMMAND_TEXT_SLOT} octets). Le n° de",
+        "fiche est le code des techniques de `data_iz/SCRIPTINFO.TXT` (0143 Fire Tornado = « Tornade de feu ») : le",
+        "nom interne anglais vient de cette liste de développement, ce n'est pas forcément le nom anglais officiel.",
+        "« Manuel » = objet « manuel de technique » qui apprend cette technique (u16 à l'octet 34 de sa fiche).",
         "",
-        "| Code | Nom interne (EN) |",
-        "|---|---|",
+        "| N° | Nom (FR) | Nom interne (EN) | Manuel |",
+        "|---|---|---|---|",
     ]
-    lines += [f"| {code:04d} | {md(name)} |" for code, name in sorted(techniques.items())]
+    manuals: dict[int, list[int]] = {}
+    for item in items.values():
+        if item.category == 0x0F:
+            manuals.setdefault(item.technique, []).append(item.id)
+    for number, name in sorted(commands.items()):
+        manual = ", ".join(str(i) for i in manuals.get(number, [])) or "—"
+        lines.append(f"| {number} | {md(name)} | {md(techniques.get(number, '—'))} | {manual} |")
+    orphans = sorted(f"{i} ({t})" for t, ids in manuals.items() if t not in commands for i in ids)
+    if orphans:
+        lines += ["", f"Manuels dont la technique n'a pas de nom : {', '.join(orphans)}."]
     return "\n".join(lines) + "\n"
 
 

@@ -1536,122 +1536,345 @@ l'instruction. Que la porte s'ouvre seulement avec la clé dans l'inventaire res
 | 684 | Pendentif Puiss. argent |
 | 685 | Pendentif Puiss. or |
 
-## Techniques : noms anglais internes (112)
+## Techniques et capacités (331)
 
-Tirés de `data_iz/SCRIPTINFO.TXT` (liste de développement). Le lien avec les noms français
-(`logic/fr/command.STR`) reste à faire (issue #6).
+`data_iz/logic/fr/command.dat` (fiches de 28 octets) et `command.STR` (cases de 32 octets). Le n° de
+fiche est le code des techniques de `data_iz/SCRIPTINFO.TXT` (0143 Fire Tornado = « Tornade de feu ») : le
+nom interne anglais vient de cette liste de développement, ce n'est pas forcément le nom anglais officiel.
+« Manuel » = objet « manuel de technique » qui apprend cette technique (u16 à l'octet 34 de sa fiche).
 
-| Code | Nom interne (EN) |
-|---|---|
-| 0101 | Clone Faker |
-| 0102 | Flurry Dash |
-| 0103 | Whirlwind Twister |
-| 0104 | Illusion Ball |
-| 0105 | Dash Accelerator |
-| 0106 | Rolling Hell |
-| 0107 | Heat Tackle |
-| 0108 | Zigzag Spark |
-| 0109 | Rodeo Clown |
-| 0110 | Black Magic |
-| 0111 | Super Armadillo |
-| 0112 | Poison Fog |
-| 0113 | Attack Scan |
-| 0114 | Bewildered |
-| 0115 | Boost Glider |
-| 0116 | Afterimage |
-| 0117 | Mole Fake |
-| 0118 | Whirlwind Cut |
-| 0119 | Monkey Turn |
-| 0120 | The Wall |
-| 0122 | Killer Slide |
-| 0123 | Coil Turn |
-| 0124 | Earthquake |
-| 0125 | Quick Draw |
-| 0126 | Spider Web |
-| 0127 | Cyclone |
-| 0128 | Fake Ball |
-| 0129 | Shadow Stitch |
-| 0130 | Sumo Stomp |
-| 0131 | Raging Bull |
-| 0132 | Hurricane Arrows |
-| 0133 | Spinning Cut |
-| 0134 | Defence Scan |
-| 0135 | Ghost Pull |
-| 0136 | Doppelganger |
-| 0137 | Bamboo Pattern |
-| 0138 | Harvest |
-| 0139 | Divine Stamp |
-| 0140 | Inazuma Drop |
-| 0141 | Dragon Crash |
-| 0142 | Twin Boost |
-| 0143 | Fire Tornado |
-| 0144 | Wrath Shot |
-| 0145 | Inazuma No.1 |
-| 0146 | Grenade Shot |
-| 0147 | Death Zone |
-| 0148 | Phantom Shot |
-| 0149 | Hawk Shot |
-| 0150 | Meteor Attack |
-| 0151 | Snake Shot |
-| 0152 | Spinning Shot |
-| 0153 | Comet Shot |
-| 0154 | Rolling Kick |
-| 0155 | Clone Shot |
-| 0156 | Dynamite Shot |
-| 0157 | Patriot Shot |
-| 0158 | Spiral Shot |
-| 0159 | Freeze Shot |
-| 0161 | Tornado Catch |
-| 0162 | Almighty Hand |
-| 0163 | Power Shield |
-| 0164 | Fireball Knuckle |
-| 0165 | Shot Pocket |
-| 0166 | Warp Space |
-| 0167 | Counter Strike |
-| 0168 | Sliding Goal |
-| 0169 | Triple Defence |
-| 0170 | Pressure Punch |
-| 0171 | Toughness Block |
-| 0172 | Full Power Shield |
-| 0173 | Wood Chopper |
-| 0174 | Whirlwind |
-| 0175 | Rocket Fist |
-| 0176 | Wild Claw |
-| 0177 | Gigant Wall |
-| 0178 | Mistral |
-| 0179 | Killer Blade |
-| 0180 | Tsunami Wall |
-| 0181 | Blazing Knuckle |
-| 0182 | Demon Hand |
-| 0183 | Infinite Wall |
-| 0190 | Cross Drive |
-| 0191 | Teleport Shot |
-| 0192 | Psycho Shot |
-| 0193 | Condor Drive |
-| 0194 | Run Ball Run |
-| 0195 | Triangle Z |
-| 0196 | Gutsy Bat |
-| 0197 | Reflect Buster |
-| 0198 | Kung Fu Header |
-| 0199 | Shine Drive |
-| 0200 | Divine Arrows |
-| 0201 | Back Tornado |
-| 0202 | Tarzan Kick |
-| 0203 | Angel's Wings |
-| 0204 | Dragon Tornado |
-| 0205 | Dirt Ball |
-| 0206 | Firebird |
-| 0207 | Inazuma Break |
-| 0208 | The Galaxy |
-| 0209 | King Penguin No.2 |
-| 0210 | Eternal Time |
-| 0211 | Through Kick |
-| 0212 | Dash Storm |
-| 0213 | Moonsault |
-| 0214 | Magic |
-| 0215 | The Phoenix |
-| 0216 | SLED Shot |
-| 0217 | Dark Tornado |
-| 0230 | Mega Quake |
-| 0231 | Blade Attack |
-| 0232 | About Face |
+| N° | Nom (FR) | Nom interne (EN) | Manuel |
+|---|---|---|---|
+| 1 | Feinte | — | — |
+| 2 | Dribble | — | — |
+| 3 | Esquive | — | — |
+| 10 | Contact | — | — |
+| 11 | Tacle | — | — |
+| 12 | Blocage | — | — |
+| 20 | Tir | — | — |
+| 21 | Lob | — | — |
+| 22 | Volée | — | — |
+| 23 | Tête | — | — |
+| 30 | Arrêt | — | — |
+| 31 | Coup de poing | — | — |
+| 51 | Gardien + | — | 901 |
+| 52 | Vitesse + | — | 902 |
+| 53 | Tir + | — | 903 |
+| 54 | Défense + | — | 904 |
+| 55 | Attaque + | — | 905 |
+| 56 | Rétablissement | — | 906 |
+| 57 | Simulation | — | 907 |
+| 58 | Séductrice | — | 908 |
+| 59 | Séducteur | — | 909 |
+| 60 | Economies | — | 910 |
+| 61 | Super techniques | — | 911 |
+| 62 | Super éléments | — | 912 |
+| 63 | Travailleur | — | 913 |
+| 64 | Fainéant | — | 914 |
+| 65 | Critique | — | 915 |
+| 66 | Sans élément | — | 916 |
+| 67 | Super chance | — | 917 |
+| 68 | Super poisse | — | 918 |
+| 69 | Vitesse pour tous | — | 919 |
+| 70 | Tir pour tous | — | 920 |
+| 71 | Défense pour tous | — | 921 |
+| 72 | Attaque pour tous | — | 922 |
+| 73 | Rage de vaincre | — | 923 |
+| 74 | En avant! | — | 924 |
+| 75 | Tous en avant! | — | 925 |
+| 101 | Détriplement | Clone Faker | 292 |
+| 102 | Dribble rafale | Flurry Dash | 293 |
+| 103 | Tourbillon | Whirlwind Twister | 294 |
+| 104 | Ballon illusoire | Illusion Ball | 295 |
+| 105 | Accélération | Dash Accelerator | 296 |
+| 106 | Roue combinée | Rolling Hell | 297 |
+| 107 | Charge enflammée | Heat Tackle | 298 |
+| 108 | Electrocution | Zigzag Spark | 299 |
+| 109 | Clown acrobate | Rodeo Clown | 300 |
+| 110 | Malédiction | Black Magic | 301 |
+| 111 | Tatou géant | Super Armadillo | 302 |
+| 112 | Nuage de poison | Poison Fog | 303 |
+| 113 | Scanner attaque | Attack Scan | 304 |
+| 114 | Confusion | Bewildered | 305 |
+| 115 | Tête chercheuse | Boost Glider | 306 |
+| 116 | Holo-dribble | Afterimage | 307 |
+| 117 | Feinte de la taupe | Mole Fake | 308 |
+| 118 | Esprit du vent | Whirlwind Cut | 309 |
+| 119 | Pirouette du singe | Monkey Turn | 310 |
+| 120 | Le mur | The Wall | 321 |
+| 122 | Tacle de la mort | Killer Slide | 323 |
+| 123 | Spirale de défense | Coil Turn | 324 |
+| 124 | Séisme | Earthquake | 325 |
+| 125 | Subtilisation | Quick Draw | 326 |
+| 126 | Toile d'araignée | Spider Web | 327 |
+| 127 | Cyclone | Cyclone | 328 |
+| 128 | Balle factice | Fake Ball | 329 |
+| 129 | Ombre furtive | Shadow Stitch | 330 |
+| 130 | Sumo-secousse | Sumo Stomp | 331 |
+| 131 | Taureau furieux | Raging Bull | 332 |
+| 132 | Flèche ouragan | Hurricane Arrows | 333 |
+| 133 | Scie circulaire | Spinning Cut | 334 |
+| 134 | Scanner défense | Defence Scan | 335 |
+| 135 | Spectre vengeur | Ghost Pull | 336 |
+| 136 | Sosie | Doppelganger | 337 |
+| 137 | Danse du bambou | Bamboo Pattern | 338 |
+| 138 | Fauchage | Harvest | 339 |
+| 139 | Pied céleste | Divine Stamp | 340 |
+| 140 | Tramp. du tonnerre | Inazuma Drop | 351 |
+| 141 | Choc du dragon | Dragon Crash | 352 |
+| 142 | Tir puissance 2 | Twin Boost | 353 |
+| 143 | Tornade de feu | Fire Tornado | 354 |
+| 144 | Tir fatal | Wrath Shot | 355 |
+| 145 | Foudre | Inazuma No.1 | 356 |
+| 146 | Tir grenade | Grenade Shot | 357 |
+| 147 | Triangle de la mort | Death Zone | 358 |
+| 148 | Tir fantôme | Phantom Shot | 359 |
+| 149 | Tir du faucon | Hawk Shot | 360 |
+| 150 | Tir météore | Meteor Attack | 361 |
+| 151 | Souffle du serpent | Snake Shot | 362 |
+| 152 | Tir hélicoptère | Spinning Shot | 363 |
+| 153 | Tir comète | Comet Shot | 364 |
+| 154 | Frappe rotative | Rolling Kick | 365 |
+| 155 | Tir puissance 3 | Clone Shot | 366 |
+| 156 | Tir dynamite | Dynamite Shot | 367 |
+| 157 | Tir de barrage | Patriot Shot | 368 |
+| 158 | Tir en spirale | Spiral Shot | 369 |
+| 159 | Tir glacial | Freeze Shot | 370 |
+| 161 | Arrêt tourbillon | Tornado Catch | 388 |
+| 162 | Main céleste | Almighty Hand | 389 |
+| 163 | Bouclier d'énergie | Power Shield | 390 |
+| 164 | Poing ardent | Fireball Knuckle | 391 |
+| 165 | Protecto-bulle | Shot Pocket | 392 |
+| 166 | Distorsion | Warp Space | 393 |
+| 167 | Contre-attaque | Counter Strike | 394 |
+| 168 | Cible mouvante | Sliding Goal | 395 |
+| 169 | Triple défense | Triple Defence | 396 |
+| 170 | Sentinelle | Pressure Punch | 397 |
+| 171 | Blocage de force | Toughness Block | 398 |
+| 172 | Bouclier énerg. tot. | Full Power Shield | 399 |
+| 173 | Hache du bûcheron | Wood Chopper | 400 |
+| 174 | Tornades | Whirlwind | 401 |
+| 175 | Blocage fusée | Rocket Fist | 402 |
+| 176 | Griffes bestiales | Wild Claw | 403 |
+| 177 | Muraille géante | Gigant Wall | 404 |
+| 178 | Bourrasque | Mistral | 405 |
+| 179 | Lame gardienne | Killer Blade | 406 |
+| 180 | Muraille tsunami | Tsunami Wall | 387 |
+| 181 | Poing explosif | Blazing Knuckle | 344 |
+| 182 | Main magique | Demon Hand | 345 |
+| 183 | Muraille infinie | Infinite Wall | 407 |
+| 186 | マジン・ザ・ハンド | — | — |
+| 187 | ゴッドハンド | — | — |
+| 190 | Shoot en croix | Cross Drive | 371 |
+| 191 | Portique mystère | Teleport Shot | 372 |
+| 192 | Tir psychique | Psycho Shot | 373 |
+| 193 | Attaque du condor | Condor Drive | 374 |
+| 194 | Super rotation | Run Ball Run | 375 |
+| 195 | Triangle Z | Triangle Z | 376 |
+| 196 | Batte toute-puiss. | Gutsy Bat | 377 |
+| 197 | Tir ricochets | Reflect Buster | 378 |
+| 198 | Tête kung-fu | Kung Fu Header | 379 |
+| 199 | Tir aveuglant | Shine Drive | 380 |
+| 200 | Flèche céleste | Divine Arrows | 381 |
+| 201 | Tornade inversée | Back Tornado | 382 |
+| 202 | Saut de Tarzan | Tarzan Kick | 383 |
+| 203 | Savoir suprême | Angel's Wings | 384 |
+| 204 | Tornade du dragon | Dragon Tornado | 385 |
+| 205 | Balle de terre | Dirt Ball | 386 |
+| 206 | Oiseau de feu | Firebird | 346 |
+| 207 | Eclair pulvérisant | Inazuma Break | 347 |
+| 208 | Tir galactique | The Galaxy | 348 |
+| 209 | Manchot emp. n. 2 | King Penguin No.2 | 349 |
+| 210 | Instant céleste | Eternal Time | 311 |
+| 211 | Passage en force | Through Kick | 312 |
+| 212 | Attaque tempête | Dash Storm | 313 |
+| 213 | Salto lunaire | Moonsault | 314 |
+| 214 | Disparition | Magic | 315 |
+| 215 | Phénix | The Phoenix | 350 |
+| 216 | Tir du dragon noir | SLED Shot | 322 |
+| 217 | Tornade noire | Dark Tornado | 291 |
+| 218 | Tramp. du tonnerre | — | 408 |
+| 219 | Eclair pulvérisant | — | 409 |
+| 230 | Méga séisme | Mega Quake | 341 |
+| 231 | Lame sismique | Blade Attack | 342 |
+| 232 | Contournement | About Face | 343 |
+| 242 | Dégagement | — | — |
+| 245 | Tir dans but vide | — | — |
+| 246 | Tir penalty | — | — |
+| 249 | Arrêt penalty | — | — |
+| 250 | Poing penalty | — | — |
+| 261 | Blizzard éternel | — | 700 |
+| 262 | Tempête de feu | — | 701 |
+| 263 | Tir tsunami | — | 702 |
+| 264 | Triangle de la mort 2 | — | 703 |
+| 265 | La terre | — | 704 |
+| 266 | Tir arc-en-ciel | — | 705 |
+| 267 | Tir astral | — | 706 |
+| 268 | Artilleur acrobate | — | 707 |
+| 269 | Attaque kung-fu | — | 708 |
+| 270 | Double grenade | — | 709 |
+| 271 | Tête giratoire | — | 710 |
+| 272 | Révolution V | — | 711 |
+| 273 | Pied en marteau | — | 712 |
+| 274 | Canon du dragon | — | 713 |
+| 275 | Attaque en duo | — | 714 |
+| 276 | Loup légendaire | — | 715 |
+| 277 | Manchot emp. n. 1 | — | 716 |
+| 278 | Tir de la rose | — | 717 |
+| 279 | Club tout-puissant | — | 718 |
+| 280 | Double tir fatal | — | 719 |
+| 281 | Eveil du dragon | — | 720 |
+| 282 | Tri-Pégase | — | 721 |
+| 283 | Sup. tramp. tonnerre | — | 722 |
+| 284 | Rayon Ganymède | — | 723 |
+| 285 | Eclair bondissant | — | 724 |
+| 286 | Attaque de l'aigle | — | 725 |
+| 287 | Songe du papillon | — | 726 |
+| 288 | Frappe cosmique | — | 727 |
+| 289 | Frappe de Gaïa | — | 728 |
+| 290 | Brise-lunettes | — | 729 |
+| 291 | Tornade puissance 2 | — | 730 |
+| 292 | Tornade double | — | 731 |
+| 293 | Tir de sécurité | — | 732 |
+| 294 | Supernova | — | 733 |
+| 295 | Manchot spatial | — | 734 |
+| 296 | Choc de la vouivre | — | 735 |
+| 297 | Blizzard de la vouivre | — | 736 |
+| 298 | Feu croisé | — | 737 |
+| 299 | Phénix sombre | — | 738 |
+| 300 | Triple tir | — | 739 |
+| 301 | Nouvelle galaxie | — | 740 |
+| 302 | Frappe d'assaut | — | 741 |
+| 303 | Tir solaire | — | 742 |
+| 304 | Tête explosive | — | 743 |
+| 305 | Tour de la comète | — | 744 |
+| 306 | Météore géant | — | 745 |
+| 307 | Gungnir | — | 746 |
+| 308 | Eruption solaire | — | 747 |
+| 309 | Impact nordique | — | 748 |
+| 310 | Blizzard enflammé | — | 749 |
+| 311 | Feu croisé | — | 750 |
+| 312 | Blizzard enflammé | — | 751 |
+| 313 | Météore géant | — | 752 |
+| 321 | Dribble spectral | — | 760 |
+| 322 | Camouflage | — | 761 |
+| 323 | Course tempête | — | 762 |
+| 324 | Trépied turbo | — | 763 |
+| 325 | Dribble boréal | — | 764 |
+| 326 | Une-deux solitaire | — | 765 |
+| 327 | Passe en duo | — | 766 |
+| 328 | Chewing-gum | — | 767 |
+| 329 | Prima donna | — | 768 |
+| 330 | Tatou de cirque | — | 769 |
+| 331 | Passage en force 2 | — | 770 |
+| 332 | Course triple | — | 771 |
+| 333 | Sprint éclair | — | 772 |
+| 334 | Danse charmante | — | 773 |
+| 335 | Taupe factice | — | 774 |
+| 336 | Tourbillon de poison | — | 775 |
+| 337 | Tunnel alternatif | — | 776 |
+| 338 | Pluie de météores | — | 777 |
+| 339 | Croix du Sud | — | 778 |
+| 340 | Danse du ruban | — | 779 |
+| 341 | Coup d'éventail | — | 780 |
+| 342 | Voile de feu | — | 781 |
+| 343 | Voile d'eau | — | 782 |
+| 361 | Etoile filante | — | 793 |
+| 362 | Patinoire | — | 794 |
+| 363 | Tacle puissance 3 | — | 795 |
+| 364 | Tacle périlleux | — | 796 |
+| 365 | Ballon de plomb | — | 797 |
+| 366 | La tour | — | 798 |
+| 367 | Flash photonique | — | 799 |
+| 368 | Gravité | — | 800 |
+| 369 | Flammes en duo | — | 801 |
+| 370 | Toupie géante | — | 802 |
+| 371 | Feinte de la bombe | — | 803 |
+| 372 | Volcan circulaire | — | 804 |
+| 373 | Sumo-écrasement | — | 805 |
+| 374 | Lancer de planète | — | 806 |
+| 375 | Zone sigma | — | 807 |
+| 376 | Double cyclone | — | 808 |
+| 377 | Sans issue | — | 809 |
+| 378 | Danse ardente | — | 810 |
+| 379 | Astéroïdes | — | 811 |
+| 380 | File indienne | — | 812 |
+| 381 | Zone analytique | — | 813 |
+| 382 | Méga mur | — | 814 |
+| 383 | Tacle compacteur | — | 815 |
+| 384 | Parfum enivrant | — | 816 |
+| 385 | Tacle incendiaire | — | 817 |
+| 386 | Baleine furieuse | — | 818 |
+| 387 | Tourbillon vivant | — | 819 |
+| 388 | Train fou | — | 820 |
+| 389 | Tacle glacial | — | 821 |
+| 390 | Mur de roches | — | 822 |
+| 391 | Tour parfaite | — | 823 |
+| 401 | Mains de l'infini | — | 832 |
+| 402 | Arrêt tout-puissant | — | 833 |
+| 403 | Tête ardente | — | 834 |
+| 404 | Rideau boréal | — | 835 |
+| 405 | Excavation | — | 836 |
+| 406 | Cracheur de feu | — | 837 |
+| 407 | Morsure sauvage | — | 838 |
+| 408 | Perceuse | — | 839 |
+| 409 | Arrêt puissance 3 | — | 840 |
+| 411 | Ongles acérés | — | 842 |
+| 412 | Double pression | — | 843 |
+| 413 | Double fusée | — | 844 |
+| 414 | Trombe de pétales | — | 845 |
+| 415 | Saut de l'ange | — | 846 |
+| 416 | Triple main céleste | — | 847 |
+| 417 | Trou noir | — | 848 |
+| 418 | Arrêt de sécurité | — | 849 |
+| 419 | Trou de ver | — | 850 |
+| 420 | Mur temporel | — | 851 |
+| 421 | Filet stellaire | — | 852 |
+| 422 | Poing de la justice | — | 853 |
+| 423 | Carbonisation | — | 854 |
+| 424 | Bloc de glace | — | 855 |
+| 450 | Le mur | — | — |
+| 451 | Taureau furieux | — | — |
+| 452 | Scie circulaire | — | — |
+| 453 | Tornade de feu | — | — |
+| 454 | Batte toute-puiss. | — | — |
+| 455 | Etoile filante | — | — |
+| 456 | Pied céleste | — | — |
+| 457 | Ballon de plomb | — | — |
+| 458 | La tour | — | — |
+| 459 | Gravité | — | — |
+| 460 | Toupie géante | — | — |
+| 461 | Volcan circulaire | — | — |
+| 462 | Sumo-écrasement | — | — |
+| 463 | Astéroïdes | — | — |
+| 465 | Méga mur | — | — |
+| 466 | Tacle compacteur | — | — |
+| 467 | Tourbillon vivant | — | — |
+| 468 | Mur de roches | — | — |
+| 469 | Tramp. du tonnerre | — | — |
+| 470 | Tir fatal | — | — |
+| 471 | Foudre | — | — |
+| 472 | Tir du faucon | — | — |
+| 473 | Frappe rotative | — | — |
+| 474 | Attaque du condor | — | — |
+| 475 | Tornade inversée | — | — |
+| 476 | Saut de Tarzan | — | — |
+| 477 | Tornade noire | — | — |
+| 478 | Météore géant | — | — |
+| 479 | Attaque kung-fu | — | — |
+| 480 | Double grenade | — | — |
+| 481 | Tête giratoire | — | — |
+| 482 | Canon du dragon | — | — |
+| 483 | Double tir fatal | — | — |
+| 484 | Songe du papillon | — | — |
+| 485 | Tornade double | — | — |
+| 486 | Eruption solaire | — | — |
+| 487 | Tête explosive | — | — |
+| 488 | Météore géant | — | — |
+| 498 | クリア | — | — |
+| 501 | 無人ゴールシュート | — | — |
+| 502 | ＰＫシュート | — | — |
+| 505 | ＰＫキャッチ | — | — |
+| 506 | ＰＫパンチング | — | — |
+
+Manuels dont la technique n'a pas de nom : 316 (0), 317 (0), 318 (0), 319 (0), 320 (0).

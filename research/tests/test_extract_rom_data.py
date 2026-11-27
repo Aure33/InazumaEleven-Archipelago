@@ -36,3 +36,13 @@ def test_milestones_titles_and_objectives() -> None:
     titles, found = read_milestones(body + objectives)
     assert titles == [(2, 130, "Victoire sur Wild!"), (0, 1091, "Erik Eagle a rejoint le club!")]
     assert found == [(1, "Il faut %s points d'amitié."), (130, "Gagner")]
+
+
+def test_command_names_use_32_byte_text_slots() -> None:
+    from extract_rom_data import read_command_names
+
+    commands = bytearray(28 * 3)
+    struct.pack_into("<HH", commands, 28 * 2 + 20, 4, 5)  # fiche 2 : nom en case 4, description en case 5
+    text = bytearray(32 * 6)
+    text[4 * 32:4 * 32 + 14] = b"Tornade de feu"
+    assert read_command_names(bytes(commands), bytes(text)) == {2: "Tornade de feu"}

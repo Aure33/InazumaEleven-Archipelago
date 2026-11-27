@@ -20,7 +20,7 @@ chose (ouvrir une porte, lancer un match). Il peut seulement **reprendre** ou **
 | Étapes de l'histoire | **40 étapes nommées** : « Celia a rejoint le club ! », « Victoire sur Occulte ! », « Gants de grand-père retrouvés ! », « Triple défense apprise ! », « Tournoi national remporté ! »… et leurs objectifs (« Aller voir le squat ! ») | `logic/fr/JinmyakuData.dat` |
 | Joueurs | 2 063 fiches nommées (1 931 noms différents), noms anglais EU (Mark Evans, Axel Blaze…) | `logic/fr/unitbase.dat` (fiches de 96 octets) |
 | Chapitres | 10 chapitres d'histoire (22 à 40 scènes chacun) + un 11e | `DEBUG_SCRIPT_LIST.txt`, `EVENTINFO.TXT` |
-| Techniques | ~512 cases ; noms internes anglais dans `SCRIPTINFO.TXT` (ex. `0143` Fire Tornado, `0162` Almighty Hand, `0182` Demon Hand ; noms FR de ces deux-là pas encore retrouvés) | `logic/fr/command.dat`, `command.STR`, `SCRIPTINFO.TXT` |
+| Techniques | ~512 cases ; noms internes anglais dans `SCRIPTINFO.TXT` (ex. `0143` Fire Tornado, `0162` Almighty Hand = « Main céleste », `0182` Demon Hand = « Main magique », issue #6) | `logic/fr/command.dat`, `command.STR`, `SCRIPTINFO.TXT` |
 
 Pas trouvé dans la ROM : d'équipe « Gemini Storm » (c'est l'équipe d'*Inazuma Eleven 2* ; seule une **formation**
 de ce nom existe comme objet), de rangs S/A/B en fin de match, de « Taisen route ». Pas trouvé non plus de niveaux
@@ -69,8 +69,8 @@ de faire, cumulables :
 
 - **A. Clés du jeu** (comme AotS) : clés de clubs, cartes magnétiques, clés de bâtiments. Sûr et prouvé, mais
   probablement **peu nombreuses** sur le chemin obligatoire (beaucoup ouvrent sans doute des salles facultatives).
-- **B. Techniques clés de l'histoire** (ta proposition) : « Almighty Hand » (Mark), Tornade de feu (Axel),
-  « Dragon Tornado », Triple défense, « Demon Hand »… (noms internes anglais tant que le nom FR n'est pas relevé) Logique : « pour gagner contre Zeus, il faut « Demon Hand » ». C'est ce qui
+- **B. Techniques clés de l'histoire** (ta proposition) : Main céleste (Mark), Tornade de feu (Axel),
+  Tornade du dragon, Triple défense, Main magique… Logique : « pour gagner contre Zeus, il faut Main magique ». C'est ce qui
   rendrait le world intéressant, mais il faut d'abord vérifier que le jeu tolère une technique retirée pendant un
   match scénarisé.
 - **C. Laisser l'histoire libre** : la progression ne porte que sur les objets clés, le reste est utile/filler. Très
