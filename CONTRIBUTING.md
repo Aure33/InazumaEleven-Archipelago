@@ -27,6 +27,9 @@ Only names and facts go into `research/`, each with its source. `.gitignore` blo
 5. **Merge** once the checks are green and the "Done when" list is ticked. Pull requests are **squash merged**, so
    each issue gives one commit on `main`. The branch is then deleted, and the issue closes and moves to *Done*.
 
+Dependabot pull requests (monthly updates of the GitHub Actions) are the only ones without an issue: check the
+release notes of the action for breaking changes, then merge if the checks are green.
+
 The repository is private on a free plan, so GitHub cannot enforce these rules. They are a convention.
 
 ## Board
