@@ -4,7 +4,8 @@ Paquets `.pkh` / `.pkb` (ex. `script/eve.pkh`) : en-tête « PackNum 20080626 »
 12 octets (u32 numéro du script, u32 position dans le `.pkb`, u32 taille) ; chaque script est compressé en LZ10.
 Les scripts de carte (`script/fr/mrXXyYY.mbld` / `.mdjd`) sont des SSD non compressés.
 
-Un SSD : en-tête de 0x20 octets (« SSD\\0 »…), puis des instructions :
+Un SSD : en-tête de 0x20 octets (« SSD\\0 », u16 1, u16 3, u32 taille du fichier, u32 ?, u32 taille du code à
++0x10, u32 ?), puis des instructions :
     u16 numéro (1, 2, 3…), u16 taille totale, u16 opcode, u8 nombre d'arguments, u8 ?,
     types des arguments (4 bits chacun, sur un multiple de 4 octets), puis un s32 par argument.
 Types vus : 1 = constante, 2 = nombre à virgule fixe, 3 = texte (n° de texte), 4 = n° d'instruction (saut),
@@ -45,9 +46,12 @@ def parse(data: bytes) -> tuple[list[Instruction], int]:
     """Instructions d'un SSD et position de la fin du code."""
     out = []
     i = SSD_HEADER
-    while i + 8 <= len(data):
+    code_end = SSD_HEADER + struct.unpack_from("<I", data, 0x10)[0]
+    if not SSD_HEADER <= code_end <= len(data):
+        code_end = len(data)
+    while i + 8 <= code_end:
         number, size, opcode, argc, _ = struct.unpack_from("<HHHBB", data, i)
-        if number == 0 or size < 8 or i + size > len(data):
+        if number == 0 or size < 8 or i + size > code_end:
             break
         types_size = (argc + 7) // 8 * 4
         types = tuple((data[i + 8 + k // 2] >> (4 * (k % 2))) & 0xF for k in range(argc))

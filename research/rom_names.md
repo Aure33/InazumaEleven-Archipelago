@@ -513,157 +513,278 @@ Autres textes d'objectifs (conditions et recrutements) :
 | 602 | Terre à terre |
 | 999 | Raimon |
 
+## Zones de la carte générale
+
+Noms officiels (`data_iz/logic/fr/gmapbase.dat`, n° 1 à 7) : Raimon, Commerces, Tour, Rivière, Quartier résidentiel, Gare, Royal Academy. Chapitre d'ouverture d'après les
+scènes qui affichent « … a été ajouté(e) à la carte » (chapitre de la scène dans `DEBUG_SCRIPT_LIST.txt`).
+
+| Zone | Ouverte au chapitre | Scène |
+|---|---|---|
+| Raimon | départ | — |
+| Commerces | 4 | 92040500 |
+| Tour | 1 | 92010550 |
+| Rivière | 2 | 92020400 |
+| Quartier résidentiel | 5 | 92051200 |
+| Gare | 3 | 92031400 |
+| Royal Academy | ? (visite d'histoire ?) | — |
+
+## Cartes (94)
+
+Liens lus dans les scripts de carte (`script/fr/mrXXyYY.mbld` : sorties `0x4027` et portes `0x4021`, 🔒 =
+clé exigée). Seules les cartes `mr01` à `mr06` existent dans la ROM (les `mr07`–`mr18` de
+`SCRIPTINFOMAP.TXT` n'ont aucun fichier). **Le lieu en français est une traduction de Claude** du nom de
+développement, ou une déduction : pas un nom officiel. Zone `mr04` / `mr06` déduite des liens (derrière la gare).
+
+| Carte | Zone | Nom de développement (JP) | Lieu (FR, non officiel) | Mène à | Coffres |
+|---|---|---|---|---|---|
+| mr01b01 | Raimon | — | ? | mr01b04, mr01b06, mr01b91, mr01i01, mr01i02, mr01i08, mr01i11, mr02b02, mr05d00 | 1, 2, 3, 5, 6 |
+| mr01b02 | Raimon | — | ? | mr01b03, mr01b05, mr01i01, mr01i05 | 11, 12, 13, 14, 15 |
+| mr01b03 | Raimon | — | ? | mr01b02, mr01b04, mr01i20 🔒72 | 21, 22, 23, 24, 25 |
+| mr01b04 | Raimon | — | ? | mr01b01, mr01b03, mr01b07, mr01b51, mr01b52, mr01i08, mr01i11, mr01i12 🔒68, mr01i13 🔒69, mr01i14 🔒70, mr01i15 🔒71 | 31, 32, 33, 34, 35 |
+| mr01b05 | Raimon | — | ? | mr01b02, mr01b06, mr01i23, mr01i25 🔒73, mr01i26 | 41, 42, 43, 44, 45 |
+| mr01b06 | Raimon | — | ? | mr01b01, mr01b05, mr01b51, mr01b52, mr01i16, mr01i19 🔒74 | 51, 52, 53, 54, 55 |
+| mr01b07 | Raimon | 稲妻町 病院 | hôpital d'Inazuma (dehors) | mr01b04, mr01i29 | 61, 62, 63, 64 |
+| mr01b51 | Raimon | — | ? | mr01b04, mr01b06, mr01b91, mr01i01, mr01i02, mr01i08, mr01i11, mr02b02, mr05d00 | 1, 2, 3, 5, 6 |
+| mr01b52 | Raimon | — | ? | mr01b04, mr01b06, mr01b91, mr01i01, mr01i02, mr01i08, mr01i11, mr02b02, mr05d00 | 1, 2, 3, 5, 6 |
+| mr01b91 | Raimon | — | ? | mr01b04, mr01b06, mr01i01, mr01i02, mr01i11, mr02b02 | — |
+| mr01i01 | Raimon | — | ? | mr01b01, mr01b02, mr01b51, mr01b52, mr01i02 | 71, 72 |
+| mr01i02 | Raimon | — | ? | mr01i01, mr01i03 | 81, 82 |
+| mr01i03 | Raimon | — | ? | mr01i02, mr01i04 | 91, 92, 93, 94 |
+| mr01i04 | Raimon | — | ? | mr01i03 | 101 |
+| mr01i05 | Raimon | — | ? | mr01b02, mr01i06 | 111, 112 |
+| mr01i06 | Raimon | — | ? | mr01i05, mr01i07 | 121 |
+| mr01i07 | Raimon | — | ? | mr01i06 | 131 |
+| mr01i08 | Raimon | — | ? | mr01b01, mr01b04, mr01b51, mr01b52, mr01i09 | 141, 142 |
+| mr01i09 | Raimon | — | ? | mr01i08, mr01i10 | 151 |
+| mr01i10 | Raimon | — | ? | mr01i09 | 161 |
+| mr01i11 | Raimon | — | ? | mr01b01, mr01b04, mr02b02 | — |
+| mr01i12 | Raimon | — | club de base-ball (déduit de la porte) | mr01b04 | 181, 182 |
+| mr01i13 | Raimon | — | club de tennis (déduit de la porte) | mr01b04 | 191, 192 |
+| mr01i14 | Raimon | — | club d'athlétisme (déduit de la porte) | mr01b04 | 201, 202 |
+| mr01i15 | Raimon | — | club de cyclisme (déduit de la porte) | mr01b04 | 211, 212 |
+| mr01i16 | Raimon | — | ? | mr01b06, mr01i17 | 221, 222, 223 |
+| mr01i17 | Raimon | — | ? | mr01i16, mr01i18 | 231, 232 |
+| mr01i18 | Raimon | — | ? | mr01i17 | — |
+| mr01i19 | Raimon | — | gymnase (déduit de la porte) | mr01b06, mr01i30 🔒76, mr01i31 | 251, 252, 253, 254, 255 |
+| mr01i20 | Raimon | — | dojo (déduit de la porte) | mr01b03, mr01i21 | 261, 262 |
+| mr01i21 | Raimon | — | ? | mr01i20, mr01i22 | 271, 272 |
+| mr01i22 | Raimon | — | ? | mr01i21 | 281, 282, 283 |
+| mr01i23 | Raimon | — | ? | mr01b05, mr01i24 | 291 |
+| mr01i24 | Raimon | — | ? | mr01i23 | 301 |
+| mr01i25 | Raimon | — | club de natation (déduit de la porte) | mr01b05 | 311, 312 |
+| mr01i26 | Raimon | — | ? | mr01b05 | 321 |
+| mr01i27 | Raimon | 病院 ３Ｆ夕香病室 | hôpital, 3e étage, chambre de Julia | mr01i28, mr01i29 | 331 |
+| mr01i28 | Raimon | — | ? | mr01i27 | 341 |
+| mr01i29 | Raimon | 病院 １Ｆロビー | hôpital, hall du rez-de-chaussée | mr01b07, mr01i27 | 351 |
+| mr01i30 | Raimon | — | remise du gymnase (déduit de la porte) | mr01i19, mr01i31 | 361, 362 |
+| mr01i31 | Raimon | — | ? | mr01i19, mr01i30 | 371, 372, 373 |
+| mr01i98 | Raimon | — | ? |  | — |
+| mr01i99 | Raimon | — | ? |  | — |
+| mr02b02 | Tour | 鉄塔 | tour | mr01i02, mr02b13, mr02i11 🔒75 | 381, 382, 383, 384 |
+| mr02b03 | Rivière | 河川敷 鉄橋側 | berge, côté pont du train | mr02b04 | 391, 392, 393, 394, 395 |
+| mr02b04 | Rivière | 河川敷 イナズマオブジェ側 | berge, côté sculpture Inazuma | mr02b03 | 401, 402, 403, 404, 405 |
+| mr02b05 | Quartier résidentiel | 住宅街 | quartier résidentiel | mr02i12 | 411, 412, 413, 414 |
+| mr02b07 | Gare | 駅前 | devant la gare | mr02i13, mr02i14, mr04b01, mr06b01 | 421, 422, 423, 424, 425 |
+| mr02b08 | Commerces | 商店街 | rue commerçante | mr02b09, mr02b11, mr02i01, mr02i02, mr02i03, mr02i04, mr02i08 | 431, 432, 433, 434 |
+| mr02b09 | Commerces | 商店街 アーケード内 | rue commerçante, galerie couverte | mr02b07, mr02b08, mr02b10, mr02i05, mr02i06, mr02i07 | 441, 442, 443, 444 |
+| mr02b10 | Commerces | 商店街 倉庫前 | rue commerçante, devant l'entrepôt | mr02b09, mr02i10 | 451 |
+| mr02b11 | Commerces | 商店街 キャバレー前 | rue commerçante, devant le cabaret | mr02b08, mr02b12 | 461, 462 |
+| mr02b12 | Commerces | 商店街 グラウンド前 | rue commerçante, devant le terrain | mr02b11 | 471, 472 |
+| mr02b13 | Tour | 鉄塔 上部 | haut de la tour | mr02b02 | 481 |
+| mr02b91 | Tour | 鉄塔（夕方） | tour (soir) | mr01i02, mr02b92, mr02i11 🔒75 | 381, 382, 383, 384 |
+| mr02b92 | Tour | 鉄塔 上部（夕方） | haut de la tour (soir) | mr02b91 | 481 |
+| mr02i01 | Commerces | 商店街 コンビニ | supérette | mr02b08 | — |
+| mr02i02 | Commerces | 商店街 スポーツショップ（小） | petit magasin de sport | mr02b08 | — |
+| mr02i03 | Commerces | 商店街 薬局 | pharmacie | mr02b08 | — |
+| mr02i04 | Commerces | 商店街 プラモ屋 | magasin de maquettes | mr02b08 | 521 |
+| mr02i05 | Commerces | 商店街 ラーメン屋 | restaurant de nouilles | mr02b09 | 531 |
+| mr02i06 | Commerces | 商店街 ゲームショップ | magasin de jeux vidéo | mr02b09 | 541 |
+| mr02i07 | Commerces | 商店街 スポーツショップ（大） | grand magasin de sport | mr02b09 | — |
+| mr02i08 | Commerces | 商店街 メイド喫茶 | café | mr02b08, mr02i09 🔒67 | 561 |
+| mr02i09 | Commerces | メイド喫茶内コンピュータールーム | salle informatique du café | mr02i08 | — |
+| mr02i10 | Commerces | 商店街 倉庫内部 | entrepôt (dedans) | mr02b10 | 581 |
+| mr02i11 | Tour | 鉄塔小屋 内部 | cabane de la tour (dedans) | mr02b02, mr02b91 | 591, 592, 593, 594 |
+| mr02i12 | Quartier résidentiel | 円堂家1F リビング | maison de Mark, salon | mr02b05 | — |
+| mr02i13 | Gare | 駅前 コンビニ | supérette de la gare | mr02b07 | — |
+| mr02i14 | Gare | 駅前 薬局 | pharmacie de la gare | mr02b07 | — |
+| mr03b01 | Royal Academy | 帝国学園 正門前 | Royal Academy, devant l'entrée | mr03i01 | 271 |
+| mr03i01 | Royal Academy | 帝国学園 内部通路 | Royal Academy, couloir | mr03b01 | 611 |
+| mr03i02 | ? | — | ? |  | — |
+| mr04b01 | Gare (déduit des liens) | — | ? | mr02b07, mr04i01 | 621, 622, 623, 624 |
+| mr04i01 | Gare (déduit des liens) | — | ? | mr04b01, mr04i02, mr04i03, mr04i04, mr04i05 | — |
+| mr04i02 | Gare (déduit des liens) | — | ? | mr04i01, mr04i06 | — |
+| mr04i03 | Gare (déduit des liens) | — | ? | mr04i01 | — |
+| mr04i04 | Gare (déduit des liens) | — | ? | mr04i01 | — |
+| mr04i05 | Gare (déduit des liens) | — | ? | mr04i01 | — |
+| mr04i06 | Gare (déduit des liens) | — | ? | mr04i02 | — |
+| mr05d00 | Centre Inabikari ? (hypothèse) | — | ? | mr01b01, mr01b51, mr01b52, mr05d01, mr05d03, mr05d05, mr05d07, mr05d09, mr05d11 | — |
+| mr05d01 | Centre Inabikari ? (hypothèse) | — | ? | mr05d02 | — |
+| mr05d02 | Centre Inabikari ? (hypothèse) | — | ? |  | — |
+| mr05d03 | Centre Inabikari ? (hypothèse) | — | ? | mr05d04 | — |
+| mr05d04 | Centre Inabikari ? (hypothèse) | — | ? |  | — |
+| mr05d05 | Centre Inabikari ? (hypothèse) | — | ? | mr05d06 | — |
+| mr05d06 | Centre Inabikari ? (hypothèse) | — | ? |  | — |
+| mr05d07 | Centre Inabikari ? (hypothèse) | — | ? | mr05d08 | — |
+| mr05d08 | Centre Inabikari ? (hypothèse) | — | ? |  | — |
+| mr05d09 | Centre Inabikari ? (hypothèse) | — | ? | mr05d10 | — |
+| mr05d10 | Centre Inabikari ? (hypothèse) | — | ? |  | — |
+| mr05d11 | Centre Inabikari ? (hypothèse) | — | ? | mr05d12 | — |
+| mr05d12 | Centre Inabikari ? (hypothèse) | — | ? |  | — |
+| mr06b01 | Gare (déduit des liens) | — | ? | mr02b07 | 691, 692 |
+
 ## Coffres (142)
 
 Coffres placés par les cartes (`mrXXyYYobj.dat`, fiche de type 3) et contenu lu dans `treasurebox.dat`. Les
 142 numéros placés sur les cartes sont exactement les 142 coffres non vides ; les autres
-cases ne servent pas. Les numéros vont par blocs de 10 par carte. Noms des cartes : noms japonais de
-développement (`SCRIPTINFOMAP.TXT`), quand ils existent.
+cases ne servent pas. Les numéros vont par blocs de 10 par carte. « Ch. » = chapitre d'ouverture de la zone
+(hypothèse : une pièce peut ne s'ouvrir que plus tard, ou être fermée à clé, voir « Cartes »).
 
-| Coffre | Carte(s) | Nom de la carte (JP, dév.) | Objet | Nom (FR) | Catégorie | Quantité |
-|---|---|---|---|---|---|---|
-| 1 | mr01b01, mr01b51, mr01b52 | ? | 1 | Eau minérale | soin (boisson) | 1 |
-| 2 | mr01b01, mr01b51, mr01b52 | ? | 16 | Boulette de riz | soin (nourriture) | 1 |
-| 3 | mr01b01, mr01b51, mr01b52 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 5 | mr01b01, mr01b51, mr01b52 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 6 | mr01b01, mr01b51, mr01b52 | ? | 245 | Bracelet de combattant | bracelet | 1 |
-| 11 | mr01b02 | ? | 9 | Lait | soin (boisson) | 1 |
-| 12 | mr01b02 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 13 | mr01b02 | ? | 171 | Crampons de jouvence | crampons | 1 |
-| 14 | mr01b02 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 15 | mr01b02 | ? | 174 | Crampons de spécialiste | crampons | 1 |
-| 21 | mr01b03 | ? | 9 | Lait | soin (boisson) | 1 |
-| 22 | mr01b03 | ? | 127 | Maillot de ténacité | maillot | 1 |
-| 23 | mr01b03 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 24 | mr01b03 | ? | 242 | Bracelet robuste | bracelet | 1 |
-| 25 | mr01b03 | ? | 377 | Batte toute-puissante | manuel de technique | 1 |
-| 31 | mr01b04 | ? | 9 | Lait | soin (boisson) | 1 |
-| 32 | mr01b04 | ? | 251 | Bracelet de jouvence | bracelet | 1 |
-| 33 | mr01b04 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
-| 34 | mr01b04 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 35 | mr01b04 | ? | 401 | Tornades | manuel de technique | 1 |
-| 41 | mr01b05 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 42 | mr01b05 | ? | 1 | Eau minérale | soin (boisson) | 1 |
-| 43 | mr01b05 | ? | 68 | Clé du club de base-ball | objet clé | 1 |
-| 44 | mr01b05 | ? | 13 | Super tablette | soin (nourriture) | 1 |
-| 45 | mr01b05 | ? | 249 | Bracelet sacré | bracelet | 1 |
-| 51 | mr01b06 | ? | 69 | Clé du club de tennis | objet clé | 1 |
-| 52 | mr01b06 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 53 | mr01b06 | ? | 464 | Pointillé | formation | 1 |
-| 54 | mr01b06 | ? | 335 | Scanner défense | manuel de technique | 1 |
-| 55 | mr01b06 | ? | 124 | Maillot du large | maillot | 1 |
-| 61 | mr01b07 | 稲妻町 病院 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 140 |
-| 62 | mr01b07 | 稲妻町 病院 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 63 | mr01b07 | 稲妻町 病院 | 292 | Détriplement | manuel de technique | 1 |
-| 64 | mr01b07 | 稲妻町 病院 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 71 | mr01i01 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 60 |
-| 72 | mr01i01 | ? | 13 | Super tablette | soin (nourriture) | 1 |
-| 81 | mr01i02 | ? | 1 | Eau minérale | soin (boisson) | 1 |
-| 82 | mr01i02 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 91 | mr01i03 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 70 |
-| 92 | mr01i03 | ? | 36 | Magazine de foot | document | 1 |
-| 93 | mr01i03 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 94 | mr01i03 | ? | 210 | Gants Zeus | gants | 1 |
-| 101 | mr01i04 | ? | 478 | Pressing | formation (0x11, autre type) | 1 |
-| 111 | mr01i05 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 112 | mr01i05 | ? | 167 | Crampons de 7 lieues | crampons | 1 |
-| 121 | mr01i06 | ? | 308 | Feinte de la taupe | manuel de technique | 1 |
-| 131 | mr01i07 | ? | 13 | Super tablette | soin (nourriture) | 1 |
-| 141 | mr01i08 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
-| 142 | mr01i08 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 151 | mr01i09 | ? | 255 | Bracelet de vivacité | bracelet | 1 |
-| 161 | mr01i10 | ? | 325 | Séisme | manuel de technique | 1 |
-| 181 | mr01i12 | ? | 168 | Crampons de choc | crampons | 1 |
-| 182 | mr01i12 | ? | 364 | Tir comète | manuel de technique | 1 |
-| 191 | mr01i13 | ? | 302 | Tatou géant | manuel de technique | 1 |
-| 192 | mr01i13 | ? | 132 | Maillot de gentleman | maillot | 1 |
-| 201 | mr01i14 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 202 | mr01i14 | ? | 220 | Gants de victoire | gants | 1 |
-| 211 | mr01i15 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 212 | mr01i15 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 900 |
-| 221 | mr01i16 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
-| 222 | mr01i16 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 223 | mr01i16 | ? | 307 | Holo-dribble | manuel de technique | 1 |
-| 231 | mr01i17 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
-| 232 | mr01i17 | ? | 466 | Arc et flèche | formation | 1 |
-| 251 | mr01i19 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 375 |
-| 252 | mr01i19 | ? | 170 | Crampons ciel bleu | crampons | 1 |
-| 253 | mr01i19 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 254 | mr01i19 | ? | 129 | Maillot de champion | maillot | 1 |
-| 255 | mr01i19 | ? | 140 | Maillot de feu | maillot | 1 |
-| 261 | mr01i20 | ? | 477 | Percée | formation (0x11, autre type) | 1 |
-| 262 | mr01i20 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 271 | mr01i21, mr03b01 | ? | 121 | Maillot coup de vent | maillot | 1 |
-| 272 | mr01i21 | ? | 329 | Balle factice | manuel de technique | 1 |
-| 281 | mr01i22 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 412 |
-| 282 | mr01i22 | ? | 221 | Gants de passion | gants | 1 |
-| 283 | mr01i22 | ? | 403 | Griffes bestiales | manuel de technique | 1 |
-| 291 | mr01i23 | ? | 337 | Sosie | manuel de technique | 1 |
-| 301 | mr01i24 | ? | 480 | Aile droite | formation (0x11, autre type) | 1 |
-| 311 | mr01i25 | ? | 373 | Tir psychique | manuel de technique | 1 |
-| 312 | mr01i25 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 321 | mr01i26 | ? | 73 | Clé du club de natation | objet clé | 1 |
-| 331 | mr01i27 | 病院 ３Ｆ夕香病室 | 172 | Crampons tendance | crampons | 1 |
-| 341 | mr01i28 | ? | 13 | Super tablette | soin (nourriture) | 1 |
-| 351 | mr01i29 | 病院 １Ｆロビー | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 361 | mr01i30 | ? | 253 | Bracelet de victoire | bracelet | 1 |
-| 362 | mr01i30 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 371 | mr01i31 | ? | 169 | Crampons d'Inazuma | crampons | 1 |
-| 372 | mr01i31 | ? | 260 | Bracelet clinquant | bracelet | 1 |
-| 373 | mr01i31 | ? | 179 | Crampons de feu | crampons | 1 |
-| 381 | mr02b02, mr02b91 | 鉄塔 | 256 | Bracelet populaire | bracelet | 1 |
-| 382 | mr02b02, mr02b91 | 鉄塔 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 480 |
-| 383 | mr02b02, mr02b91 | 鉄塔 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 384 | mr02b02, mr02b91 | 鉄塔 | 370 | Tir glacial | manuel de technique | 1 |
-| 391 | mr02b03 | 河川敷 鉄橋側 | 1 | Eau minérale | soin (boisson) | 1 |
-| 392 | mr02b03 | 河川敷 鉄橋側 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 65 |
-| 393 | mr02b03 | 河川敷 鉄橋側 | 143 | Maillot champêtre | maillot | 1 |
-| 394 | mr02b03 | 河川敷 鉄橋側 | 13 | Super tablette | soin (nourriture) | 1 |
-| 395 | mr02b03 | 河川敷 鉄橋側 | 160 | Crampons Zeus | crampons | 1 |
-| 401 | mr02b04 | 河川敷 イナズマオブジェ側 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 402 | mr02b04 | 河川敷 イナズマオブジェ側 | 479 | Diagonale | formation (0x11, autre type) | 1 |
-| 403 | mr02b04 | 河川敷 イナズマオブジェ側 | 74 | Clé du gymnase | objet clé | 1 |
-| 404 | mr02b04 | 河川敷 イナズマオブジェ側 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 1050 |
-| 405 | mr02b04 | 河川敷 イナズマオブジェ側 | 250 | Bracelet du bonheur | bracelet | 1 |
-| 411 | mr02b05 | 住宅街 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 125 |
-| 412 | mr02b05 | 住宅街 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 413 | mr02b05 | 住宅街 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 414 | mr02b05 | 住宅街 | 386 | Balle de terre | manuel de technique | 1 |
-| 421 | mr02b07 | 駅前 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 422 | mr02b07 | 駅前 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 423 | mr02b07 | 駅前 | 460 | Phalange | formation | 1 |
-| 424 | mr02b07 | 駅前 | 366 | Tir puissance 3 | manuel de technique | 1 |
-| 425 | mr02b07 | 駅前 | 469 | Phénix | formation | 1 |
-| 431 | mr02b08 | 商店街 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 432 | mr02b08 | 商店街 | 178 | Cram. de véhémence | crampons | 1 |
-| 433 | mr02b08 | 商店街 | 392 | Protecto-bulle | manuel de technique | 1 |
-| 434 | mr02b08 | 商店街 | 683 | Pendentif Puiss. bronze | pendentif | 1 |
-| 441 | mr02b09 | 商店街 アーケード内 | 72 | Clé du dojo | objet clé | 1 |
-| 442 | mr02b09 | 商店街 アーケード内 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 443 | mr02b09 | 商店街 アーケード内 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 444 | mr02b09 | 商店街 アーケード内 | 394 | Contre-attaque | manuel de technique | 1 |
-| 451 | mr02b10 | 商店街 倉庫前 | 13 | Super tablette | soin (nourriture) | 1 |
-| 461 | mr02b11 | 商店街 キャバレー前 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 462 | mr02b11 | 商店街 キャバレー前 | 483 | Pointe | formation (0x11, autre type) | 1 |
-| 471 | mr02b12 | 商店街 グラウンド前 | 131 | Maillot de jouvence | maillot | 1 |
-| 472 | mr02b12 | 商店街 グラウンド前 | 481 | Train | formation (0x11, autre type) | 1 |
-| 481 | mr02b13, mr02b92 | 鉄塔 上部 | 459 | Portes d'Eden | formation | 1 |
-| 521 | mr02i04 | 商店街 プラモ屋 | 300 | Clown acrobate | manuel de technique | 1 |
-| 531 | mr02i05 | 商店街 ラーメン屋 | 244 | Bracelet de force | bracelet | 1 |
-| 541 | mr02i06 | 商店街 ゲームショップ | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 750 |
-| 561 | mr02i08 | 商店街 メイド喫茶 | 218 | Gants mignons | gants | 1 |
-| 581 | mr02i10 | 商店街 倉庫内部 | 482 | Triangle | formation (0x11, autre type) | 1 |
-| 591 | mr02i11 | 鉄塔小屋 内部 | 130 | Maillot de victoire | maillot | 1 |
-| 592 | mr02i11 | 鉄塔小屋 内部 | 176 | Crampons merveilleux | crampons | 1 |
-| 593 | mr02i11 | 鉄塔小屋 内部 | 180 | Crampons de bravoure | crampons | 1 |
-| 594 | mr02i11 | 鉄塔小屋 内部 | 358 | Triangle de la mort | manuel de technique | 1 |
-| 611 | mr03i01 | 帝国学園 内部通路 | 299 | Electrocution | manuel de technique | 1 |
-| 621 | mr04b01 | ? | 259 | Bracelet sobre | bracelet | 1 |
-| 622 | mr04b01 | ? | 13 | Super tablette | soin (nourriture) | 1 |
-| 623 | mr04b01 | ? | 219 | Gants d'Inazuma | gants | 1 |
-| 624 | mr04b01 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 691 | mr06b01 | ? | 334 | Scie circulaire | manuel de technique | 0 |
-| 692 | mr06b01 | ? | 12 | Barre énergétique | soin (nourriture) | 0 |
+| Coffre | Carte(s) | Zone | Lieu (FR, non officiel) | Ch. | Objet | Nom (FR) | Catégorie | Quantité |
+|---|---|---|---|---|---|---|---|---|
+| 1 | mr01b01, mr01b51, mr01b52 | Raimon | ? | 1 | 1 | Eau minérale | soin (boisson) | 1 |
+| 2 | mr01b01, mr01b51, mr01b52 | Raimon | ? | 1 | 16 | Boulette de riz | soin (nourriture) | 1 |
+| 3 | mr01b01, mr01b51, mr01b52 | Raimon | ? | 1 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 5 | mr01b01, mr01b51, mr01b52 | Raimon | ? | 1 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 6 | mr01b01, mr01b51, mr01b52 | Raimon | ? | 1 | 245 | Bracelet de combattant | bracelet | 1 |
+| 11 | mr01b02 | Raimon | ? | 1 | 9 | Lait | soin (boisson) | 1 |
+| 12 | mr01b02 | Raimon | ? | 1 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 13 | mr01b02 | Raimon | ? | 1 | 171 | Crampons de jouvence | crampons | 1 |
+| 14 | mr01b02 | Raimon | ? | 1 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 15 | mr01b02 | Raimon | ? | 1 | 174 | Crampons de spécialiste | crampons | 1 |
+| 21 | mr01b03 | Raimon | ? | 1 | 9 | Lait | soin (boisson) | 1 |
+| 22 | mr01b03 | Raimon | ? | 1 | 127 | Maillot de ténacité | maillot | 1 |
+| 23 | mr01b03 | Raimon | ? | 1 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 24 | mr01b03 | Raimon | ? | 1 | 242 | Bracelet robuste | bracelet | 1 |
+| 25 | mr01b03 | Raimon | ? | 1 | 377 | Batte toute-puissante | manuel de technique | 1 |
+| 31 | mr01b04 | Raimon | ? | 1 | 9 | Lait | soin (boisson) | 1 |
+| 32 | mr01b04 | Raimon | ? | 1 | 251 | Bracelet de jouvence | bracelet | 1 |
+| 33 | mr01b04 | Raimon | ? | 1 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 34 | mr01b04 | Raimon | ? | 1 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 35 | mr01b04 | Raimon | ? | 1 | 401 | Tornades | manuel de technique | 1 |
+| 41 | mr01b05 | Raimon | ? | 1 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 42 | mr01b05 | Raimon | ? | 1 | 1 | Eau minérale | soin (boisson) | 1 |
+| 43 | mr01b05 | Raimon | ? | 1 | 68 | Clé du club de base-ball | objet clé | 1 |
+| 44 | mr01b05 | Raimon | ? | 1 | 13 | Super tablette | soin (nourriture) | 1 |
+| 45 | mr01b05 | Raimon | ? | 1 | 249 | Bracelet sacré | bracelet | 1 |
+| 51 | mr01b06 | Raimon | ? | 1 | 69 | Clé du club de tennis | objet clé | 1 |
+| 52 | mr01b06 | Raimon | ? | 1 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 53 | mr01b06 | Raimon | ? | 1 | 464 | Pointillé | formation | 1 |
+| 54 | mr01b06 | Raimon | ? | 1 | 335 | Scanner défense | manuel de technique | 1 |
+| 55 | mr01b06 | Raimon | ? | 1 | 124 | Maillot du large | maillot | 1 |
+| 61 | mr01b07 | Raimon | hôpital d'Inazuma (dehors) | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 140 |
+| 62 | mr01b07 | Raimon | hôpital d'Inazuma (dehors) | 1 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 63 | mr01b07 | Raimon | hôpital d'Inazuma (dehors) | 1 | 292 | Détriplement | manuel de technique | 1 |
+| 64 | mr01b07 | Raimon | hôpital d'Inazuma (dehors) | 1 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 71 | mr01i01 | Raimon | ? | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 60 |
+| 72 | mr01i01 | Raimon | ? | 1 | 13 | Super tablette | soin (nourriture) | 1 |
+| 81 | mr01i02 | Raimon | ? | 1 | 1 | Eau minérale | soin (boisson) | 1 |
+| 82 | mr01i02 | Raimon | ? | 1 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 91 | mr01i03 | Raimon | ? | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 70 |
+| 92 | mr01i03 | Raimon | ? | 1 | 36 | Magazine de foot | document | 1 |
+| 93 | mr01i03 | Raimon | ? | 1 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 94 | mr01i03 | Raimon | ? | 1 | 210 | Gants Zeus | gants | 1 |
+| 101 | mr01i04 | Raimon | ? | 1 | 478 | Pressing | formation (0x11, autre type) | 1 |
+| 111 | mr01i05 | Raimon | ? | 1 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 112 | mr01i05 | Raimon | ? | 1 | 167 | Crampons de 7 lieues | crampons | 1 |
+| 121 | mr01i06 | Raimon | ? | 1 | 308 | Feinte de la taupe | manuel de technique | 1 |
+| 131 | mr01i07 | Raimon | ? | 1 | 13 | Super tablette | soin (nourriture) | 1 |
+| 141 | mr01i08 | Raimon | ? | 1 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 142 | mr01i08 | Raimon | ? | 1 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 151 | mr01i09 | Raimon | ? | 1 | 255 | Bracelet de vivacité | bracelet | 1 |
+| 161 | mr01i10 | Raimon | ? | 1 | 325 | Séisme | manuel de technique | 1 |
+| 181 | mr01i12 | Raimon | club de base-ball (déduit de la porte) | 1 | 168 | Crampons de choc | crampons | 1 |
+| 182 | mr01i12 | Raimon | club de base-ball (déduit de la porte) | 1 | 364 | Tir comète | manuel de technique | 1 |
+| 191 | mr01i13 | Raimon | club de tennis (déduit de la porte) | 1 | 302 | Tatou géant | manuel de technique | 1 |
+| 192 | mr01i13 | Raimon | club de tennis (déduit de la porte) | 1 | 132 | Maillot de gentleman | maillot | 1 |
+| 201 | mr01i14 | Raimon | club d'athlétisme (déduit de la porte) | 1 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 202 | mr01i14 | Raimon | club d'athlétisme (déduit de la porte) | 1 | 220 | Gants de victoire | gants | 1 |
+| 211 | mr01i15 | Raimon | club de cyclisme (déduit de la porte) | 1 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 212 | mr01i15 | Raimon | club de cyclisme (déduit de la porte) | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 900 |
+| 221 | mr01i16 | Raimon | ? | 1 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 222 | mr01i16 | Raimon | ? | 1 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 223 | mr01i16 | Raimon | ? | 1 | 307 | Holo-dribble | manuel de technique | 1 |
+| 231 | mr01i17 | Raimon | ? | 1 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 232 | mr01i17 | Raimon | ? | 1 | 466 | Arc et flèche | formation | 1 |
+| 251 | mr01i19 | Raimon | gymnase (déduit de la porte) | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 375 |
+| 252 | mr01i19 | Raimon | gymnase (déduit de la porte) | 1 | 170 | Crampons ciel bleu | crampons | 1 |
+| 253 | mr01i19 | Raimon | gymnase (déduit de la porte) | 1 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 254 | mr01i19 | Raimon | gymnase (déduit de la porte) | 1 | 129 | Maillot de champion | maillot | 1 |
+| 255 | mr01i19 | Raimon | gymnase (déduit de la porte) | 1 | 140 | Maillot de feu | maillot | 1 |
+| 261 | mr01i20 | Raimon | dojo (déduit de la porte) | 1 | 477 | Percée | formation (0x11, autre type) | 1 |
+| 262 | mr01i20 | Raimon | dojo (déduit de la porte) | 1 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 271 | mr01i21, mr03b01 | Raimon | ? | 1 | 121 | Maillot coup de vent | maillot | 1 |
+| 272 | mr01i21 | Raimon | ? | 1 | 329 | Balle factice | manuel de technique | 1 |
+| 281 | mr01i22 | Raimon | ? | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 412 |
+| 282 | mr01i22 | Raimon | ? | 1 | 221 | Gants de passion | gants | 1 |
+| 283 | mr01i22 | Raimon | ? | 1 | 403 | Griffes bestiales | manuel de technique | 1 |
+| 291 | mr01i23 | Raimon | ? | 1 | 337 | Sosie | manuel de technique | 1 |
+| 301 | mr01i24 | Raimon | ? | 1 | 480 | Aile droite | formation (0x11, autre type) | 1 |
+| 311 | mr01i25 | Raimon | club de natation (déduit de la porte) | 1 | 373 | Tir psychique | manuel de technique | 1 |
+| 312 | mr01i25 | Raimon | club de natation (déduit de la porte) | 1 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 321 | mr01i26 | Raimon | ? | 1 | 73 | Clé du club de natation | objet clé | 1 |
+| 331 | mr01i27 | Raimon | hôpital, 3e étage, chambre de Julia | 1 | 172 | Crampons tendance | crampons | 1 |
+| 341 | mr01i28 | Raimon | ? | 1 | 13 | Super tablette | soin (nourriture) | 1 |
+| 351 | mr01i29 | Raimon | hôpital, hall du rez-de-chaussée | 1 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 361 | mr01i30 | Raimon | remise du gymnase (déduit de la porte) | 1 | 253 | Bracelet de victoire | bracelet | 1 |
+| 362 | mr01i30 | Raimon | remise du gymnase (déduit de la porte) | 1 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 371 | mr01i31 | Raimon | ? | 1 | 169 | Crampons d'Inazuma | crampons | 1 |
+| 372 | mr01i31 | Raimon | ? | 1 | 260 | Bracelet clinquant | bracelet | 1 |
+| 373 | mr01i31 | Raimon | ? | 1 | 179 | Crampons de feu | crampons | 1 |
+| 381 | mr02b02, mr02b91 | Tour | tour | 1 | 256 | Bracelet populaire | bracelet | 1 |
+| 382 | mr02b02, mr02b91 | Tour | tour | 1 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 480 |
+| 383 | mr02b02, mr02b91 | Tour | tour | 1 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 384 | mr02b02, mr02b91 | Tour | tour | 1 | 370 | Tir glacial | manuel de technique | 1 |
+| 391 | mr02b03 | Rivière | berge, côté pont du train | 2 | 1 | Eau minérale | soin (boisson) | 1 |
+| 392 | mr02b03 | Rivière | berge, côté pont du train | 2 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 65 |
+| 393 | mr02b03 | Rivière | berge, côté pont du train | 2 | 143 | Maillot champêtre | maillot | 1 |
+| 394 | mr02b03 | Rivière | berge, côté pont du train | 2 | 13 | Super tablette | soin (nourriture) | 1 |
+| 395 | mr02b03 | Rivière | berge, côté pont du train | 2 | 160 | Crampons Zeus | crampons | 1 |
+| 401 | mr02b04 | Rivière | berge, côté sculpture Inazuma | 2 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 402 | mr02b04 | Rivière | berge, côté sculpture Inazuma | 2 | 479 | Diagonale | formation (0x11, autre type) | 1 |
+| 403 | mr02b04 | Rivière | berge, côté sculpture Inazuma | 2 | 74 | Clé du gymnase | objet clé | 1 |
+| 404 | mr02b04 | Rivière | berge, côté sculpture Inazuma | 2 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 1050 |
+| 405 | mr02b04 | Rivière | berge, côté sculpture Inazuma | 2 | 250 | Bracelet du bonheur | bracelet | 1 |
+| 411 | mr02b05 | Quartier résidentiel | quartier résidentiel | 5 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 125 |
+| 412 | mr02b05 | Quartier résidentiel | quartier résidentiel | 5 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 413 | mr02b05 | Quartier résidentiel | quartier résidentiel | 5 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 414 | mr02b05 | Quartier résidentiel | quartier résidentiel | 5 | 386 | Balle de terre | manuel de technique | 1 |
+| 421 | mr02b07 | Gare | devant la gare | 3 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 422 | mr02b07 | Gare | devant la gare | 3 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 423 | mr02b07 | Gare | devant la gare | 3 | 460 | Phalange | formation | 1 |
+| 424 | mr02b07 | Gare | devant la gare | 3 | 366 | Tir puissance 3 | manuel de technique | 1 |
+| 425 | mr02b07 | Gare | devant la gare | 3 | 469 | Phénix | formation | 1 |
+| 431 | mr02b08 | Commerces | rue commerçante | 4 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 432 | mr02b08 | Commerces | rue commerçante | 4 | 178 | Cram. de véhémence | crampons | 1 |
+| 433 | mr02b08 | Commerces | rue commerçante | 4 | 392 | Protecto-bulle | manuel de technique | 1 |
+| 434 | mr02b08 | Commerces | rue commerçante | 4 | 683 | Pendentif Puiss. bronze | pendentif | 1 |
+| 441 | mr02b09 | Commerces | rue commerçante, galerie couverte | 4 | 72 | Clé du dojo | objet clé | 1 |
+| 442 | mr02b09 | Commerces | rue commerçante, galerie couverte | 4 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 443 | mr02b09 | Commerces | rue commerçante, galerie couverte | 4 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 444 | mr02b09 | Commerces | rue commerçante, galerie couverte | 4 | 394 | Contre-attaque | manuel de technique | 1 |
+| 451 | mr02b10 | Commerces | rue commerçante, devant l'entrepôt | 4 | 13 | Super tablette | soin (nourriture) | 1 |
+| 461 | mr02b11 | Commerces | rue commerçante, devant le cabaret | 4 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 462 | mr02b11 | Commerces | rue commerçante, devant le cabaret | 4 | 483 | Pointe | formation (0x11, autre type) | 1 |
+| 471 | mr02b12 | Commerces | rue commerçante, devant le terrain | 4 | 131 | Maillot de jouvence | maillot | 1 |
+| 472 | mr02b12 | Commerces | rue commerçante, devant le terrain | 4 | 481 | Train | formation (0x11, autre type) | 1 |
+| 481 | mr02b13, mr02b92 | Tour | haut de la tour | 1 | 459 | Portes d'Eden | formation | 1 |
+| 521 | mr02i04 | Commerces | magasin de maquettes | 4 | 300 | Clown acrobate | manuel de technique | 1 |
+| 531 | mr02i05 | Commerces | restaurant de nouilles | 4 | 244 | Bracelet de force | bracelet | 1 |
+| 541 | mr02i06 | Commerces | magasin de jeux vidéo | 4 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 750 |
+| 561 | mr02i08 | Commerces | café | 4 | 218 | Gants mignons | gants | 1 |
+| 581 | mr02i10 | Commerces | entrepôt (dedans) | 4 | 482 | Triangle | formation (0x11, autre type) | 1 |
+| 591 | mr02i11 | Tour | cabane de la tour (dedans) | 1 | 130 | Maillot de victoire | maillot | 1 |
+| 592 | mr02i11 | Tour | cabane de la tour (dedans) | 1 | 176 | Crampons merveilleux | crampons | 1 |
+| 593 | mr02i11 | Tour | cabane de la tour (dedans) | 1 | 180 | Crampons de bravoure | crampons | 1 |
+| 594 | mr02i11 | Tour | cabane de la tour (dedans) | 1 | 358 | Triangle de la mort | manuel de technique | 1 |
+| 611 | mr03i01 | Royal Academy | Royal Academy, couloir | ? | 299 | Electrocution | manuel de technique | 1 |
+| 621 | mr04b01 | Gare (déduit des liens) | ? | 3 | 259 | Bracelet sobre | bracelet | 1 |
+| 622 | mr04b01 | Gare (déduit des liens) | ? | 3 | 13 | Super tablette | soin (nourriture) | 1 |
+| 623 | mr04b01 | Gare (déduit des liens) | ? | 3 | 219 | Gants d'Inazuma | gants | 1 |
+| 624 | mr04b01 | Gare (déduit des liens) | ? | 3 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 691 | mr06b01 | Gare (déduit des liens) | ? | 3 | 334 | Scie circulaire | manuel de technique | 0 |
+| 692 | mr06b01 | Gare (déduit des liens) | ? | 3 | 12 | Barre énergétique | soin (nourriture) | 0 |
+
+Coffres placés sur des cartes de groupes différents (anomalie à vérifier en jeu) : 271 (mr01i21, mr03b01).
 
 ## Objets clés et documents (39)
 
