@@ -76,3 +76,12 @@ Format : numéro — décision ou constat — raison. Les plus récentes en bas.
 |---|---|---|
 | C17 | **Techniques** : le n° de fiche de `logic/fr/command.dat` (28 octets) **est** le code de `SCRIPTINFO.TXT` ; nom = case (u16 n° 10) de `command.STR`, découpé en **cases de 32 octets** (pas 64). 331 techniques et capacités nommées. Un manuel (catégorie `0x0F`) apprend la technique dont le n° est le u16 à l'octet 34 de sa fiche (ex. 354 → 143) ; les manuels 316–320 pointent sur 0 (cases vides) | Lecture de la ROM, recoupée sur 9 manuels |
 | C18 | Techniques de l'histoire (FR à l'écran / nom interne EN) : **Main céleste** (162, Almighty Hand), **Tornade de feu** (143, Fire Tornado), **Tornade du dragon** (204, Dragon Tornado), **Triple défense** (169, Triple Defence, étape 240), **Éclair pulvérisant** (207, Inazuma Break), **Main magique** (182, Demon Hand). Le nom interne anglais n'est pas forcément le nom anglais officiel (#31) | Table « Techniques et capacités » de `rom_names.md` |
+
+## 2026-11-27 — Discord (issue #2) et noms anglais (issue #31)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C19 | Discord d'Archipelago vérifié par l'utilisateur : **personne ne travaille sur Inazuma Eleven** | Pas de doublon (issue #2) |
+| C20 | L'utilisateur a fourni la **version anglaise européenne** : `YEEP` rév. 0, SHA-1 `d55169c0b93d26b4037379d3b81a61b5404945e5`, compilée le même jour que la FR (`ROM_TIME.TXT` 10/12/03 14:13). Copie de Claude : `ie1_research\ie1_research_en.nds`. **Mêmes tables et mêmes numéros** (dossiers `en` au lieu de `fr`), mais **code différent** : ARM9 décompressé de 795 864 octets (FR 797 240), les 91 overlays diffèrent. Les adresses mémoire FR ne valent donc pas pour l'EN | Lecture des deux ROM |
+| D23 | Les noms du world (objets, équipes, techniques, étapes, zones) sont les **noms anglais officiels de `YEEP`**, colonnes « EN » de `rom_names.md` (`extract_rom_data.py --en`). Ex. Main céleste = God Hand, Main magique = Majin The Hand, Raimon = Raimon Jr High ; quelques noms anglais surprennent mais sont officiels (Cybertech = « Brainwashing », Terria = « Farm » dans les titres d'étapes) | Remplace l'hypothèse d'un guide anglais ; un seul jeu de noms, tiré de la ROM |
+| D24 | Le client acceptera aussi la ROM anglaise (issue #38, jalon M7) ; la recherche en mémoire reste faite d'abord sur la FR (la version de l'utilisateur) | La plupart des joueurs d'Archipelago auront la version anglaise |
