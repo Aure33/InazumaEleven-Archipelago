@@ -26,7 +26,7 @@ jobs:
           ruff check research tools
       - name: Unit tests of research scripts (no ROM needed)
         run: |
-          pip install pytest
+          pip install -r research/requirements.txt
           python -m pytest -q research/tests
 
   world:

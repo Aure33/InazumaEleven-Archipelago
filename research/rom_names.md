@@ -52,7 +52,8 @@ plus des symboles et des restes japonais en Shift-JIS sur deux octets. Détail d
 | Fichier | Format |
 |---|---|
 | `data_iz/logic/fr/item.dat` | fiches de 48 octets, n° = identifiant de l'objet ; nom sur 32 octets, catégorie à l'octet 33 |
-| `data_iz/script/treasurebox.dat` | u32 nombre de cases (1024) + 12 octets, puis cases de 16 octets : u16 objet, u16 quantité |
+| `data_iz/script/treasurebox.dat` | u32 nombre de cases (1024) + 12 octets, puis cases de 16 octets : 4 × (u16 objet, u16 quantité). Le coffre n° n lit la case n − 1 |
+| `data_iz/script/mrXXyYYobj.dat` | u32 nombre + 12 octets, puis fiches de 56 octets : octet 0 = n° dans la carte, octet 1 = type (3 = coffre), position en 3 floats à +0x10 (parfois nulle), u32 n° de coffre à +0x28 |
 | `data_iz/logic/fr/games.dat` | fiches de 48 octets ; u16 n° 0 = équipe adverse ; octet haut du u16 n° 1 = niveau ? |
 | `data_iz/logic/fr/team.pkh` / `team.pkb` | `.pkh` : liste de u32 (n° d'équipe) dès `0x30` ; `.pkb` : fiches de 320 octets dans le même ordre, nom sur 32 octets |
 | `data_iz/logic/fr/JinmyakuData.dat` | titres : u16 type, u16 numéro, u16 longueur (paire), texte ; objectifs en fin de fichier : u8 numéro, u8 longueur, texte |
@@ -512,156 +513,161 @@ Autres textes d'objectifs (conditions et recrutements) :
 | 602 | Terre à terre |
 | 999 | Raimon |
 
-## Coffres (142 cases avec un objet sur 1024)
+## Coffres (142)
 
-| Case | Objet | Nom (FR) | Catégorie | Quantité |
-|---|---|---|---|---|
-| 0 | 1 | Eau minérale | soin (boisson) | 1 |
-| 1 | 16 | Boulette de riz | soin (nourriture) | 1 |
-| 2 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 4 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 5 | 245 | Bracelet de combattant | bracelet | 1 |
-| 10 | 9 | Lait | soin (boisson) | 1 |
-| 11 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 12 | 171 | Crampons de jouvence | crampons | 1 |
-| 13 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 14 | 174 | Crampons de spécialiste | crampons | 1 |
-| 20 | 9 | Lait | soin (boisson) | 1 |
-| 21 | 127 | Maillot de ténacité | maillot | 1 |
-| 22 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 23 | 242 | Bracelet robuste | bracelet | 1 |
-| 24 | 377 | Batte toute-puissante | manuel de technique | 1 |
-| 30 | 9 | Lait | soin (boisson) | 1 |
-| 31 | 251 | Bracelet de jouvence | bracelet | 1 |
-| 32 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 33 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 34 | 401 | Tornades | manuel de technique | 1 |
-| 40 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 41 | 1 | Eau minérale | soin (boisson) | 1 |
-| 42 | 68 | Clé du club de base-ball | objet clé | 1 |
-| 43 | 13 | Super tablette | soin (nourriture) | 1 |
-| 44 | 249 | Bracelet sacré | bracelet | 1 |
-| 50 | 69 | Clé du club de tennis | objet clé | 1 |
-| 51 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 52 | 464 | Pointillé | formation | 1 |
-| 53 | 335 | Scanner défense | manuel de technique | 1 |
-| 54 | 124 | Maillot du large | maillot | 1 |
-| 60 | 513 | 熱血ポイント | inconnu | 140 |
-| 61 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 62 | 292 | Détriplement | manuel de technique | 1 |
-| 63 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 70 | 513 | 熱血ポイント | inconnu | 60 |
-| 71 | 13 | Super tablette | soin (nourriture) | 1 |
-| 80 | 1 | Eau minérale | soin (boisson) | 1 |
-| 81 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 90 | 513 | 熱血ポイント | inconnu | 70 |
-| 91 | 36 | Magazine de foot | document | 1 |
-| 92 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 93 | 210 | Gants Zeus | gants | 1 |
-| 100 | 478 | Pressing | formation (0x11, autre type) | 1 |
-| 110 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 111 | 167 | Crampons de 7 lieues | crampons | 1 |
-| 120 | 308 | Feinte de la taupe | manuel de technique | 1 |
-| 130 | 13 | Super tablette | soin (nourriture) | 1 |
-| 140 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 141 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 150 | 255 | Bracelet de vivacité | bracelet | 1 |
-| 160 | 325 | Séisme | manuel de technique | 1 |
-| 180 | 168 | Crampons de choc | crampons | 1 |
-| 181 | 364 | Tir comète | manuel de technique | 1 |
-| 190 | 302 | Tatou géant | manuel de technique | 1 |
-| 191 | 132 | Maillot de gentleman | maillot | 1 |
-| 200 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 201 | 220 | Gants de victoire | gants | 1 |
-| 210 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 211 | 513 | 熱血ポイント | inconnu | 900 |
-| 220 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 221 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 222 | 307 | Holo-dribble | manuel de technique | 1 |
-| 230 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 231 | 466 | Arc et flèche | formation | 1 |
-| 250 | 513 | 熱血ポイント | inconnu | 375 |
-| 251 | 170 | Crampons ciel bleu | crampons | 1 |
-| 252 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 253 | 129 | Maillot de champion | maillot | 1 |
-| 254 | 140 | Maillot de feu | maillot | 1 |
-| 260 | 477 | Percée | formation (0x11, autre type) | 1 |
-| 261 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 270 | 121 | Maillot coup de vent | maillot | 1 |
-| 271 | 329 | Balle factice | manuel de technique | 1 |
-| 280 | 513 | 熱血ポイント | inconnu | 412 |
-| 281 | 221 | Gants de passion | gants | 1 |
-| 282 | 403 | Griffes bestiales | manuel de technique | 1 |
-| 290 | 337 | Sosie | manuel de technique | 1 |
-| 300 | 480 | Aile droite | formation (0x11, autre type) | 1 |
-| 310 | 373 | Tir psychique | manuel de technique | 1 |
-| 311 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 320 | 73 | Clé du club de natation | objet clé | 1 |
-| 330 | 172 | Crampons tendance | crampons | 1 |
-| 340 | 13 | Super tablette | soin (nourriture) | 1 |
-| 350 | 3 | Cocktail vitaminé | soin (boisson) | 1 |
-| 360 | 253 | Bracelet de victoire | bracelet | 1 |
-| 361 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 370 | 169 | Crampons d'Inazuma | crampons | 1 |
-| 371 | 260 | Bracelet clinquant | bracelet | 1 |
-| 372 | 179 | Crampons de feu | crampons | 1 |
-| 380 | 256 | Bracelet populaire | bracelet | 1 |
-| 381 | 513 | 熱血ポイント | inconnu | 480 |
-| 382 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 383 | 370 | Tir glacial | manuel de technique | 1 |
-| 390 | 1 | Eau minérale | soin (boisson) | 1 |
-| 391 | 513 | 熱血ポイント | inconnu | 65 |
-| 392 | 143 | Maillot champêtre | maillot | 1 |
-| 393 | 13 | Super tablette | soin (nourriture) | 1 |
-| 394 | 160 | Crampons Zeus | crampons | 1 |
-| 400 | 11 | Barre de céréales | soin (nourriture) | 1 |
-| 401 | 479 | Diagonale | formation (0x11, autre type) | 1 |
-| 402 | 74 | Clé du gymnase | objet clé | 1 |
-| 403 | 513 | 熱血ポイント | inconnu | 1050 |
-| 404 | 250 | Bracelet du bonheur | bracelet | 1 |
-| 410 | 513 | 熱血ポイント | inconnu | 125 |
-| 411 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 412 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 413 | 386 | Balle de terre | manuel de technique | 1 |
-| 420 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 421 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 422 | 460 | Phalange | formation | 1 |
-| 423 | 366 | Tir puissance 3 | manuel de technique | 1 |
-| 424 | 469 | Phénix | formation | 1 |
-| 430 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 431 | 178 | Cram. de véhémence | crampons | 1 |
-| 432 | 392 | Protecto-bulle | manuel de technique | 1 |
-| 433 | 683 | Pendentif Puiss. bronze | pendentif | 1 |
-| 440 | 72 | Clé du dojo | objet clé | 1 |
-| 441 | 12 | Barre énergétique | soin (nourriture) | 1 |
-| 442 | 2 | Boisson de sport | soin (boisson) | 1 |
-| 443 | 394 | Contre-attaque | manuel de technique | 1 |
-| 450 | 13 | Super tablette | soin (nourriture) | 1 |
-| 460 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 461 | 483 | Pointe | formation (0x11, autre type) | 1 |
-| 470 | 131 | Maillot de jouvence | maillot | 1 |
-| 471 | 481 | Train | formation (0x11, autre type) | 1 |
-| 480 | 459 | Portes d'Eden | formation | 1 |
-| 520 | 300 | Clown acrobate | manuel de technique | 1 |
-| 530 | 244 | Bracelet de force | bracelet | 1 |
-| 540 | 513 | 熱血ポイント | inconnu | 750 |
-| 560 | 218 | Gants mignons | gants | 1 |
-| 580 | 482 | Triangle | formation (0x11, autre type) | 1 |
-| 590 | 130 | Maillot de victoire | maillot | 1 |
-| 591 | 176 | Crampons merveilleux | crampons | 1 |
-| 592 | 180 | Crampons de bravoure | crampons | 1 |
-| 593 | 358 | Triangle de la mort | manuel de technique | 1 |
-| 610 | 299 | Electrocution | manuel de technique | 1 |
-| 620 | 259 | Bracelet sobre | bracelet | 1 |
-| 621 | 13 | Super tablette | soin (nourriture) | 1 |
-| 622 | 219 | Gants d'Inazuma | gants | 1 |
-| 623 | 21 | Brochette | soin (nourriture, gros) | 1 |
-| 690 | 334 | Scie circulaire | manuel de technique | 0 |
-| 691 | 12 | Barre énergétique | soin (nourriture) | 0 |
+Coffres placés par les cartes (`mrXXyYYobj.dat`, fiche de type 3) et contenu lu dans `treasurebox.dat`. Les
+142 numéros placés sur les cartes sont exactement les 142 coffres non vides ; les autres
+cases ne servent pas. Les numéros vont par blocs de 10 par carte. Noms des cartes : noms japonais de
+développement (`SCRIPTINFOMAP.TXT`), quand ils existent.
+
+| Coffre | Carte(s) | Nom de la carte (JP, dév.) | Objet | Nom (FR) | Catégorie | Quantité |
+|---|---|---|---|---|---|---|
+| 1 | mr01b01, mr01b51, mr01b52 | ? | 1 | Eau minérale | soin (boisson) | 1 |
+| 2 | mr01b01, mr01b51, mr01b52 | ? | 16 | Boulette de riz | soin (nourriture) | 1 |
+| 3 | mr01b01, mr01b51, mr01b52 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 5 | mr01b01, mr01b51, mr01b52 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 6 | mr01b01, mr01b51, mr01b52 | ? | 245 | Bracelet de combattant | bracelet | 1 |
+| 11 | mr01b02 | ? | 9 | Lait | soin (boisson) | 1 |
+| 12 | mr01b02 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 13 | mr01b02 | ? | 171 | Crampons de jouvence | crampons | 1 |
+| 14 | mr01b02 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 15 | mr01b02 | ? | 174 | Crampons de spécialiste | crampons | 1 |
+| 21 | mr01b03 | ? | 9 | Lait | soin (boisson) | 1 |
+| 22 | mr01b03 | ? | 127 | Maillot de ténacité | maillot | 1 |
+| 23 | mr01b03 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 24 | mr01b03 | ? | 242 | Bracelet robuste | bracelet | 1 |
+| 25 | mr01b03 | ? | 377 | Batte toute-puissante | manuel de technique | 1 |
+| 31 | mr01b04 | ? | 9 | Lait | soin (boisson) | 1 |
+| 32 | mr01b04 | ? | 251 | Bracelet de jouvence | bracelet | 1 |
+| 33 | mr01b04 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
+| 34 | mr01b04 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 35 | mr01b04 | ? | 401 | Tornades | manuel de technique | 1 |
+| 41 | mr01b05 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 42 | mr01b05 | ? | 1 | Eau minérale | soin (boisson) | 1 |
+| 43 | mr01b05 | ? | 68 | Clé du club de base-ball | objet clé | 1 |
+| 44 | mr01b05 | ? | 13 | Super tablette | soin (nourriture) | 1 |
+| 45 | mr01b05 | ? | 249 | Bracelet sacré | bracelet | 1 |
+| 51 | mr01b06 | ? | 69 | Clé du club de tennis | objet clé | 1 |
+| 52 | mr01b06 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 53 | mr01b06 | ? | 464 | Pointillé | formation | 1 |
+| 54 | mr01b06 | ? | 335 | Scanner défense | manuel de technique | 1 |
+| 55 | mr01b06 | ? | 124 | Maillot du large | maillot | 1 |
+| 61 | mr01b07 | 稲妻町 病院 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 140 |
+| 62 | mr01b07 | 稲妻町 病院 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 63 | mr01b07 | 稲妻町 病院 | 292 | Détriplement | manuel de technique | 1 |
+| 64 | mr01b07 | 稲妻町 病院 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 71 | mr01i01 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 60 |
+| 72 | mr01i01 | ? | 13 | Super tablette | soin (nourriture) | 1 |
+| 81 | mr01i02 | ? | 1 | Eau minérale | soin (boisson) | 1 |
+| 82 | mr01i02 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 91 | mr01i03 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 70 |
+| 92 | mr01i03 | ? | 36 | Magazine de foot | document | 1 |
+| 93 | mr01i03 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 94 | mr01i03 | ? | 210 | Gants Zeus | gants | 1 |
+| 101 | mr01i04 | ? | 478 | Pressing | formation (0x11, autre type) | 1 |
+| 111 | mr01i05 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 112 | mr01i05 | ? | 167 | Crampons de 7 lieues | crampons | 1 |
+| 121 | mr01i06 | ? | 308 | Feinte de la taupe | manuel de technique | 1 |
+| 131 | mr01i07 | ? | 13 | Super tablette | soin (nourriture) | 1 |
+| 141 | mr01i08 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
+| 142 | mr01i08 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 151 | mr01i09 | ? | 255 | Bracelet de vivacité | bracelet | 1 |
+| 161 | mr01i10 | ? | 325 | Séisme | manuel de technique | 1 |
+| 181 | mr01i12 | ? | 168 | Crampons de choc | crampons | 1 |
+| 182 | mr01i12 | ? | 364 | Tir comète | manuel de technique | 1 |
+| 191 | mr01i13 | ? | 302 | Tatou géant | manuel de technique | 1 |
+| 192 | mr01i13 | ? | 132 | Maillot de gentleman | maillot | 1 |
+| 201 | mr01i14 | ? | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 202 | mr01i14 | ? | 220 | Gants de victoire | gants | 1 |
+| 211 | mr01i15 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 212 | mr01i15 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 900 |
+| 221 | mr01i16 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
+| 222 | mr01i16 | ? | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 223 | mr01i16 | ? | 307 | Holo-dribble | manuel de technique | 1 |
+| 231 | mr01i17 | ? | 2 | Boisson de sport | soin (boisson) | 1 |
+| 232 | mr01i17 | ? | 466 | Arc et flèche | formation | 1 |
+| 251 | mr01i19 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 375 |
+| 252 | mr01i19 | ? | 170 | Crampons ciel bleu | crampons | 1 |
+| 253 | mr01i19 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 254 | mr01i19 | ? | 129 | Maillot de champion | maillot | 1 |
+| 255 | mr01i19 | ? | 140 | Maillot de feu | maillot | 1 |
+| 261 | mr01i20 | ? | 477 | Percée | formation (0x11, autre type) | 1 |
+| 262 | mr01i20 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 271 | mr01i21, mr03b01 | ? | 121 | Maillot coup de vent | maillot | 1 |
+| 272 | mr01i21 | ? | 329 | Balle factice | manuel de technique | 1 |
+| 281 | mr01i22 | ? | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 412 |
+| 282 | mr01i22 | ? | 221 | Gants de passion | gants | 1 |
+| 283 | mr01i22 | ? | 403 | Griffes bestiales | manuel de technique | 1 |
+| 291 | mr01i23 | ? | 337 | Sosie | manuel de technique | 1 |
+| 301 | mr01i24 | ? | 480 | Aile droite | formation (0x11, autre type) | 1 |
+| 311 | mr01i25 | ? | 373 | Tir psychique | manuel de technique | 1 |
+| 312 | mr01i25 | ? | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 321 | mr01i26 | ? | 73 | Clé du club de natation | objet clé | 1 |
+| 331 | mr01i27 | 病院 ３Ｆ夕香病室 | 172 | Crampons tendance | crampons | 1 |
+| 341 | mr01i28 | ? | 13 | Super tablette | soin (nourriture) | 1 |
+| 351 | mr01i29 | 病院 １Ｆロビー | 3 | Cocktail vitaminé | soin (boisson) | 1 |
+| 361 | mr01i30 | ? | 253 | Bracelet de victoire | bracelet | 1 |
+| 362 | mr01i30 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 371 | mr01i31 | ? | 169 | Crampons d'Inazuma | crampons | 1 |
+| 372 | mr01i31 | ? | 260 | Bracelet clinquant | bracelet | 1 |
+| 373 | mr01i31 | ? | 179 | Crampons de feu | crampons | 1 |
+| 381 | mr02b02, mr02b91 | 鉄塔 | 256 | Bracelet populaire | bracelet | 1 |
+| 382 | mr02b02, mr02b91 | 鉄塔 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 480 |
+| 383 | mr02b02, mr02b91 | 鉄塔 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 384 | mr02b02, mr02b91 | 鉄塔 | 370 | Tir glacial | manuel de technique | 1 |
+| 391 | mr02b03 | 河川敷 鉄橋側 | 1 | Eau minérale | soin (boisson) | 1 |
+| 392 | mr02b03 | 河川敷 鉄橋側 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 65 |
+| 393 | mr02b03 | 河川敷 鉄橋側 | 143 | Maillot champêtre | maillot | 1 |
+| 394 | mr02b03 | 河川敷 鉄橋側 | 13 | Super tablette | soin (nourriture) | 1 |
+| 395 | mr02b03 | 河川敷 鉄橋側 | 160 | Crampons Zeus | crampons | 1 |
+| 401 | mr02b04 | 河川敷 イナズマオブジェ側 | 11 | Barre de céréales | soin (nourriture) | 1 |
+| 402 | mr02b04 | 河川敷 イナズマオブジェ側 | 479 | Diagonale | formation (0x11, autre type) | 1 |
+| 403 | mr02b04 | 河川敷 イナズマオブジェ側 | 74 | Clé du gymnase | objet clé | 1 |
+| 404 | mr02b04 | 河川敷 イナズマオブジェ側 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 1050 |
+| 405 | mr02b04 | 河川敷 イナズマオブジェ側 | 250 | Bracelet du bonheur | bracelet | 1 |
+| 411 | mr02b05 | 住宅街 | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 125 |
+| 412 | mr02b05 | 住宅街 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 413 | mr02b05 | 住宅街 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 414 | mr02b05 | 住宅街 | 386 | Balle de terre | manuel de technique | 1 |
+| 421 | mr02b07 | 駅前 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 422 | mr02b07 | 駅前 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 423 | mr02b07 | 駅前 | 460 | Phalange | formation | 1 |
+| 424 | mr02b07 | 駅前 | 366 | Tir puissance 3 | manuel de technique | 1 |
+| 425 | mr02b07 | 駅前 | 469 | Phénix | formation | 1 |
+| 431 | mr02b08 | 商店街 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 432 | mr02b08 | 商店街 | 178 | Cram. de véhémence | crampons | 1 |
+| 433 | mr02b08 | 商店街 | 392 | Protecto-bulle | manuel de technique | 1 |
+| 434 | mr02b08 | 商店街 | 683 | Pendentif Puiss. bronze | pendentif | 1 |
+| 441 | mr02b09 | 商店街 アーケード内 | 72 | Clé du dojo | objet clé | 1 |
+| 442 | mr02b09 | 商店街 アーケード内 | 12 | Barre énergétique | soin (nourriture) | 1 |
+| 443 | mr02b09 | 商店街 アーケード内 | 2 | Boisson de sport | soin (boisson) | 1 |
+| 444 | mr02b09 | 商店街 アーケード内 | 394 | Contre-attaque | manuel de technique | 1 |
+| 451 | mr02b10 | 商店街 倉庫前 | 13 | Super tablette | soin (nourriture) | 1 |
+| 461 | mr02b11 | 商店街 キャバレー前 | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 462 | mr02b11 | 商店街 キャバレー前 | 483 | Pointe | formation (0x11, autre type) | 1 |
+| 471 | mr02b12 | 商店街 グラウンド前 | 131 | Maillot de jouvence | maillot | 1 |
+| 472 | mr02b12 | 商店街 グラウンド前 | 481 | Train | formation (0x11, autre type) | 1 |
+| 481 | mr02b13, mr02b92 | 鉄塔 上部 | 459 | Portes d'Eden | formation | 1 |
+| 521 | mr02i04 | 商店街 プラモ屋 | 300 | Clown acrobate | manuel de technique | 1 |
+| 531 | mr02i05 | 商店街 ラーメン屋 | 244 | Bracelet de force | bracelet | 1 |
+| 541 | mr02i06 | 商店街 ゲームショップ | 513 | 熱血ポイント | points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) | 750 |
+| 561 | mr02i08 | 商店街 メイド喫茶 | 218 | Gants mignons | gants | 1 |
+| 581 | mr02i10 | 商店街 倉庫内部 | 482 | Triangle | formation (0x11, autre type) | 1 |
+| 591 | mr02i11 | 鉄塔小屋 内部 | 130 | Maillot de victoire | maillot | 1 |
+| 592 | mr02i11 | 鉄塔小屋 内部 | 176 | Crampons merveilleux | crampons | 1 |
+| 593 | mr02i11 | 鉄塔小屋 内部 | 180 | Crampons de bravoure | crampons | 1 |
+| 594 | mr02i11 | 鉄塔小屋 内部 | 358 | Triangle de la mort | manuel de technique | 1 |
+| 611 | mr03i01 | 帝国学園 内部通路 | 299 | Electrocution | manuel de technique | 1 |
+| 621 | mr04b01 | ? | 259 | Bracelet sobre | bracelet | 1 |
+| 622 | mr04b01 | ? | 13 | Super tablette | soin (nourriture) | 1 |
+| 623 | mr04b01 | ? | 219 | Gants d'Inazuma | gants | 1 |
+| 624 | mr04b01 | ? | 21 | Brochette | soin (nourriture, gros) | 1 |
+| 691 | mr06b01 | ? | 334 | Scie circulaire | manuel de technique | 0 |
+| 692 | mr06b01 | ? | 12 | Barre énergétique | soin (nourriture) | 0 |
 
 ## Objets (611)
 
-### inconnu (`0x00`, 2)
+### points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?) (`0x00`, 2)
 
 | N° | Nom (FR) |
 |---|---|
