@@ -34,6 +34,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   français (non officiels).
 - 2026-11-27 : #6 techniques (C17–C18) : 331 noms FR reliés aux codes et aux manuels. **Jalon M1 terminé** (reste #31,
   noms anglais, qui attend l'utilisateur). Suite : jalon M2 (essais en jeu), à commencer quand l'utilisateur ne joue pas.
+- 2026-11-27 : #2 Discord vérifié (personne d'autre) ; #31 noms anglais officiels tirés de la ROM anglaise `YEEP` (C19–C20,
+  D23–D24). Code différent de la FR : sa prise en charge par le client = issue #38 (M7).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -57,6 +59,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 | Archipelago (sources, venv) | `~/Coding/ArchipelagoRom/Archipelago` (tag `0.6.8`, `.venv`, Python 3.12) ; Windows : `C:\ProgramData\Archipelago` (apworlds dans `custom_worlds\`) |
 | BizHawk | `C:\Users\Aurelien\Desktop\archipelago\BizHawk-2.11.1-win-x64\EmuHawk.exe` (cœur melonDS) |
 | ROM de l'utilisateur | `C:\Users\Aurelien\Desktop\TOUT\Jeu\SAve jeu\Rom DS\Inazuma Eleven.nds` (FR `YEEF` rév. 0, SHA-1 `7fd6dfbd…2b52`) — **jamais dans Git**, **ne jamais toucher à ses sauvegardes** |
+| ROM anglaise (fournie par l'utilisateur) | `…\Rom DS\Inazuma Eleven (Europe).nds` (EN `YEEP` rév. 0, SHA-1 `d55169c0…45e5`) ; copie de Claude `ie1_research\ie1_research_en.nds` — **jamais dans Git** |
 | Dossier de recherche (Windows) | `C:\Users\Aurelien\Desktop\archipelago\ie1_research\` : copie de la ROM `ie1_research.nds` (sa sauvegarde BizHawk et ses états sont à Claude, séparés de ceux de l'utilisateur), `remote.lua`, `test_session.luases` (télécommande + connecteur), `remote/` (ordres, captures), `dumps/` (photos de la mémoire) |
 | Outils Python de recherche | `research/.venv` de ce dépôt (`python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt`) |
 

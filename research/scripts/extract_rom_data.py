@@ -23,6 +23,9 @@ from ssd import Instruction, parse, read_pack, records
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_ROM = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/ie1_research.nds")
 EXPECTED_SHA1 = "7fd6dfbd3821b17e0f8dbbf0bcea151c659d2b52"  # FR YEEF rév. 0
+# Version anglaise européenne : source des noms anglais officiels (mêmes tables, dossiers de langue « en »).
+DEFAULT_ROM_EN = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/ie1_research_en.nds")
+EXPECTED_SHA1_EN = "d55169c0b93d26b4037379d3b81a61b5404945e5"  # EN YEEP rév. 0
 
 FILES = {
     "item": "data_iz/logic/fr/item.dat",
@@ -331,6 +334,20 @@ def read_units(data: bytes) -> dict[int, str]:
 _TEXT_BYTES = set(range(0x20, 0x7F)) | set(ACCENTS) | {0x0A}
 
 
+def _objectives_start(data: bytes) -> int:
+    """Début des objectifs : le 1er enregistrement n° 1 (u8 numéro, u8 longueur, texte) suivi d'un autre."""
+    def text_at(pos: int) -> int:
+        length = data[pos + 1] if pos + 1 < len(data) else 0
+        body = data[pos + 2:pos + 2 + length]
+        return length if length >= 4 and len(body) == length and all(c in _TEXT_BYTES for c in body) else 0
+
+    for pos in range(4, len(data) - 2):
+        first = text_at(pos) if data[pos] == 1 else 0
+        if first and text_at(pos + 2 + first):
+            return pos
+    raise ValueError("objectifs introuvables dans JinmyakuData.dat")
+
+
 def read_milestones(data: bytes) -> tuple[list[tuple[int, int, str]], list[tuple[int, str]]]:
     """Étapes (type, numéro, titre) et objectifs (numéro, texte) de JinmyakuData.dat.
 
@@ -338,7 +355,7 @@ def read_milestones(data: bytes) -> tuple[list[tuple[int, int, str]], list[tuple
     type 0 = recrutement (numéro − RECRUIT_TO_UNIT = fiche du joueur dans unitbase.dat).
     Objectifs, en fin de fichier : u8 numéro, u8 longueur, texte.
     """
-    objectives_start = data.find(b"Il faut %s points") - 2
+    objectives_start = _objectives_start(data)
     titles = []
     i = 4
     while i < objectives_start - 2:
@@ -386,9 +403,28 @@ def match_group(number: int) -> str:
     return next((label for low, high, label in MATCH_GROUPS if low <= number <= high), "?")
 
 
-def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
+def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str, en: ndspy.rom.NintendoDSRom | None = None,
+                   en_sha1: str = "") -> str:
     def get(key: str) -> bytes:
         return rom.getFileByName(FILES[key])
+
+    def get_en(key: str) -> bytes:
+        assert en is not None
+        return en.getFileByName(FILES[key].replace("/fr/", "/en/"))
+
+    if en is not None:
+        items_en = {i: item.name for i, item in read_items(get_en("item")).items()}
+        teams_en = read_teams(get_en("team_pkh"), get_en("team_pkb"))
+        titles_en_list, _ = read_milestones(get_en("milestones"))
+        titles_en = {number: title for _, number, title in titles_en_list}
+        commands_en = read_command_names(get_en("command"), get_en("command_str"))
+        world_map_en = [cstring(get_en("world_map"), k * 32, 32) for k in range(1, 8)]
+    else:
+        items_en, teams_en, titles_en, commands_en = {}, {}, {}, {}
+        world_map_en = ["—"] * 7
+
+    def en_of(table: dict[int, str], key: int) -> str:
+        return md(table.get(key, "—"))
 
     items = read_items(get("item"))
     chests = read_treasure(get("treasure"))
@@ -450,8 +486,9 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         f"script. ROM : FR `YEEF` rév. 0, SHA-1 `{sha1}`. Seuls les noms sont ici ; les tables brutes restent dans",
         "`research/extracted/` (ignoré par Git).",
         "",
-        "Les noms anglais officiels des objets et des équipes ne sont pas dans cette ROM (issue #31). Les joueurs",
-        "ont déjà leurs noms anglais (version européenne).",
+        f"Noms anglais officiels (colonnes « EN ») : version anglaise européenne `YEEP` rév. 0, SHA-1 `{en_sha1 or '—'}`,",
+        "mêmes tables dans les dossiers `en` (issue #31). Son code est différent (ARM9 et overlays) : les adresses",
+        "mémoire de la version française ne valent pas pour elle.",
         "",
         "## Encodage du texte",
         "",
@@ -484,8 +521,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "Dans l'ordre du fichier. Type 2 = étape (son numéro sert aussi à l'objectif affiché avant) ; type 0 =",
         "recrutement (numéro − 67 = fiche du joueur dans `unitbase.dat` ; vérifié sur les 7 noms).",
         "",
-        "| # | Type | Numéro | Titre (FR) | Objectif avant l'étape (FR) / joueur |",
-        "|---|---|---|---|---|",
+        "| # | Type | Numéro | Titre (FR) | Titre (EN) | Objectif avant l'étape (FR) / joueur |",
+        "|---|---|---|---|---|---|",
     ]
     for n, (kind, number, title) in enumerate(titles, 1):
         if kind == 2:
@@ -493,7 +530,7 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         else:
             unit = number - RECRUIT_TO_UNIT
             extra = f"fiche joueur {unit} : {units.get(unit, '?')}"
-        lines.append(f"| {n} | {kind} | {number} | {md(title)} | {md(extra)} |")
+        lines.append(f"| {n} | {kind} | {number} | {md(title)} | {en_of(titles_en, number)} | {md(extra)} |")
 
     lines += ["", "Autres textes d'objectifs (conditions et recrutements) :", ""]
     for number, text in objectives:
@@ -504,14 +541,15 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "",
         f"## Matchs ({len(matches)} fiches non vides de `games.dat`)",
         "",
-        "| Fiche | Groupe (hypothèse) | Équipe adverse | Niveau ? |",
+        "| Fiche | Groupe (hypothèse) | Équipe adverse (FR / EN) | Niveau ? |",
         "|---|---|---|---|",
     ]
     for number, team, level in matches:
-        lines.append(f"| {number} | {match_group(number)} | {team} {md(teams.get(team, '?'))} | {level} |")
+        lines.append(f"| {number} | {match_group(number)} | {team} {md(teams.get(team, '?'))} / "
+                     f"{en_of(teams_en, team)} | {level} |")
 
-    lines += ["", f"## Équipes ({len(teams)})", "", "| N° | Nom (FR) |", "|---|---|"]
-    lines += [f"| {team_id} | {md(name)} |" for team_id, name in teams.items()]
+    lines += ["", f"## Équipes ({len(teams)})", "", "| N° | Nom (FR) | Nom (EN) |", "|---|---|---|"]
+    lines += [f"| {team_id} | {md(name)} | {en_of(teams_en, team_id)} |" for team_id, name in teams.items()]
 
     behind: dict[str, list[str]] = {}
     for number in sorted(chests):
@@ -524,13 +562,13 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         f"Noms officiels (`{FILES['world_map']}`, n° 1 à 7) : {', '.join(world_map)}. Chapitre d'ouverture d'après les",
         "scènes qui affichent « … a été ajouté(e) à la carte » (chapitre de la scène dans `DEBUG_SCRIPT_LIST.txt`).",
         "",
-        "| Zone | Ouverte au chapitre | Scène |",
-        "|---|---|---|",
+        "| Zone | Zone (EN) | Ouverte au chapitre | Scène |",
+        "|---|---|---|---|",
     ]
-    for area in world_map:
+    for area, area_en in zip(world_map, world_map_en):
         chapter, scene = unlocks.get(area, (0, 0))
         when = "départ" if area == "Raimon" else (str(chapter) if chapter else "? (visite d'histoire ?)")
-        lines.append(f"| {area} | {when} | {f'{scene:08d}' if scene else '—'} |")
+        lines.append(f"| {area} | {md(area_en)} | {when} | {f'{scene:08d}' if scene else '—'} |")
 
     lines += [
         "",
@@ -559,8 +597,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "cases ne servent pas. Les numéros vont par blocs de 10 par carte. « Ch. » = chapitre d'ouverture de la zone",
         "(hypothèse : une pièce peut ne s'ouvrir que plus tard, ou être fermée à clé, voir « Cartes »).",
         "",
-        "| Coffre | Carte(s) | Zone | Lieu (FR, non officiel) | Ch. | Objet | Nom (FR) | Catégorie | Quantité |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Coffre | Carte(s) | Zone | Lieu (FR, non officiel) | Ch. | Objet | Nom (FR) | Nom (EN) | Catégorie | Quantité |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for number, content in sorted(chests.items()):
         maps = chest_maps.get(number, [])
@@ -571,7 +609,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
             item = items.get(item_id)
             name = item.name if item else "?"
             category = ITEM_CATEGORIES.get(item.category, hex(item.category)) if item else "?"
-            lines.append(f"| {number} | {map_label} | {place} | {item_id} | {md(name)} | {category} | {quantity} |")
+            lines.append(f"| {number} | {map_label} | {place} | {item_id} | {md(name)} | {en_of(items_en, item_id)} | "
+                         f"{category} | {quantity} |")
     if unplaced:
         lines += ["", f"Coffres non vides placés par aucune carte : {unplaced}."]
     shared = {n: m for n, m in sorted(chest_maps.items()) if n in chests and len({x[:5] for x in m}) > 1}
@@ -591,8 +630,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "exclus) et les coffres. « Menu » = présent dans `itemsortlist.dat` (liste d'affichage du menu) : un objet",
         "absent du menu et que rien ne donne est sans doute du contenu abandonné (à vérifier en jeu).",
         "",
-        "| N° | Nom (FR) | Menu | Donné par | Vérifié par | Retiré par |",
-        "|---|---|---|---|---|---|",
+        "| N° | Nom (FR) | Nom (EN) | Menu | Donné par | Vérifié par | Retiré par |",
+        "|---|---|---|---|---|---|---|",
     ]
 
     def cell(item_id: int, kind: str) -> str:
@@ -602,7 +641,7 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         return md("; ".join(where)) or "—"
 
     for item in key_items:
-        lines.append(f"| {item.id} | {md(item.name)} | {'oui' if item.id in menu_items else 'non'} | "
+        lines.append(f"| {item.id} | {md(item.name)} | {en_of(items_en, item.id)} | {'oui' if item.id in menu_items else 'non'} | "
                      f"{cell(item.id, 'donne')} | {cell(item.id, 'vérifie')} | {cell(item.id, 'retire')} |")
 
     lines += [
@@ -612,20 +651,20 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         f"Objets de carte `0x{OP_DOOR:04X}` à 23 arguments dont le dernier est un objet ; destination = texte de",
         "l'instruction. Que la porte s'ouvre seulement avec la clé dans l'inventaire reste à vérifier en jeu (issue #13).",
         "",
-        "| Carte | Instruction | Clé | Mène à | Coffres de la destination |",
+        "| Carte | Instruction | Clé (FR / EN) | Mène à | Coffres de la destination |",
         "|---|---|---|---|---|",
     ]
     for map_code, number, key, target in doors:
         name = items[key].name if key in items else "?"
-        lines.append(f"| {map_code} | {number} | {key} {md(name)} | {target} | {', '.join(behind.get(target, [])) or '—'} |")
+        lines.append(f"| {map_code} | {number} | {key} {md(name)} / {en_of(items_en, key)} | {target} | {', '.join(behind.get(target, [])) or '—'} |")
 
     lines += ["", f"## Objets ({len(items)})", ""]
     for category, label in ITEM_CATEGORIES.items():
         group = [item for item in items.values() if item.category == category]
         if not group:
             continue
-        lines += [f"### {label} (`0x{category:02X}`, {len(group)})", "", "| N° | Nom (FR) |", "|---|---|"]
-        lines += [f"| {item.id} | {md(item.name)} |" for item in group]
+        lines += [f"### {label} (`0x{category:02X}`, {len(group)})", "", "| N° | Nom (FR) | Nom (EN) |", "|---|---|---|"]
+        lines += [f"| {item.id} | {md(item.name)} | {en_of(items_en, item.id)} |" for item in group]
         lines.append("")
     others = [item for item in items.values() if item.category not in ITEM_CATEGORIES]
     if others:
@@ -641,8 +680,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "nom interne anglais vient de cette liste de développement, ce n'est pas forcément le nom anglais officiel.",
         "« Manuel » = objet « manuel de technique » qui apprend cette technique (u16 à l'octet 34 de sa fiche).",
         "",
-        "| N° | Nom (FR) | Nom interne (EN) | Manuel |",
-        "|---|---|---|---|",
+        "| N° | Nom (FR) | Nom (EN) | Nom interne (EN, dév.) | Manuel |",
+        "|---|---|---|---|---|",
     ]
     manuals: dict[int, list[int]] = {}
     for item in items.values():
@@ -650,7 +689,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
             manuals.setdefault(item.technique, []).append(item.id)
     for number, name in sorted(commands.items()):
         manual = ", ".join(str(i) for i in manuals.get(number, [])) or "—"
-        lines.append(f"| {number} | {md(name)} | {md(techniques.get(number, '—'))} | {manual} |")
+        lines.append(f"| {number} | {md(name)} | {en_of(commands_en, number)} | {md(techniques.get(number, '—'))} | "
+                     f"{manual} |")
     orphans = sorted(f"{i} ({t})" for t, ids in manuals.items() if t not in commands for i in ids)
     if orphans:
         lines += ["", f"Manuels dont la technique n'a pas de nom : {', '.join(orphans)}."]
@@ -660,6 +700,7 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("rom", nargs="?", type=Path, default=DEFAULT_ROM)
+    parser.add_argument("--en", type=Path, default=DEFAULT_ROM_EN, help="ROM anglaise YEEP (noms EN)")
     parser.add_argument("--out", type=Path, default=REPO / "research" / "rom_names.md")
     parser.add_argument("--extract-dir", type=Path, default=REPO / "research" / "extracted")
     args = parser.parse_args()
@@ -675,7 +716,17 @@ def main() -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(rom.getFileByName(path))
 
-    args.out.write_text(build_markdown(rom, sha1), encoding="utf-8")
+    en = None
+    en_sha1 = ""
+    if args.en.exists():
+        raw_en = args.en.read_bytes()
+        en_sha1 = hashlib.sha1(raw_en).hexdigest()
+        if en_sha1 != EXPECTED_SHA1_EN:
+            raise SystemExit(f"ROM anglaise inattendue (SHA-1 {en_sha1}) : attendue EN YEEP rév. 0 ({EXPECTED_SHA1_EN}).")
+        en = ndspy.rom.NintendoDSRom(raw_en)
+    else:
+        print(f"Pas de ROM anglaise ({args.en}) : colonnes EN vides.")
+    args.out.write_text(build_markdown(rom, sha1, en, en_sha1), encoding="utf-8")
     print(f"Écrit : {args.out} ; tables brutes dans {args.extract_dir}")
 
 
