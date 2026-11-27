@@ -20,7 +20,9 @@ def instruction(number: int, opcode: int, args: list[tuple[int, int]]) -> bytes:
 
 
 def ssd(*instructions: bytes, tail: bytes = b"") -> bytes:
-    return b"SSD\0" + bytes(0x1C) + b"".join(instructions) + tail
+    code = b"".join(instructions)
+    header = b"SSD\0" + struct.pack("<HHIIII", 1, 3, 0x20 + len(code) + len(tail), 0, len(code), 0) + bytes(8)
+    return header + code + tail
 
 
 def test_parse_reads_types_and_arguments() -> None:
@@ -49,3 +51,17 @@ def test_locked_door_and_its_destination_text() -> None:
     code, end = parse(data)
     assert records(data, end) == {1: [b"mr01i15"]}
     assert locked_doors(code, records(data, end)) == [(1, 71, "mr01i15")]
+
+
+def test_map_exits_and_areas() -> None:
+    from extract_rom_data import assign_areas, map_exits
+
+    exit_args = [(1, 8), (3, 3)]
+    tail = (struct.pack("<HHI", 1, 12, 20) + b"mr02b07\0".ljust(12, b"\0")
+            + struct.pack("<HHI", 2, 12, 20) + b"mr04i01\0".ljust(12, b"\0"))
+    data = ssd(instruction(1, 0x4027, exit_args), instruction(2, 0x4027, exit_args), tail=tail)
+    code, end = parse(data)
+    assert map_exits(code, records(data, end), "mr04b01") == {"mr02b07": 0, "mr04i01": 0}
+    graph = {"mr02b07": {"mr04b01": 0}, "mr04b01": {"mr02b07": 0, "mr04i01": 0}, "mr04i01": {"mr04b01": 0}}
+    assert assign_areas(graph, {"mr02b07": "駅前"}) == {
+        "mr02b07": "Gare", "mr04b01": "Gare (déduit des liens)", "mr04i01": "Gare (déduit des liens)"}

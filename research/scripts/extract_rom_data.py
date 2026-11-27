@@ -38,6 +38,9 @@ FILES = {
     "eve_pkb": "data_iz/script/eve.pkb",
     "sortlist": "data_iz/logic/fr/itemsortlist.dat",
     "script_list": "data_iz/DEBUG_SCRIPT_LIST.txt",
+    "evet_pkh": "data_iz/script/fr/evet.pkh",
+    "evet_pkb": "data_iz/script/fr/evet.pkb",
+    "world_map": "data_iz/logic/fr/gmapbase.dat",
 }
 MAP_SCRIPTS = re.compile(r"data_iz/script/fr/(mr\w{5})\.(mbld|mdjd)")
 
@@ -50,6 +53,38 @@ OP_DOOR = 0x4021  # objet de carte ; avec 23 arguments, le dernier = clé exigé
 OP_FUNCTION = 0x3001  # déclaration : args[1] = n° de fonction 0x20xx, args[2:] = variables des paramètres
 DEBUG_SCRIPTS = {90000000, 90000005, 90000006, 90000007, 99993333}  # EVENTINFO.TXT : débogage, tests
 KEY_CATEGORIES = (0x0B, 0x0C)
+OP_EXIT = 0x4027  # sortie de carte (destination = texte de l'instruction) ; 0x4021 = porte (avec ou sans clé)
+
+# Zone de la carte générale (noms officiels de logic/fr/gmapbase.dat) d'après le nom japonais de développement.
+AREA_KEYWORDS = {
+    "鉄塔": "Tour", "河川敷": "Rivière", "住宅街": "Quartier résidentiel", "円堂家": "Quartier résidentiel",
+    "駅前": "Gare", "商店街": "Commerces", "メイド喫茶": "Commerces", "帝国学園": "Royal Academy",
+}
+AREA_PREFIXES = {"mr01": "Raimon", "mr05d": "Centre Inabikari ? (hypothèse)"}
+# Texte « … a été ajouté(e) à la carte » (scènes d'histoire) → zone.
+UNLOCK_KEYWORDS = {"tour": "Tour", "rivière": "Rivière", "gare": "Gare", "rue commerçante": "Commerces",
+                   "quartier résidentiel": "Quartier résidentiel"}
+
+# Lieu en français : traduction (par Claude) du nom japonais de développement, ou déduction (porte à clé) quand
+# la carte n'a pas de nom. Ce ne sont PAS des noms officiels.
+MAP_LABELS = {
+    "mr01b07": "hôpital d'Inazuma (dehors)", "mr01i27": "hôpital, 3e étage, chambre de Julia",
+    "mr01i29": "hôpital, hall du rez-de-chaussée", "mr02b02": "tour", "mr02b03": "berge, côté pont du train",
+    "mr02b04": "berge, côté sculpture Inazuma", "mr02b05": "quartier résidentiel", "mr02b07": "devant la gare",
+    "mr02b08": "rue commerçante", "mr02b09": "rue commerçante, galerie couverte",
+    "mr02b10": "rue commerçante, devant l'entrepôt", "mr02b11": "rue commerçante, devant le cabaret",
+    "mr02b12": "rue commerçante, devant le terrain", "mr02b13": "haut de la tour", "mr02b91": "tour (soir)",
+    "mr02b92": "haut de la tour (soir)", "mr02i01": "supérette", "mr02i02": "petit magasin de sport",
+    "mr02i03": "pharmacie", "mr02i04": "magasin de maquettes", "mr02i05": "restaurant de nouilles",
+    "mr02i06": "magasin de jeux vidéo", "mr02i07": "grand magasin de sport", "mr02i08": "café",
+    "mr02i09": "salle informatique du café", "mr02i10": "entrepôt (dedans)", "mr02i11": "cabane de la tour (dedans)",
+    "mr02i12": "maison de Mark, salon", "mr02i13": "supérette de la gare", "mr02i14": "pharmacie de la gare",
+    "mr03b01": "Royal Academy, devant l'entrée", "mr03i01": "Royal Academy, couloir",
+    "mr01i12": "club de base-ball (déduit de la porte)", "mr01i13": "club de tennis (déduit de la porte)",
+    "mr01i14": "club d'athlétisme (déduit de la porte)", "mr01i15": "club de cyclisme (déduit de la porte)",
+    "mr01i19": "gymnase (déduit de la porte)", "mr01i20": "dojo (déduit de la porte)",
+    "mr01i25": "club de natation (déduit de la porte)", "mr01i30": "remise du gymnase (déduit de la porte)",
+}
 MAP_OBJECTS = re.compile(r"data_iz/script/(mr\w{5})obj\.dat")
 
 # Catégorie = octet 33 d'une fiche d'objet. Libellés déduits des noms (hypothèses, sauf indication).
@@ -178,6 +213,58 @@ def locked_doors(code: list[Instruction], texts: dict[int, list[bytes]]) -> list
     return doors
 
 
+def map_exits(code: list[Instruction], texts: dict[int, list[bytes]], name: str) -> dict[str, int]:
+    """Cartes voisines d'un script de carte → clé exigée (0 = aucune)."""
+    exits: dict[str, int] = {}
+    for ins in code:
+        if ins.opcode not in (OP_EXIT, OP_DOOR) or 3 not in ins.types:
+            continue
+        key = ins.args[22] if ins.opcode == OP_DOOR and len(ins.args) == 23 else 0
+        for text in texts.get(ins.number, []):
+            target = text.decode("ascii", "replace")
+            if target.startswith("mr") and not target.endswith("dt1") and target != name:
+                exits[target] = min(exits.get(target, key), key) if target in exits else key
+    return exits
+
+
+def assign_areas(maps: dict[str, dict[str, int]], dev_names: dict[str, str]) -> dict[str, str]:
+    """Zone de chaque carte : mot-clé du nom de développement, sinon préfixe, sinon zone d'une carte voisine."""
+    areas: dict[str, str] = {}
+    for name in maps:
+        dev = dev_names.get(name, "")
+        keyword = next((area for word, area in AREA_KEYWORDS.items() if word in dev), None)
+        prefix = next((area for start, area in AREA_PREFIXES.items() if name.startswith(start)), None)
+        if keyword or prefix:
+            areas[name] = keyword or prefix
+    changed = True
+    while changed:
+        changed = False
+        for name, exits in sorted(maps.items()):
+            if name in areas:
+                continue
+            for target in sorted(exits):
+                if target in areas:
+                    areas[name] = areas[target].split(" (déduit")[0] + " (déduit des liens)"
+                    changed = True
+                    break
+    return areas
+
+
+def read_area_unlocks(event_texts: dict[int, bytes], chapters: dict[int, int]) -> dict[str, tuple[int, int]]:
+    """Zone → (chapitre, scène) d'après les messages « … a été ajouté(e) à la carte »."""
+    unlocks: dict[str, tuple[int, int]] = {}
+    for number, data in sorted(event_texts.items()):
+        for texts in records(data, 4).values():
+            for raw in texts:
+                text = decode(raw).replace("\\n", " ").lower()
+                if "ajouté" not in text or "à la carte" not in text:
+                    continue
+                for word, area in UNLOCK_KEYWORDS.items():
+                    if word in text and area not in unlocks:
+                        unlocks[area] = (chapters.get(number, 0), number)
+    return unlocks
+
+
 def read_script_chapters(text: bytes) -> dict[int, int]:
     """N° de script → chapitre, d'après DEBUG_SCRIPT_LIST.txt (« -chap05- » puis un n° par ligne)."""
     chapters = {}
@@ -304,6 +391,7 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         for kind, item in item_operations(parse(data)[0]):
             add_use(item, kind, label)
     doors = []
+    exits: dict[str, dict[str, int]] = {}
     for path in _all_names(rom):
         match = MAP_SCRIPTS.fullmatch(path)
         if not match:
@@ -312,12 +400,23 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         code, end = parse(data)
         for kind, item in item_operations(code):
             add_use(item, kind, f"carte {match.group(1)}")
+        if match.group(2) == "mbld":
+            exits[match.group(1)] = map_exits(code, records(data, end), match.group(1))
         for number, key, target in locked_doors(code, records(data, end)):
             doors.append((match.group(1), number, key, target))
             add_use(key, "vérifie", f"porte {match.group(1)} → {target}")
     for number, content in chests.items():
         for item_id, _ in content:
             add_use(item_id, "donne", f"coffre {number} ({', '.join(chest_maps.get(number, ['?']))})")
+    areas = assign_areas(exits, map_names)
+    unlocks = read_area_unlocks(read_pack(get("evet_pkh"), get("evet_pkb")), chapters)
+    unlocks.setdefault("Raimon", (1, 0))
+    world_map = [cstring(get("world_map"), k * 32, 32) for k in range(1, 8)]
+
+    def area_chapter(map_code: str) -> str:
+        area = areas.get(map_code, "?").split(" (")[0]
+        return str(unlocks[area][0]) if area in unlocks else "?"
+
     teams = read_teams(get("team_pkh"), get("team_pkb"))
     matches = read_matches(get("games"))
     units = read_units(get("units"))
@@ -395,6 +494,42 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
     lines += ["", f"## Équipes ({len(teams)})", "", "| N° | Nom (FR) |", "|---|---|"]
     lines += [f"| {team_id} | {md(name)} |" for team_id, name in teams.items()]
 
+    behind: dict[str, list[str]] = {}
+    for number in sorted(chests):
+        for map_code in chest_maps.get(number, []):
+            behind.setdefault(map_code, []).append(str(number))
+    lines += [
+        "",
+        "## Zones de la carte générale",
+        "",
+        f"Noms officiels (`{FILES['world_map']}`, n° 1 à 7) : {', '.join(world_map)}. Chapitre d'ouverture d'après les",
+        "scènes qui affichent « … a été ajouté(e) à la carte » (chapitre de la scène dans `DEBUG_SCRIPT_LIST.txt`).",
+        "",
+        "| Zone | Ouverte au chapitre | Scène |",
+        "|---|---|---|",
+    ]
+    for area in world_map:
+        chapter, scene = unlocks.get(area, (0, 0))
+        when = "départ" if area == "Raimon" else (str(chapter) if chapter else "? (visite d'histoire ?)")
+        lines.append(f"| {area} | {when} | {f'{scene:08d}' if scene else '—'} |")
+
+    lines += [
+        "",
+        f"## Cartes ({len(exits)})",
+        "",
+        "Liens lus dans les scripts de carte (`script/fr/mrXXyYY.mbld` : sorties `0x4027` et portes `0x4021`, 🔒 =",
+        "clé exigée). Seules les cartes `mr01` à `mr06` existent dans la ROM (les `mr07`–`mr18` de",
+        "`SCRIPTINFOMAP.TXT` n'ont aucun fichier). **Le lieu en français est une traduction de Claude** du nom de",
+        "développement, ou une déduction : pas un nom officiel. Zone `mr04` / `mr06` déduite des liens (derrière la gare).",
+        "",
+        "| Carte | Zone | Nom de développement (JP) | Lieu (FR, non officiel) | Mène à | Coffres |",
+        "|---|---|---|---|---|---|",
+    ]
+    for map_code, targets in sorted(exits.items()):
+        links = ", ".join(f"{t} 🔒{k}" if k else t for t, k in sorted(targets.items()))
+        lines.append(f"| {map_code} | {md(areas.get(map_code, '?'))} | {md(map_names.get(map_code, '—'))} | "
+                     f"{md(MAP_LABELS.get(map_code, '?'))} | {links} | {', '.join(behind.get(map_code, [])) or '—'} |")
+
     unplaced = sorted(set(chests) - set(chest_maps))
     lines += [
         "",
@@ -402,23 +537,28 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "",
         "Coffres placés par les cartes (`mrXXyYYobj.dat`, fiche de type 3) et contenu lu dans `treasurebox.dat`. Les",
         f"{len(chest_maps)} numéros placés sur les cartes sont exactement les {len(chests)} coffres non vides ; les autres",
-        "cases ne servent pas. Les numéros vont par blocs de 10 par carte. Noms des cartes : noms japonais de",
-        "développement (`SCRIPTINFOMAP.TXT`), quand ils existent.",
+        "cases ne servent pas. Les numéros vont par blocs de 10 par carte. « Ch. » = chapitre d'ouverture de la zone",
+        "(hypothèse : une pièce peut ne s'ouvrir que plus tard, ou être fermée à clé, voir « Cartes »).",
         "",
-        "| Coffre | Carte(s) | Nom de la carte (JP, dév.) | Objet | Nom (FR) | Catégorie | Quantité |",
-        "|---|---|---|---|---|---|---|",
+        "| Coffre | Carte(s) | Zone | Lieu (FR, non officiel) | Ch. | Objet | Nom (FR) | Catégorie | Quantité |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for number, content in sorted(chests.items()):
         maps = chest_maps.get(number, [])
         map_label = ", ".join(maps) if maps else "?"
-        map_name = md(map_names.get(maps[0], "?")) if maps else "?"
+        first = maps[0] if maps else ""
+        place = f"{md(areas.get(first, '?'))} | {md(MAP_LABELS.get(first, '?'))} | {area_chapter(first)}"
         for item_id, quantity in content:
             item = items.get(item_id)
             name = item.name if item else "?"
             category = ITEM_CATEGORIES.get(item.category, hex(item.category)) if item else "?"
-            lines.append(f"| {number} | {map_label} | {map_name} | {item_id} | {md(name)} | {category} | {quantity} |")
+            lines.append(f"| {number} | {map_label} | {place} | {item_id} | {md(name)} | {category} | {quantity} |")
     if unplaced:
         lines += ["", f"Coffres non vides placés par aucune carte : {unplaced}."]
+    shared = {n: m for n, m in sorted(chest_maps.items()) if n in chests and len({x[:5] for x in m}) > 1}
+    if shared:
+        lines += ["", "Coffres placés sur des cartes de groupes différents (anomalie à vérifier en jeu) : "
+                  + "; ".join(f"{n} ({', '.join(m)})" for n, m in shared.items()) + "."]
     lonely = sorted(set(chest_maps) - set(chests))
     if lonely:
         lines += ["", f"Numéros placés sur une carte mais vides dans la table : {lonely}."]
@@ -446,10 +586,6 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         lines.append(f"| {item.id} | {md(item.name)} | {'oui' if item.id in menu_items else 'non'} | "
                      f"{cell(item.id, 'donne')} | {cell(item.id, 'vérifie')} | {cell(item.id, 'retire')} |")
 
-    behind: dict[str, list[str]] = {}
-    for number, content in sorted(chests.items()):
-        for map_code in chest_maps.get(number, []):
-            behind.setdefault(map_code, []).append(str(number))
     lines += [
         "",
         f"## Portes fermées à clé ({len(doors)})",
