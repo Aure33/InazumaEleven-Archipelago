@@ -61,11 +61,7 @@ Une recherche sur le web le 2026-11-27 (« Inazuma Eleven Archipelago randomizer
 à vérifier sur le Discord d'Archipelago** que personne ne travaille déjà sur ce jeu, comme on l'a fait pour Attack of
 the Saiyans.
 
-## Prochaines questions (à voir avec l'utilisateur)
+## Suite
 
-- Qu'est-ce qui devient un **lieu** (check) ? Pistes : matchs gagnés (histoire, matchs aléatoires du terrain),
-  joueurs recrutés (`ScoutData`), coffres ou trésors s'il y en a (`dgntreasure.dat`), techniques apprises, fins de
-  chapitre.
-- Qu'est-ce qui devient un **objet** ? Pistes : joueurs recrutables, techniques (manuels), équipement (chaussures,
-  gants), objets clés d'histoire, accès aux zones.
-- L'objectif : finir l'histoire (chapitre 10 ou 11), ou autre chose ?
+Les questions sur les lieux, les objets et l'objectif sont traitées dans [faisabilite.md](faisabilite.md) ;
+les choix sont dans [decisions.md](decisions.md) (D4–D9).

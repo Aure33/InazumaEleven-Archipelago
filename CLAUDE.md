@@ -19,9 +19,26 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - Étapes découpées selon un **résultat testable**, jamais selon une durée.
 
 ## État actuel
-- 2026-11-27 : dépôt créé (privé), ROM lue (version française `YEEF` rév. 0), dossier de recherche Windows prêt.
-  **Rien n'est décidé** sur les lieux, les objets ni l'objectif : c'est la première chose à voir avec l'utilisateur.
-  Vérifier aussi sur le Discord d'Archipelago que personne ne travaille déjà sur ce jeu.
+- 2026-11-27 : dépôt créé (privé), ROM lue (FR `YEEF` rév. 0), dossier de recherche Windows prêt.
+- 2026-11-27 : [étude de faisabilité](research/faisabilite.md) validée par l'utilisateur : lieux v1 = coffres + matchs
+  de l'histoire + 40 étapes ; techniques bloquées à tester (Tornade de feu) ; objectif = Football Frontier ; options
+  plus tard. Décisions D1–D9 dans [research/decisions.md](research/decisions.md).
+- 2026-11-27 : gestion de projet en place (issue #1, D10–D18) : [ROADMAP.md](ROADMAP.md), jalons M0–M9, 26 issues,
+  kanban, modèles, CI. Prochaine étape : jalon **M1** (issues #3, #4) ; #2 (Discord) attend l'utilisateur.
+
+## Gestion de projet
+- Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
+  `PVTSSF_lAHOBm9efc4BtfPCzhrofrQ` : Backlog `f75ad846`, Ready `6240565f`, In progress `47fc9ee4`, In review
+  `96420843`, Done `98236657`). Les projets n° 1 et 2 du compte (« untitled ») ne sont pas à nous : n'y pas toucher.
+- Méthode ([CONTRIBUTING.md](CONTRIBUTING.md)) : **une issue → une branche `<type>/<n>-<slug>` → une PR « Closes
+  #n »**, fusion squash par Claude quand les tests sont verts et la liste « Done when » cochée. Tenir le kanban à
+  jour (`gh project item-edit`) : In progress au début, In review à l'ouverture de la PR ; une nouvelle issue est
+  ajoutée au projet (`gh project item-add 3 --owner Aure33`). Une issue `needs-user` attend l'utilisateur.
+- Anglais pour les issues, jalons, PR, `ROADMAP.md`, `CONTRIBUTING.md`, `CHANGELOG.md` ; français pour `research/`
+  et ce fichier. Chaque changement visible par les joueurs va dans `## Unreleased` du `CHANGELOG.md`.
+- Releases : pré-version `dev` reconstruite à chaque push sur `main` (dès que `worlds/inazuma_eleven` existe) ;
+  stable = tag `vX.Y.Z` égal à `world_version`. Construction commune dans `.github/actions/build-world/`.
+- Avant un commit : `tools/check_no_game_files.sh` et `uvx ruff check research/scripts tools`.
 
 ## Environnement
 | Élément | Emplacement |
@@ -65,17 +82,16 @@ Lancer BizHawk pour la recherche :
   écriture en mémoire sur ses propres états pour vérifier une hypothèse.
 - Essais réels : seed avec un 2e jeu (APQuest), serveur et client lancés depuis WSL (`tools/live_test.sh` d'AotS),
   faux 2e joueur DeathLink (`tools/friend.py` d'AotS) ; `tools/mass_seeds.py` pour générer des centaines de seeds.
-- Publier : `world_version` dans `archipelago.json`, section du `CHANGELOG.md`, commit + push, puis
-  `git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z` (GitHub Actions construit la release). Le tag peut être refusé
-  par le contrôle des permissions : demander à l'utilisateur.
+- Publier : voir « Gestion de projet » ci-dessus et `CONTRIBUTING.md`. Le tag peut être refusé par le contrôle des
+  permissions : demander à l'utilisateur.
 
 ## Conventions
 - Langues : code, noms d'objets / lieux et docs du world en **anglais** ; recherche, journal et ce fichier en
   **français**. Chaque donnée de jeu a son nom FR (écran) et EN.
-- World à créer dans `worlds/<nom>/` avec un lien symbolique dans `~/Coding/ArchipelagoRom/Archipelago/worlds/`
+- World à créer dans `worlds/inazuma_eleven/` (nom du jeu `Inazuma Eleven`) avec un lien symbolique dans `~/Coding/ArchipelagoRom/Archipelago/worlds/`
   (masqué via `.git/info/exclude` du clone). Imports internes relatifs, imports d'Archipelago absolus. Python typé,
   style Archipelago (`docs/style.md` du clone). Toutes les adresses mémoire dans `ram.py`, commentées.
-- Git : petits commits clairs, terminés par « Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> ». **Jamais**
+- Git : une branche et une PR par issue (voir « Gestion de projet ») ; petits commits clairs, terminés par « Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com> ». **Jamais**
   de ROM, sauvegarde, état de sauvegarde, photo de la mémoire ni extrait de la ROM dans le dépôt (voir `.gitignore`).
 - Projets tiers sans licence (randomizers, traductions de fans) : lire pour apprendre, ne pas copier de code,
   revérifier les données.
