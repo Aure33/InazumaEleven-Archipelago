@@ -38,6 +38,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   D23–D24). Code différent de la FR : sa prise en charge par le client = issue #38 (M7).
 - 2026-11-27 : M2 commencé : #8 outils (`ram_diff.py`, `trace.lua` / `trace.py`, skill `ram-diff`) ; **inventaire confirmé en
   jeu** (`0x020CACEC` + n° d'objet, voir `research/ram_map.md`). État 9 de Claude : début du ch. 1.
+- 2026-11-28 : #41 stylet par la souris (`touch.py`) ; #13 **les portes des clubs vérifient leur clé dans le sac**, à chaque
+  fois, sans la consommer (C27) → les 10 clés seront des objets de progression (D26). Suite : #9 (états le long de
+  l'histoire), #10 (drapeaux des coffres).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
