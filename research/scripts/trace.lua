@@ -5,6 +5,7 @@
 local DIR = "C:/Users/Aurelien/Desktop/archipelago/ie1_research/remote/"
 local f = io.open(DIR .. "trace.txt", "w")
 local enabled = false
+local current = nil -- contenu de trace_on.txt actuellement appliqué
 local seen = {}
 local names = {}
 local function cb(kind, address)
@@ -22,9 +23,16 @@ end
 event.onframeend(function()
     local g = io.open(DIR .. "trace_on.txt", "r")
     if g then
+        local content = g:read("a")
+        g:close()
+        if enabled and content ~= current then
+            -- nouvelle liste d'adresses : on retire l'ancienne avant de poser la nouvelle
+            for _, name in ipairs(names) do event.unregisterbyname(name) end
+            enabled = false
+        end
         if not enabled then
-            enabled = true; seen = {}; names = {}
-            for line in g:lines() do
+            enabled = true; current = content; seen = {}; names = {}
+            for line in content:gmatch("[^\r\n]+") do
                 local kind, hex = string.match(line, "^(%a)%s+(%x+)")
                 if kind then
                     local address = tonumber(hex, 16)
@@ -37,9 +45,8 @@ event.onframeend(function()
             end
             f:write("ON " .. emu.framecount() .. "\n"); f:flush()
         end
-        g:close()
     elseif enabled then
-        enabled = false
+        enabled = false; current = nil
         for _, name in ipairs(names) do event.unregisterbyname(name) end
         f:write("OFF " .. emu.framecount() .. "\n"); f:flush()
     end
