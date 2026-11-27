@@ -15,6 +15,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
+import ndspy.fnt
 import ndspy.rom
 from rom_text import ACCENTS, SEEN_ACCENTS, cstring, decode
 
@@ -31,11 +32,13 @@ FILES = {
     "milestones": "data_iz/logic/fr/JinmyakuData.dat",
     "units": "data_iz/logic/fr/unitbase.dat",
     "scriptinfo": "data_iz/SCRIPTINFO.TXT",
+    "mapinfo": "data_iz/SCRIPTINFOMAP.TXT",
 }
+MAP_OBJECTS = re.compile(r"data_iz/script/(mr\w{5})obj\.dat")
 
 # Catégorie = octet 33 d'une fiche d'objet. Libellés déduits des noms (hypothèses, sauf indication).
 ITEM_CATEGORIES = {
-    0x00: "inconnu",
+    0x00: "points (512 友情ポイント « points d'amitié », 513 熱血ポイント : monnaie ?)",
     0x01: "soin (boisson)",
     0x02: "soin (nourriture)",
     0x03: "soin (nourriture, gros)",
@@ -65,6 +68,9 @@ UNIT_SIZE = 0x60
 TEAM_SIZE = 320
 TREASURE_HEADER = 16
 TREASURE_SIZE = 16
+MAP_OBJECT_HEADER = 16
+MAP_OBJECT_SIZE = 56
+MAP_OBJECT_CHEST = 3  # octet 1 d'une fiche d'objet de carte ; le n° de coffre est le u32 à +0x28
 # Recrutements de JinmyakuData.dat : numéro − 67 = fiche du joueur dans unitbase.dat (vrai pour les 7 recrues).
 RECRUIT_TO_UNIT = 67
 
@@ -86,15 +92,59 @@ def read_items(data: bytes) -> dict[int, Item]:
     return items
 
 
-def read_treasure(data: bytes) -> list[tuple[int, int, int]]:
-    """(case, objet, quantité) des cases qui contiennent un objet."""
+def read_treasure(data: bytes) -> dict[int, list[tuple[int, int]]]:
+    """N° de coffre → [(objet, quantité)…] des coffres qui contiennent quelque chose.
+
+    Le coffre n° n lit la case n − 1 (code ARM9 à 0x02053B28) ; une case = 4 paires u16 objet, u16 quantité.
+    Le coffre n° 0 prend son contenu ailleurs (même fonction).
+    """
     count = struct.unpack_from("<I", data, 0)[0]
-    chests = []
+    chests = {}
     for i in range(count):
-        item, quantity = struct.unpack_from("<HH", data, TREASURE_HEADER + i * TREASURE_SIZE)
-        if item:
-            chests.append((i, item, quantity))
+        words = struct.unpack_from("<8H", data, TREASURE_HEADER + i * TREASURE_SIZE)
+        content = [(words[k], words[k + 1]) for k in range(0, 8, 2) if words[k]]
+        if content:
+            chests[i + 1] = content
     return chests
+
+
+def read_map_chests(rom: ndspy.rom.NintendoDSRom) -> dict[int, list[str]]:
+    """N° de coffre → cartes qui le placent (fichiers script/mrXXyYYobj.dat, fiches de type 3)."""
+    chests: dict[int, list[str]] = {}
+    for path in sorted(_all_names(rom)):
+        match = MAP_OBJECTS.fullmatch(path)
+        if not match:
+            continue
+        data = rom.getFileByName(path)
+        count = struct.unpack_from("<I", data, 0)[0]
+        for k in range(count):
+            base = MAP_OBJECT_HEADER + k * MAP_OBJECT_SIZE
+            if data[base + 1] == MAP_OBJECT_CHEST:
+                number = struct.unpack_from("<I", data, base + 0x28)[0]
+                chests.setdefault(number, []).append(match.group(1))
+    return chests
+
+
+def _all_names(rom: ndspy.rom.NintendoDSRom) -> list[str]:
+    names = []
+
+    def walk(folder: ndspy.fnt.Folder, prefix: str) -> None:
+        names.extend(prefix + name for name in folder.files)
+        for name, sub in folder.folders:
+            walk(sub, f"{prefix}{name}/")
+
+    walk(rom.filenames, "")
+    return names
+
+
+def read_map_names(text: bytes) -> dict[str, str]:
+    """Code de carte → nom japonais de développement (SCRIPTINFOMAP.TXT : « mr01b07.mbld, 稲妻町 病院 »)."""
+    names = {}
+    for line in text.decode("shift_jis", errors="replace").splitlines():
+        match = re.match(r"(mr\w{5})\.mbld,\s*(.+)", line.strip())
+        if match:
+            names[match.group(1)] = match.group(2).strip()
+    return names
 
 
 def read_teams(pkh: bytes, pkb: bytes) -> dict[int, str]:
@@ -170,6 +220,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
 
     items = read_items(get("item"))
     chests = read_treasure(get("treasure"))
+    chest_maps = read_map_chests(rom)
+    map_names = read_map_names(get("mapinfo"))
     teams = read_teams(get("team_pkh"), get("team_pkb"))
     matches = read_matches(get("games"))
     units = read_units(get("units"))
@@ -206,7 +258,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
         "| Fichier | Format |",
         "|---|---|",
         f"| `{FILES['item']}` | fiches de {ITEM_SIZE} octets, n° = identifiant de l'objet ; nom sur 32 octets, catégorie à l'octet 33 |",
-        f"| `{FILES['treasure']}` | u32 nombre de cases (1024) + 12 octets, puis cases de {TREASURE_SIZE} octets : u16 objet, u16 quantité |",
+        f"| `{FILES['treasure']}` | u32 nombre de cases (1024) + 12 octets, puis cases de {TREASURE_SIZE} octets : 4 × (u16 objet, u16 quantité). Le coffre n° n lit la case n − 1 |",
+        f"| `data_iz/script/mrXXyYYobj.dat` | u32 nombre + 12 octets, puis fiches de {MAP_OBJECT_SIZE} octets : octet 0 = n° dans la carte, octet 1 = type ({MAP_OBJECT_CHEST} = coffre), position en 3 floats à +0x10 (parfois nulle), u32 n° de coffre à +0x28 |",
         f"| `{FILES['games']}` | fiches de {ITEM_SIZE} octets ; u16 n° 0 = équipe adverse ; octet haut du u16 n° 1 = niveau ? |",
         f"| `{FILES['team_pkh']}` / `team.pkb` | `.pkh` : liste de u32 (n° d'équipe) dès `0x30` ; `.pkb` : fiches de {TEAM_SIZE} octets dans le même ordre, nom sur 32 octets |",
         f"| `{FILES['milestones']}` | titres : u16 type, u16 numéro, u16 longueur (paire), texte ; objectifs en fin de fichier : u8 numéro, u8 longueur, texte |",
@@ -246,17 +299,33 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str) -> str:
     lines += ["", f"## Équipes ({len(teams)})", "", "| N° | Nom (FR) |", "|---|---|"]
     lines += [f"| {team_id} | {md(name)} |" for team_id, name in teams.items()]
 
+    unplaced = sorted(set(chests) - set(chest_maps))
     lines += [
         "",
-        f"## Coffres ({len(chests)} cases avec un objet sur {struct.unpack_from('<I', get('treasure'), 0)[0]})",
+        f"## Coffres ({len(chests)})",
         "",
-        "| Case | Objet | Nom (FR) | Catégorie | Quantité |",
-        "|---|---|---|---|---|",
+        "Coffres placés par les cartes (`mrXXyYYobj.dat`, fiche de type 3) et contenu lu dans `treasurebox.dat`. Les",
+        f"{len(chest_maps)} numéros placés sur les cartes sont exactement les {len(chests)} coffres non vides ; les autres",
+        "cases ne servent pas. Les numéros vont par blocs de 10 par carte. Noms des cartes : noms japonais de",
+        "développement (`SCRIPTINFOMAP.TXT`), quand ils existent.",
+        "",
+        "| Coffre | Carte(s) | Nom de la carte (JP, dév.) | Objet | Nom (FR) | Catégorie | Quantité |",
+        "|---|---|---|---|---|---|---|",
     ]
-    for index, item_id, quantity in chests:
-        item = items.get(item_id)
-        name, category = (item.name, ITEM_CATEGORIES.get(item.category, hex(item.category))) if item else ("?", "?")
-        lines.append(f"| {index} | {item_id} | {md(name)} | {category} | {quantity} |")
+    for number, content in sorted(chests.items()):
+        maps = chest_maps.get(number, [])
+        map_label = ", ".join(maps) if maps else "?"
+        map_name = md(map_names.get(maps[0], "?")) if maps else "?"
+        for item_id, quantity in content:
+            item = items.get(item_id)
+            name = item.name if item else "?"
+            category = ITEM_CATEGORIES.get(item.category, hex(item.category)) if item else "?"
+            lines.append(f"| {number} | {map_label} | {map_name} | {item_id} | {md(name)} | {category} | {quantity} |")
+    if unplaced:
+        lines += ["", f"Coffres non vides placés par aucune carte : {unplaced}."]
+    lonely = sorted(set(chest_maps) - set(chests))
+    if lonely:
+        lines += ["", f"Numéros placés sur une carte mais vides dans la table : {lonely}."]
 
     lines += ["", f"## Objets ({len(items)})", ""]
     for category, label in ITEM_CATEGORIES.items():

@@ -40,3 +40,12 @@ Format : numéro — décision ou constat — raison. Les plus récentes en bas.
 | C4 | Numéro d'un recrutement − **67** = fiche du joueur dans `unitbase.dat` (Paul Peabody 1093 → 1026…) | Vérifié sur les 7 noms |
 | D19 | `research/rom_names.md` est **produit** par `research/scripts/extract_rom_data.py` (ne pas le modifier à la main) ; le script refuse une ROM d'un autre SHA-1 et recopie les tables lues dans `research/extracted/` (ignoré) | Une seule source de vérité pour les noms du world |
 | D20 | Environnement de recherche propre au dépôt : `research/.venv` (`research/requirements.txt` : ndspy 4.2.0, capstone 5.0.9, pytest) | Ne plus dépendre du venv d'AotS |
+
+## 2026-11-27 — Cases de la table des coffres (issue #4)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C5 | **Correction de `etude_rom.md`** : 91 overlays ARM9, pas 2 912 (taille de la table en octets). L'ARM9 est compressé : `ndspy.code.MainCodeFile(rom.arm9, 0x02000000, rom.arm9PostData).save(compress=False)` | Lecture de la ROM |
+| C6 | **Coffres** : le coffre n° n lit la case **n − 1** de `treasurebox.dat`, une case = **4 paires** (u16 objet, u16 quantité) ; le coffre n° 0 prend son contenu ailleurs (code ARM9 `0x02053B28`). Les cartes placent les coffres par les fiches de **type 3** de `script/mrXXyYYobj.dat` (n° de coffre = u32 à +0x28), par blocs de 10 numéros par carte. Les **142 numéros placés = exactement les 142 cases non vides** (une seule paire utilisée partout). Les 507 cases « objet 0, quantité 1 » et 375 cases nulles ne sont jamais placées : valeurs par défaut inutilisées | Recoupement complet ROM ; la position en jeu reste à voir (M2, #10) |
+| C7 | 11 coffres donnent l'objet **513 « 熱血ポイント »** (quantités 60 à 1 050, sans doute la monnaie ; l'objet 512 est « 友情ポイント », points d'amitié). Noms FR à l'écran à relever. Les coffres **691 et 692** (`mr06b01`) ont une quantité **0** (Scie circulaire, Barre énergétique) : à vérifier en jeu | Lecture de la ROM |
+| C8 | Les cartes `mr01b01`, `mr01b51`, `mr01b52` partagent les mêmes coffres (1 à 6) : sans doute la même carte à différents moments de l'histoire. Un coffre = un lieu, quelle que soit la variante de la carte | Les numéros de coffre sont communs |

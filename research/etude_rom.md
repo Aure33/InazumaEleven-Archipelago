@@ -17,7 +17,7 @@ l'en-tête. Rien n'a encore été vérifié en jeu.
 | MD5 | `47443dfa78cdde0db7e21ca606b946cf` |
 | Titre de la bannière | « INAZUMA ELEVEN / Nintendo » dans les 6 langues |
 | ARM9 | chargé en `0x02000000`, 499 476 octets |
-| Overlays ARM9 | **2 912** : beaucoup de code est chargé à la demande, il faudra en tenir compte pour lire le code du jeu |
+| Overlays ARM9 | **91** (corrigé le 2026-11-27 : 2 912 était la taille en octets de leur table) : une partie du code est chargée à la demande. L'ARM9 est compressé (à décompresser avec `ndspy.code.MainCodeFile` avant de le lire) |
 | Date de compilation | `data_iz/ROM_TIME.TXT` : « 10/12/03 14:15 » (3 décembre 2010) |
 
 Le jeu est sorti sur DS au Japon en 2008, puis en Europe en 2011. Il n'existe pas de version nord-américaine sur DS
