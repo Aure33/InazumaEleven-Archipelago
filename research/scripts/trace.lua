@@ -1,0 +1,47 @@
+-- Traçage des accès mémoire à la demande (repris d'Attack of the Saiyans). Piloté par research/scripts/trace.py :
+-- remote/trace_on.txt contient une ligne par adresse, « R 020CACEC » (lecture), « W 020CACEC » (écriture) ou
+-- « X 02076620 » (exécution). Tant que ce fichier existe, chaque accès nouveau (même pc / lr) est écrit dans
+-- remote/trace.txt avec l'image, le registre pc (r15, l'instruction en cours) et lr (r14, d'où vient l'appel).
+local DIR = "C:/Users/Aurelien/Desktop/archipelago/ie1_research/remote/"
+local f = io.open(DIR .. "trace.txt", "w")
+local enabled = false
+local seen = {}
+local names = {}
+local function cb(kind, address)
+    return function(addr, val, flags)
+        local r = emu.getregisters()
+        local p, lr = r["ARM9 r15"] or -1, r["ARM9 r14"] or -1
+        local key = kind .. address .. ":" .. p .. ":" .. lr
+        if not seen[key] then
+            seen[key] = true
+            f:write(string.format("%s %08X frame %d pc %08X lr %08X val %08X\n", kind, address, emu.framecount(), p, lr, val or 0))
+            f:flush()
+        end
+    end
+end
+event.onframeend(function()
+    local g = io.open(DIR .. "trace_on.txt", "r")
+    if g then
+        if not enabled then
+            enabled = true; seen = {}; names = {}
+            for line in g:lines() do
+                local kind, hex = string.match(line, "^(%a)%s+(%x+)")
+                if kind then
+                    local address = tonumber(hex, 16)
+                    local name = "tr" .. kind .. hex
+                    if kind == "R" then event.on_bus_read(cb("R", address), address, name)
+                    elseif kind == "X" then event.on_bus_exec(cb("X", address), address, name)
+                    else event.on_bus_write(cb("W", address), address, name) end
+                    names[#names + 1] = name
+                end
+            end
+            f:write("ON " .. emu.framecount() .. "\n"); f:flush()
+        end
+        g:close()
+    elseif enabled then
+        enabled = false
+        for _, name in ipairs(names) do event.unregisterbyname(name) end
+        f:write("OFF " .. emu.framecount() .. "\n"); f:flush()
+    end
+end)
+print("Traçage prêt. Dossier : " .. DIR)

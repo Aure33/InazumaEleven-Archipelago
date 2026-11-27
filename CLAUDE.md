@@ -36,6 +36,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   noms anglais, qui attend l'utilisateur). Suite : jalon M2 (essais en jeu), à commencer quand l'utilisateur ne joue pas.
 - 2026-11-27 : #2 Discord vérifié (personne d'autre) ; #31 noms anglais officiels tirés de la ROM anglaise `YEEP` (C19–C20,
   D23–D24). Code différent de la FR : sa prise en charge par le client = issue #38 (M7).
+- 2026-11-27 : M2 commencé : #8 outils (`ram_diff.py`, `trace.lua` / `trace.py`, skill `ram-diff`) ; **inventaire confirmé en
+  jeu** (`0x020CACEC` + n° d'objet, voir `research/ram_map.md`). État 9 de Claude : début du ch. 1.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -69,8 +71,12 @@ BizHawk et son script Lua tournent sous **Windows** ; le BizHawk Client aussi (i
 Lancer BizHawk pour la recherche :
 `EmuHawk.exe --lua=C:\Users\Aurelien\Desktop\archipelago\ie1_research\remote.lua C:\Users\Aurelien\Desktop\archipelago\ie1_research\ie1_research.nds`
 (avec le connecteur pour un essai réel : `--lua=…\ie1_research\test_session.luases`), puis
-`python3 research/scripts/remote.py "shot ecran" "read <adresse hex> <octets>"` (ordres : `press`, `wait`, `shot`, `dump`, `read`,
-`write`, `save`, `load`, `touch`, `buttons`, `frame` ; captures dans `ie1_research\remote\`).
+`python3 research/scripts/remote.py "shot ecran" "read <offset hex> <octets>"` (ordres : `press`, `wait`, `shot`, `dump`, `read`,
+`write`, `save`, `load`, `touch`, `buttons`, `frame` ; captures dans `ie1_research\remote\`). **`read` / `write` prennent un
+offset « Main RAM »** (`0CAD51`, sans `02`). Traçage des accès : session `ie1_research\trace_session.luases` (télécommande +
+`trace.lua`), piloté par `research/scripts/trace.py` (adresses DS). Procédure complète : skill `ram-diff` ; carte
+mémoire : [research/ram_map.md](research/ram_map.md). États 7, 8, 9 = Claude. Les `.lua` de `research/scripts/` sont
+recopiés dans `ie1_research\` (BizHawk lit ces copies).
 
 ## Leçons des deux premiers worlds (à appliquer dès le début)
 - **Sécurité des parties de l'utilisateur** : il joue sur le même PC. Ne jamais lancer d'essai pendant qu'il joue
