@@ -43,7 +43,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   l'histoire), #10 (drapeaux des coffres).
 - 2026-11-28 : **nouveau PC** (#44) : dossier de recherche recopié depuis la sauvegarde de l'ancien disque
   (`D:\Transfert_C\Users\Aurelien\Desktop\archipelago\`), chemins regroupés dans `research/scripts/paths.py` ; les `.lua`
-  trouvent leur dossier tout seuls. Seul l'état 9 a survécu (7 et 8 à refaire).
+  trouvent leur dossier tout seuls. Les anciens états ne se chargent pas (BizHawk plante) : 9 et 8 refaits, 7 perdu.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

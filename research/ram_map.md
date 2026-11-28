@@ -37,8 +37,8 @@ La position du joueur n'est pas encore trouvée (pour se placer devant une porte
 
 | Emplacement | Où | Date |
 |---|---|---|
-| 9 | début du chapitre 1 (scène d'ouverture, nom du joueur « 1 ») | 2026-11-27 |
-| 8 | *(perdu au changement de PC du 2026-11-28, à refaire)* ch. 1, première prise en main : devant le local du club (`mr01b04`, « Foyer sportif »), objectif « Aller s'entraîner sur le terrain ! » | 2026-11-27 |
+| 9 | début du chapitre 1 (écran « Ce jeu est une œuvre de fiction », nom du fichier « 1 ») | 2026-11-28 (refait sur le nouveau PC : l'ancien état faisait planter BizHawk) |
+| 8 | ch. 1, première prise en main : devant le local du club (`mr01b04`, « Foyer sportif »), objectif « Aller s'entraîner sur le terrain ! » fermé | 2026-11-28 (refait) |
 | 7 | *(perdu au changement de PC du 2026-11-28, à refaire)* ch. 1, `mr01b04`, face à la porte du club d'athlétisme (message « fermée à clé » fermé) | 2026-11-28 |
 
 ## Hypothèses à vérifier
