@@ -7,7 +7,7 @@ l'en-tête. Rien n'a encore été vérifié en jeu.
 
 | Champ | Valeur |
 |---|---|
-| Fichier de l'utilisateur | `C:\Users\Aurelien\Desktop\TOUT\Jeu\SAve jeu\Rom DS\Inazuma Eleven.nds` |
+| Fichier de l'utilisateur | `D:\Rom DS\Inazuma Eleven.nds` |
 | Titre interne | `INAZUMA11` |
 | Code du jeu | **`YEEF`** : la dernière lettre `F` veut dire version **française** (pas une version européenne multilingue en `…P`) |
 | Éditeur | `01` (Nintendo) |

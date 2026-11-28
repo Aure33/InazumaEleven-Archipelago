@@ -13,7 +13,7 @@ jamais sur les sauvegardes de l'utilisateur, et seulement quand il ne joue pas.
 2. Chercher d'abord dans la ROM : beaucoup d'adresses se lisent dans le code (capstone, voir `research/decisions.md`
    C10). Une adresse lue dans le code est une **hypothèse** tant qu'elle n'est pas vue en jeu.
 3. Lancer BizHawk avec la télécommande **et** le traçage :
-   `EmuHawk.exe --lua=C:\Users\Aurelien\Desktop\archipelago\ie1_research\trace_session.luases C:\Users\Aurelien\Desktop\archipelago\ie1_research\ie1_research.nds`
+   `EmuHawk.exe --lua=C:\Users\aurej\archipelago\ie1_research\trace_session.luases C:\Users\aurej\archipelago\ie1_research\ie1_research.nds`
 4. Se placer juste avant l'action et sauver dans un emplacement de Claude : `remote.py "save 9"`.
 
 ## 1. Photos avant / après
