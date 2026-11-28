@@ -19,7 +19,18 @@ après rechargement), 🟡 vu en jeu une fois, ❓ lu dans le code seulement. M�
 | Carte précédente | `0x0D4828` | `0x020D4828` | texte 8 octets | `mr01i11` (on sortait du local du club) | 🟡 | Même photo | 2026-11-27 |
 | Matrice de caméra (pas la position du joueur) | `0x0BFA9C` (X), `0x0BFAA4` (Z), copies `0x0BFBB8`… | | s32 virgule fixe | recalculée à chaque image par `0x02001190` : y écrire ne déplace rien | — | Traçage | 2026-11-27 |
 
-La position du joueur n'est pas encore trouvée (pour se placer devant une porte sans marcher).
+| **Position du joueur** (X, Y, Z) | `0x183988` (X), `0x18398C` (Y), `0x183990` (Z) ; 2e copie identique à `0x183994` | `0x02183988` | 3 × s32 | même repère que les coffres et les boîtes de porte (`mrXXyYYobj.dat`, scripts) ; X croît vers la droite de l'écran, Z vers le bas ; Y = hauteur (−2936 sur le parking de `mr01b04`) ; Z joueur = Z caméra (`0x182B44`) − 82 536 | ✅ | Photos avant / après des pas à la croix (gauche puis haut) : seules quelques adresses suivent X et Z ; **écrire les deux copies téléporte** le personnage dans la carte (essai deux fois, puis coffre ouvert sur place, C30) | 2026-11-28 |
+| Copie réécrite par le jeu (lecture seule) | `0x1DC5EC` | `0x021DC5EC` | 3 × s32 | même valeur, recopiée à chaque image : y écrire ne fait rien | — | Essai d'écriture | 2026-11-28 |
+
+Se téléporter : `python3 research/scripts/where.py goto <x> <z> [y]` (dans la carte en cours seulement).
+
+## Coffres
+
+| Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |
+|---|---|---|---|---|---|---|---|
+| Coffre n° *n* ouvert (*n* = n° de `mrXXyYYobj.dat`, case *n* − 1 de `treasurebox.dat`) | `0x0E0960` + *n* // 8, bit *n* % 8 | `0x020E0960` + … | 1 bit | 1 = ouvert ; 1024 bits (objet gestionnaire `0x020D9ED8` + `0x6A88`, nombre à + `0x6A80`) ; tout à 0 en début de partie | ✅ | Code (`0x02053AA0`) puis essai : coffre 31 (`mr01b04`, parking) ouvert deux fois depuis deux états → octet `0x0E0963` passe à `0x80` et 1 Lait (objet 9) arrive dans le sac ; **bit écrit à la main avant d'ouvrir → « C'est vide. »**, rien de donné (C28–C29) | 2026-11-28 |
+
+Pas encore vérifié : le bit survit-il à un changement de carte et à la sauvegarde du jeu (attendu, l'objet gestionnaire est sauvegardé).
 
 ## Fonctions du code (pour le traçage)
 
@@ -39,7 +50,7 @@ La position du joueur n'est pas encore trouvée (pour se placer devant une porte
 |---|---|---|
 | 9 | début du chapitre 1 (écran « Ce jeu est une œuvre de fiction », nom du fichier « 1 ») | 2026-11-28 (refait sur le nouveau PC : l'ancien état faisait planter BizHawk) |
 | 8 | ch. 1, première prise en main : devant le local du club (`mr01b04`, « Foyer sportif »), objectif « Aller s'entraîner sur le terrain ! » fermé | 2026-11-28 (refait) |
-| 7 | *(perdu au changement de PC du 2026-11-28, à refaire)* ch. 1, `mr01b04`, face à la porte du club d'athlétisme (message « fermée à clé » fermé) | 2026-11-28 |
+| 7 | ch. 1, `mr01b04`, parking, juste devant le coffre 31 (pas encore ouvert) | 2026-11-28 |
 
 ## Hypothèses à vérifier
-- Drapeaux des coffres, des étapes, des matchs : issues #10, #11.
+- Drapeaux des étapes, des matchs : issue #11.

@@ -43,7 +43,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   l'histoire), #10 (drapeaux des coffres).
 - 2026-11-28 : **nouveau PC** (#44) : dossier de recherche recopié depuis la sauvegarde de l'ancien disque
   (`D:\Transfert_C\Users\Aurelien\Desktop\archipelago\`), chemins regroupés dans `research/scripts/paths.py` ; les `.lua`
-  trouvent leur dossier tout seuls. Les anciens états ne se chargent pas (BizHawk plante) : 9 et 8 refaits, 7 perdu.
+  trouvent leur dossier tout seuls. Les anciens états ne se chargent pas (BizHawk plante) : 9, 8, 7 refaits.
+- 2026-11-28 : #10 **coffres compris en jeu** : 1 bit par coffre à `0x020E0960` (C28) ; poser le bit vide le coffre
+  (C29). **Position du joueur trouvée** (`0x02183988`) : on peut se téléporter dans la carte (`where.py`, C30).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -84,8 +86,9 @@ offset « Main RAM »** (`0CAD51`, sans `02`). Traçage des accès : session `ie
 `trace.lua`), piloté par `research/scripts/trace.py` (adresses DS). Procédure complète : skill `ram-diff` ; carte
 mémoire : [research/ram_map.md](research/ram_map.md). États 7, 8, 9 = Claude. Les `.lua` de `research/scripts/` sont
 recopiés dans `ie1_research\` (BizHawk lit ces copies). **Stylet** : l'ordre `touch` n'a aucun effet dans ce jeu ; utiliser
-`python3 research/scripts/touch.py tap|hold|drag …` (souris de Windows : ne pas utiliser le PC en même temps) ; marcher =
-`drag 128 85 <x> <y> <ms>` depuis le personnage. Accélérer : ordre `speed 800`.
+`python3 research/scripts/touch.py tap|hold|drag …` (souris de Windows : ne pas utiliser le PC en même temps), seulement pour
+les menus qui l'exigent. **Se déplacer** : la croix (`press Left 60`) ou la téléportation `python3 research/scripts/where.py goto <x> <z>`
+(position actuelle : `where.py`). Accélérer : ordre `speed 800`.
 
 ## Leçons des deux premiers worlds (à appliquer dès le début)
 - **Sécurité des parties de l'utilisateur** : il joue sur le même PC. Ne jamais lancer d'essai pendant qu'il joue
