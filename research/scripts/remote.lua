@@ -1,4 +1,4 @@
--- Télécommande de BizHawk pour la recherche (DBZ: Attack of the Saiyans, cœur melonDS).
+-- Télécommande de BizHawk pour la recherche (Inazuma Eleven, cœur melonDS ; reprise d'Attack of the Saiyans).
 --
 -- Le script lit les ordres écrits dans REMOTE_DIR/cmd.txt (par research/scripts/remote.py, côté WSL),
 -- les exécute dans l'émulateur, puis écrit le compte rendu dans REMOTE_DIR/done.txt.
@@ -22,8 +22,10 @@
 -- emplacements d'état de Claude (7, 8, 9), jamais dans une partie du joueur.
 -- Les états de sauvegarde faits à la main (Shift+F<n>) prennent toujours une photo mémoire, comme dump_ram.lua.
 
-local REMOTE_DIR = "C:/Users/Aurelien/Desktop/archipelago/ie1_research/remote/"
-local DUMP_DIR = "C:/Users/Aurelien/Desktop/archipelago/ie1_research/dumps/"
+-- Dossier du script (ie1_research\), trouvé d'après son propre emplacement : aucun nom d'utilisateur en dur.
+local HERE = (debug.getinfo(1, "S").source:match("^@?(.*[/\\])") or ""):gsub("\\", "/")
+local REMOTE_DIR = HERE .. "remote/"
+local DUMP_DIR = HERE .. "dumps/"
 local DOMAIN = "Main RAM"
 local READ_SIZE = 65536
 local WRITE_SIZE = 4096

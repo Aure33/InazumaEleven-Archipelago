@@ -41,6 +41,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-11-28 : #41 stylet par la souris (`touch.py`) ; #13 **les portes des clubs vérifient leur clé dans le sac**, à chaque
   fois, sans la consommer (C27) → les 10 clés seront des objets de progression (D26). Suite : #9 (états le long de
   l'histoire), #10 (drapeaux des coffres).
+- 2026-11-28 : **nouveau PC** (#44) : dossier de recherche recopié depuis la sauvegarde de l'ancien disque
+  (`D:\Transfert_C\Users\Aurelien\Desktop\archipelago\`), chemins regroupés dans `research/scripts/paths.py` ; les `.lua`
+  trouvent leur dossier tout seuls. Les anciens états ne se chargent pas (BizHawk plante) : 9 et 8 refaits, 7 perdu.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -61,18 +64,19 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 | Élément | Emplacement |
 |---|---|
 | Ce dépôt | `~/Coding/ArchipelagoRom/InazumaEleven-Archipelago` (WSL2 Ubuntu 24.04) |
-| Archipelago (sources, venv) | `~/Coding/ArchipelagoRom/Archipelago` (tag `0.6.8`, `.venv`, Python 3.12) ; Windows : `C:\ProgramData\Archipelago` (apworlds dans `custom_worlds\`) |
-| BizHawk | `C:\Users\Aurelien\Desktop\archipelago\BizHawk-2.11.1-win-x64\EmuHawk.exe` (cœur melonDS) |
-| ROM de l'utilisateur | `C:\Users\Aurelien\Desktop\TOUT\Jeu\SAve jeu\Rom DS\Inazuma Eleven.nds` (FR `YEEF` rév. 0, SHA-1 `7fd6dfbd…2b52`) — **jamais dans Git**, **ne jamais toucher à ses sauvegardes** |
-| ROM anglaise (fournie par l'utilisateur) | `…\Rom DS\Inazuma Eleven (Europe).nds` (EN `YEEP` rév. 0, SHA-1 `d55169c0…45e5`) ; copie de Claude `ie1_research\ie1_research_en.nds` — **jamais dans Git** |
-| Dossier de recherche (Windows) | `C:\Users\Aurelien\Desktop\archipelago\ie1_research\` : copie de la ROM `ie1_research.nds` (sa sauvegarde BizHawk et ses états sont à Claude, séparés de ceux de l'utilisateur), `remote.lua`, `test_session.luases` (télécommande + connecteur), `remote/` (ordres, captures), `dumps/` (photos de la mémoire) |
+| Archipelago (sources, venv) | `~/Coding/ArchipelagoRom/Archipelago` (tag `0.6.8`, `.venv`, Python 3.12) ; Windows : `C:\ProgramData\Archipelago` (apworlds dans `custom_worlds\`) — **pas encore réinstallé** sur le nouveau PC (ancienne copie : `D:\Transfert_C\ProgramData\Archipelago`) ; nécessaire au jalon M4 |
+| BizHawk | `C:\Users\aurej\Downloads\BizHawk-2.11.1-win-x64\EmuHawk.exe` (cœur melonDS ; ses états `NDS\State\Inazuma Eleven (France).MelonDS.QuickSave7–9.State` sont à Claude) |
+| melonDS (seul) | `C:\Users\aurej\Downloads\melonDS.exe` : émulateur de l'utilisateur, **ne pas y toucher** (ni à ses sauvegardes) |
+| ROM de l'utilisateur | `D:\Rom DS\Inazuma Eleven.nds` (FR `YEEF` rév. 0, SHA-1 `7fd6dfbd…2b52`) — **jamais dans Git**, **ne jamais toucher à ses sauvegardes** |
+| ROM anglaise (fournie par l'utilisateur) | seule copie : celle de Claude (EN `YEEP` rév. 0, SHA-1 `d55169c0…45e5`) , `ie1_research\ie1_research_en.nds` — **jamais dans Git** |
+| Dossier de recherche (Windows) | `C:\Users\aurej\archipelago\ie1_research\` (chemin WSL dans `research/scripts/paths.py`, autre PC : variable `IE1_RESEARCH_DIR`) : copie de la ROM `ie1_research.nds` (sa sauvegarde BizHawk et ses états sont à Claude, séparés de ceux de l'utilisateur), `remote.lua`, `test_session.luases` (télécommande + connecteur), `trace_session.luases`, `remote/` (ordres, captures), `dumps/` (photos de la mémoire) |
 | Outils Python de recherche | `research/.venv` de ce dépôt (`python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt`) |
 
 BizHawk et son script Lua tournent sous **Windows** ; le BizHawk Client aussi (il ne parle au script que par
 `localhost` côté Windows). Code, tests et génération : dans WSL.
 
 Lancer BizHawk pour la recherche :
-`EmuHawk.exe --lua=C:\Users\Aurelien\Desktop\archipelago\ie1_research\remote.lua C:\Users\Aurelien\Desktop\archipelago\ie1_research\ie1_research.nds`
+`EmuHawk.exe --lua=C:\Users\aurej\archipelago\ie1_research\remote.lua C:\Users\aurej\archipelago\ie1_research\ie1_research.nds`
 (avec le connecteur pour un essai réel : `--lua=…\ie1_research\test_session.luases`), puis
 `python3 research/scripts/remote.py "shot ecran" "read <offset hex> <octets>"` (ordres : `press`, `wait`, `shot`, `dump`, `read`,
 `write`, `save`, `load`, `touch`, `buttons`, `frame` ; captures dans `ie1_research\remote\`). **`read` / `write` prennent un

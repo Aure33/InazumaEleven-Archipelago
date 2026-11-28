@@ -17,14 +17,15 @@ from pathlib import Path
 
 import ndspy.fnt
 import ndspy.rom
+from paths import ROM_EN, ROM_FR
 from rom_text import ACCENTS, SEEN_ACCENTS, cstring, decode
 from ssd import Instruction, parse, read_pack, records
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_ROM = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/ie1_research.nds")
+DEFAULT_ROM = ROM_FR
 EXPECTED_SHA1 = "7fd6dfbd3821b17e0f8dbbf0bcea151c659d2b52"  # FR YEEF rév. 0
 # Version anglaise européenne : source des noms anglais officiels (mêmes tables, dossiers de langue « en »).
-DEFAULT_ROM_EN = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/ie1_research_en.nds")
+DEFAULT_ROM_EN = ROM_EN
 EXPECTED_SHA1_EN = "d55169c0b93d26b4037379d3b81a61b5404945e5"  # EN YEEP rév. 0
 
 FILES = {

@@ -2,7 +2,9 @@
 -- remote/trace_on.txt contient une ligne par adresse, « R 020CACEC » (lecture), « W 020CACEC » (écriture) ou
 -- « X 02076620 » (exécution). Tant que ce fichier existe, chaque accès nouveau (même pc / lr) est écrit dans
 -- remote/trace.txt avec l'image, le registre pc (r15, l'instruction en cours) et lr (r14, d'où vient l'appel).
-local DIR = "C:/Users/Aurelien/Desktop/archipelago/ie1_research/remote/"
+-- Dossier du script (ie1_research\), trouvé d'après son propre emplacement : aucun nom d'utilisateur en dur.
+local HERE = (debug.getinfo(1, "S").source:match("^@?(.*[/\\])") or ""):gsub("\\", "/")
+local DIR = HERE .. "remote/"
 local f = io.open(DIR .. "trace.txt", "w")
 local enabled = false
 local current = nil -- contenu de trace_on.txt actuellement appliqué

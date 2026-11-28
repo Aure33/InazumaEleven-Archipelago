@@ -1,6 +1,6 @@
 """Stylet par la souris : appuie dans la fenêtre de BizHawk à un point de l'écran du BAS (coordonnées DS 0–255, 0–191).
 
-    python3 research/scripts/touch.py tap 243 20            # toucher (ex. icône du sac : ouvre le menu)
+    python3 research/scripts/touch.py tap 243 20            # toucher 0,3 s (ex. icône du sac : ouvre le menu)
     python3 research/scripts/touch.py hold 128 30 1500      # maintenir 1,5 s (sur le terrain : marcher vers ce point)
     python3 research/scripts/touch.py drag 40 100 200 100 600
 
@@ -12,6 +12,8 @@ Le stylet de la télécommande (ordre « touch ») n'a aucun effet dans ce jeu (
 Windows et la fenêtre active le temps de l'appui, puis les rend. Ne pas utiliser le PC pendant ce temps.
 Repères mesurés le 2026-11-27 (BizHawk 2.11.1, zoom 2, écrans l'un sous l'autre) : zone client 512 × 813, barre de
 menu de 21 pixels, écran du haut puis écran du bas (384 pixels chacun). À revoir si la fenêtre change de taille.
+Revérifié sur le nouveau PC le 2026-11-28 (même config.ini, écran à 100 %). Un appui de 120 ms n'a pas suffi sur l'écran
+titre : 300 ms par défaut.
 """
 from __future__ import annotations
 
@@ -46,7 +48,7 @@ def main(argv: list[str]) -> None:
         raise SystemExit(__doc__)
     numbers = [int(value) for value in argv[1:]]
     if argv[0] == "tap":
-        print(press(numbers[0], numbers[1], numbers[2] if len(numbers) > 2 else 120))
+        print(press(numbers[0], numbers[1], numbers[2] if len(numbers) > 2 else 300))
     elif argv[0] == "hold":
         print(press(numbers[0], numbers[1], numbers[2] if len(numbers) > 2 else 1000))
     else:

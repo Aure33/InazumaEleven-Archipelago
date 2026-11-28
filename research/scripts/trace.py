@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import re
 import sys
-from pathlib import Path
 
-REMOTE_DIR = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/remote")
+from paths import REMOTE_DIR
+
 LINE = re.compile(r"^[RWX] [0-9A-Fa-f]{1,8}$")
 
 

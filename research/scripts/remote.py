@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import sys
 import time
-from pathlib import Path
 
-REMOTE_DIR = Path("/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/remote")
+from paths import REMOTE_DIR
+
 TIMEOUT_S = 180
 
 

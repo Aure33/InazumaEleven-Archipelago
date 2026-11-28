@@ -4,7 +4,7 @@ ou état de sauvegarde fait à la main : photo « manuel_NN »). Repris de l'out
 Offsets affichés : offset dans le domaine Main RAM, et adresse DS (0x02000000 + offset).
 
 Exemples (dossier des photos côté Windows) :
-    D=/mnt/c/Users/Aurelien/Desktop/archipelago/ie1_research/dumps
+    D=/mnt/c/Users/aurej/archipelago/ie1_research/dumps
     python3 research/scripts/ram_diff.py list $D
     python3 research/scripts/ram_diff.py find $D/01.bin "INAZUMA11"
     python3 research/scripts/ram_diff.py find $D/01.bin 4253 --hex
