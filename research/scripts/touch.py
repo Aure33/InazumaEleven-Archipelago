@@ -9,7 +9,8 @@ dans la direction voulue : `drag 128 85 128 20 1500` = monter 1,5 s. Un simple a
 le fait pas toujours bouger. A = parler / ouvrir une porte face à elle.
 
 Le stylet de la télécommande (ordre « touch ») n'a aucun effet dans ce jeu (issue #41) : ce script prend la souris de
-Windows et la fenêtre active le temps de l'appui, puis les rend. Ne pas utiliser le PC pendant ce temps.
+Windows ; il ne clique que si BizHawk est au premier plan et le laisse devant (wintouch.ps1 -Restore pour rendre la
+fenêtre). Seulement quand l'utilisateur a dit qu'il n'est pas sur le PC (D27).
 Repères mesurés le 2026-11-27 (BizHawk 2.11.1, zoom 2, écrans l'un sous l'autre) : zone client 512 × 813, barre de
 menu de 21 pixels, écran du haut puis écran du bas (384 pixels chacun). À revoir si la fenêtre change de taille.
 Revérifié sur le nouveau PC le 2026-11-28 (même config.ini, écran à 100 %). Un appui de 120 ms n'a pas suffi sur l'écran
