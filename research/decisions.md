@@ -118,3 +118,12 @@ Format : numéro — décision ou constat — raison. Les plus récentes en bas.
 | C29 | Bit mis à 1 à la main avant d'ouvrir → le jeu dit « C'est vide. » et ne donne rien. Le client pourra donc **lire** les coffres ouverts (lieux trouvés) et le jeu ne donnera jamais l'objet d'origine si on pose le bit ; le client donnera l'objet reçu par l'inventaire | Essai d'écriture sur l'état 7 |
 | C30 | **Position du joueur** : 3 × s32 à `0x02183988` (copie à `0x02183994`), même repère que les coffres et les portes. Écrire les deux copies **téléporte** le personnage dans la carte en cours ; `0x021DC5EC` n'est qu'une copie réécrite à chaque image. Outil : `research/scripts/where.py` | Photos avant / après des pas à la croix, puis essai d'écriture et ouverture du coffre sur place |
 | C31 | La croix fait marcher (≈ 18 000 unités/s, contre ≈ 30 000 au stylet) : pour les essais, on marche à la croix (sans prendre la souris de l'utilisateur) ou on se téléporte | Essai du 2026-11-28 |
+
+## 2026-11-28 — Avancer dans l'histoire (issue #9)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C32 | Les **scripts de chapitre** (`script/eve.pkb` n° 9C010000) disent quelle scène se joue où : carte, valeur de StoryFlag, zone de déclenchement ou personnage, nouvelle valeur. Lus par `research/scripts/story_steps.py`. Une zone se déclenche en **y entrant à pied** (apparaître dedans par téléportation ne suffit pas) | Prologue et chapitre 1 joués jusqu'au jour du match contre la Royal Academy en suivant ces scripts |
+| C33 | Le score du match est à `0x020FA68C` / `0x020FA68D` et le temps à `0x020CAC40` : écrire le score puis presque tout le temps de jeu donne la victoire au coup de sifflet final. Suggestion de l'utilisateur, confirmée sur le match d'entraînement (5-0) | Essai en jeu |
+| C34 | **Stylet piloté par Lua** : avec une copie de BizHawk à Claude où le stylet n'est plus relié à la souris (`ie1_research\..\BizHawk-research`), l'appui arrive bien dans le jeu (`0x020C4B20` = x, y, 1, 0) mais ni les menus ni l'écran « Sortez votre stylet ! » ne réagissent ; avec la souris, ils réagissent. Cause inconnue | Essais du 2026-11-29 |
+| D27 | Claude n'utilise plus la souris ni le clavier de l'utilisateur sans son accord (demande du 2026-11-29) ; les recherches passent par la télécommande Lua et la mémoire. BizHawk de recherche = copie à Claude (`C:\Users\aurej\archipelago\BizHawk-research`), pour ne pas modifier la config de l'utilisateur | Demande de l'utilisateur |
