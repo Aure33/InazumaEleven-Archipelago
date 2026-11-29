@@ -3,6 +3,7 @@ où elle s'applique, la valeur de StoryFlag exigée, la zone de déclenchement, 
 
     research/.venv/bin/python research/scripts/story_steps.py 1          # chapitre 1
     research/.venv/bin/python research/scripts/story_steps.py 1 --min 1060
+    research/.venv/bin/python research/scripts/story_steps.py --markdown research/story_flow.md   # tous les chapitres
 
 Lecture (issue #9, à confirmer en jeu) : `0x7011 (saut, texte)` = « si la carte en cours n'est pas <texte>, sauter » ;
 `0x7003 (5, n)` = « si StoryFlag ≠ n, sauter » (variable 65540) ; `0x7003 (4, n)` ou `(n, 4)` = « si la zone de
@@ -12,12 +13,24 @@ scène n ; `0x7001 (6, n)` = StoryFlag ← n. StoryFlag est en mémoire à 0x020
 from __future__ import annotations
 
 import argparse
+from collections import defaultdict
+from pathlib import Path
 
 import ndspy.rom
 from paths import ROM_FR
+from rom_text import decode
 from ssd import parse, read_pack, records
 
 STORY_FLAG = 65540
+CHAPTERS = range(1, 11)
+OBJECTIVE_MARK = "もくてき".encode("shift_jis")  # texte de contrôle qui précède l'objectif affiché par une scène
+# Noms affichés en haut de l'écran du haut (images, pas du texte dans la ROM : relevés en jeu, C23)
+SCREEN_NAMES = {
+    "mr01b01": "Porte principale", "mr01b51": "Porte principale", "mr01b03": "Terrain de base-ball",
+    "mr01b04": "Foyer sportif", "mr01i01": "Bâtiment princip. rdc", "mr01i02": "Bâtiment princip. 1er",
+    "mr01i11": "Local du club", "mr02b91": "Tour", "mr02b92": "Etage de la tour", "mr02i12": "Maison de Mark",
+}
+KINDS = {"zone": "zone", "arrivée": "arrivée", 4116: "parler au perso", 4115: "après un match", 4131: "?"}
 
 
 def steps(chapter: int) -> list[dict]:
@@ -38,6 +51,10 @@ def steps(chapter: int) -> list[dict]:
             current["map"] = b"".join(texts.get(ins.number, [b"?"])).decode("latin-1")
         elif ins.opcode == 0x7003 and ins.types == (5, 1) and ins.args[0] == STORY_FLAG:
             current["flag"] = ins.args[1]
+        elif ins.opcode == 0x7006 and ins.types == (1, 5) and ins.args[1] == STORY_FLAG:
+            current["flag_min"] = ins.args[0]  # « n ≤ StoryFlag »
+        elif ins.opcode == 0x7006 and ins.types == (5, 1) and ins.args[0] == STORY_FLAG:
+            current["flag_max"] = ins.args[1]  # « StoryFlag ≤ n »
         elif ins.opcode == 0x7003 and ins.types in ((4, 1), (1, 4)):
             current["trigger"] = ins.args[1] if ins.types == (4, 1) else ins.args[0]
         elif ins.opcode == 0x4047:
@@ -51,11 +68,69 @@ def steps(chapter: int) -> list[dict]:
     return out
 
 
+def objectives() -> dict[int, str]:
+    """N° de scène → objectif qu'elle affiche (texte qui suit « もくてき » dans ses textes)."""
+    rom = ndspy.rom.NintendoDSRom(ROM_FR.read_bytes())
+    get = rom.getFileByName
+    out = {}
+    for number, data in read_pack(get("data_iz/script/fr/evet.pkh"), get("data_iz/script/fr/evet.pkb")).items():
+        texts = [text for key in sorted(records(data, 4)) for text in records(data, 4)[key]]
+        for k, text in enumerate(texts[:-1]):
+            if text == OBJECTIVE_MARK:
+                out[number] = decode(texts[k + 1]).replace("\\n", " ")
+    return out
+
+
+def _order(flag: int | str) -> int:
+    """Clé de tri : la valeur, ou le bas de la fourchette « a–b »."""
+    if isinstance(flag, int):
+        return flag
+    low = flag.split("–")[0]
+    return int(low) if low else 0
+
+
+def markdown() -> str:
+    goals = objectives()
+    lines = ["# Déroulé de l'histoire (généré)", "",
+             "Produit par `research/scripts/story_steps.py --markdown` à partir des scripts de chapitre",
+             "(`script/eve.pkb` n° 9C010000) : chaque ligne = une scène, jouée sur la carte indiquée quand StoryFlag",
+             "(`0x020DC5E8`) a la valeur indiquée. « zone n » = boîte `0x4020` suivie de `0x4021 (n)` dans le script de",
+             "carte (il faut y entrer à pied) ; « parler au perso n » = personnage n° n de la carte (tableau en",
+             "`0x02183988`, voir `ram_map.md`). Objectif = texte affiché par la scène. Lecture vérifiée en jeu jusqu'à",
+             "StoryFlag 1125 (C32) ; au-delà, à confirmer.", ""]
+    for chapter in CHAPTERS:
+        grouped: dict[tuple, list[str]] = defaultdict(list)
+        for step in steps(chapter):
+            if "scene" not in step:
+                continue
+            flag = step.get("flag") or (f"{step.get('flag_min', '')}–{step.get('flag_max', '')}"
+                                        if "flag_min" in step or "flag_max" in step else 0)
+            key = (flag, step["scene"], KINDS.get(step.get("kind"), step.get("kind")), step.get("trigger"),
+                   step.get("next"))
+            grouped[key].append(step.get("map", "?"))
+        lines += [f"## Chapitre {chapter}", "", "| StoryFlag | Carte(s) | Déclencheur | Scène | Ensuite | Objectif affiché |",
+                  "|---|---|---|---|---|---|"]
+        for (flag, scene, kind, trigger, after), maps in sorted(grouped.items(), key=lambda kv: (_order(kv[0][0]), kv[0][1])):
+            names = ", ".join(f"{m} ({SCREEN_NAMES[m]})" if m in SCREEN_NAMES else m for m in sorted(set(maps)))
+            how = f"{kind} {trigger}" if trigger is not None else str(kind)
+            goal = goals.get(scene, "").replace("|", "\\|")
+            lines.append(f"| {flag or '—'} | {names} | {how} | {scene} | {after or ''} | {goal} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("chapter", type=int)
+    parser.add_argument("chapter", type=int, nargs="?")
     parser.add_argument("--min", type=int, default=0, help="n'afficher que StoryFlag ≥ cette valeur")
+    parser.add_argument("--markdown", type=Path, help="écrire le déroulé de tous les chapitres dans ce fichier")
     args = parser.parse_args()
+    if args.markdown:
+        args.markdown.write_text(markdown(), encoding="utf-8")
+        print(f"Écrit : {args.markdown}")
+        return
+    if args.chapter is None:
+        parser.error("donner un chapitre ou --markdown")
     for step in steps(args.chapter):
         if step.get("flag", 0) >= args.min:
             print(step)
