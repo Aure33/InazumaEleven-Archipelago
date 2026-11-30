@@ -1,0 +1,124 @@
+"""Petites commandes pour avancer dans l'histoire avec la télécommande (sans souris).
+
+    python3 research/scripts/play.py adv [n] [capture]   # n appuis sur A, accéléré (Start ouvre « Quitter ? » sur le terrain)
+    python3 research/scripts/play.py state               # carte, StoryFlag, position
+    python3 research/scripts/play.py npcs                # personnages de la carte (n°, x, y, z)
+    python3 research/scripts/play.py talk <n> [capture]  # se placer devant le personnage n et appuyer sur A
+    python3 research/scripts/play.py flag <valeur>       # écrire StoryFlag (sauter un match, voir research/decisions.md)
+    python3 research/scripts/play.py exit <carte> [n]    # aller à la sortie vers <carte> (n-ième si plusieurs) et la prendre
+    python3 research/scripts/play.py stylet              # glissé en diagonale : passe l'écran « Sortez votre stylet ! »
+    python3 research/scripts/play.py win [tours]         # match lancé : garder le score à 21-0 jusqu'à la fin (C38)
+
+Adresses : research/ram_map.md (StoryFlag 0x020DC5E8, personnages 0x02183988 + 0xD4 × n, carte 0x020D4808,
+score 0x020FA68C, buts 0x020CACC6).
+Réservé aux états de Claude, jamais à une partie de l'utilisateur.
+"""
+from __future__ import annotations
+
+import struct
+import sys
+
+from remote import send
+from where import goto, where
+
+STORY_FLAG = 0x0DC5E8
+CHARACTERS = 0x183988
+CHARACTER_SIZE = 0xD4
+MAX_CHARACTERS = 24
+SCORE = (0x0FA68C, 0x0FA694, 0x0CACC6)  # score affiché (2 copies) et nombre de buts : nous, eux
+
+
+def read(offset: int, size: int) -> bytes:
+    line = next(line for line in send([f"read {offset:06X} {size}"]).splitlines() if line.startswith("read"))
+    return bytes(int(value, 16) for value in line.split(":", 1)[1].split())
+
+
+def story_flag() -> int:
+    return struct.unpack("<I", read(STORY_FLAG, 4))[0]
+
+
+def characters() -> list[tuple[int, int, int, int]]:
+    data = read(CHARACTERS, CHARACTER_SIZE * MAX_CHARACTERS)
+    out = []
+    for n in range(MAX_CHARACTERS):
+        x, y, z = struct.unpack_from("<3i", data, CHARACTER_SIZE * n)
+        if (x, y, z) != (0, 0, 0):
+            out.append((n, x, y, z))
+    return out
+
+
+def advance(presses: int, shot: str | None) -> None:
+    orders = ["speed 800"]
+    for _ in range(presses):
+        orders += ["press A 10", "wait 40"]
+    orders += ["speed 100"] + ([f"shot {shot}"] if shot else [])
+    send(orders)
+
+
+def take_exit(target: str, index: int = 0) -> None:
+    """Se placer devant la sortie (boîte 0x4027 du script de carte) et marcher dedans ; A si elle le demande."""
+    from map_boxes import exits
+
+    name, _, y, _ = where()
+    x, _, z, width, _, depth = [box for label, box in exits(name) if label == target][index]
+    if abs(x) / max(width, 1) >= abs(z) / max(depth, 1):  # sortie sur un bord gauche / droit
+        sign = 1 if x > 0 else -1
+        goto(x - sign * (width - 2000), z, y)
+        direction = "Right" if sign > 0 else "Left"
+    else:
+        sign = 1 if z > 0 else -1
+        goto(x, z - sign * (depth - 2000), y)
+        direction = "Down" if sign > 0 else "Up"
+    send([f"press {direction} 90", "wait 30", "press A 10", "wait 150"])
+
+
+def win(rounds: int) -> None:
+    """Pendant un match : réécrire 21-0 toutes les 100 images (un but adverse remet notre score à 0) et choisir
+    l'action de gauche des duels (après l'éclair : la technique), jusqu'à ce que StoryFlag ou la carte change.
+    Jamais d'appui à droite : en bas à droite se trouve « Menu » (abandon → écran titre)."""
+    start = (where()[0], story_flag())
+    writes = [f"write {offset:06X} 15 00" for offset in SCORE]
+    for _ in range(rounds):
+        send(["speed 800"] + (writes + ["wait 100", "touch 128 178 6", "wait 20", "touch 50 178 6"]) * 10
+             + ["speed 100"])
+        now = (where()[0], story_flag())
+        print(f"carte {now[0]} · StoryFlag {now[1]}")
+        if now != start:
+            return
+
+
+def talk(n: int, shot: str | None) -> None:
+    _, x, y, z = next(c for c in characters() if c[0] == n)
+    goto(x, z + 2500, y)
+    send(["speed 100", "press Up 8", "press A 4", "wait 90"] + ([f"shot {shot}"] if shot else []))
+
+
+def main(argv: list[str]) -> None:
+    if not argv:
+        raise SystemExit(__doc__)
+    command, rest = argv[0], argv[1:]
+    if command == "adv":
+        advance(int(rest[0]) if rest else 30, rest[1] if len(rest) > 1 else None)
+    elif command == "npcs":
+        for n, x, y, z in characters():
+            print(n, x, y, z)
+        return
+    elif command == "talk":
+        talk(int(rest[0]), rest[1] if len(rest) > 1 else None)
+    elif command == "exit":
+        take_exit(rest[0], int(rest[1]) if len(rest) > 1 else 0)
+    elif command == "stylet":
+        send(["swipe 60 170 200 40 15", "wait 240"])
+    elif command == "win":
+        win(int(rest[0]) if rest else 12)
+        return
+    elif command == "flag":
+        send([f"write {STORY_FLAG:06X} " + " ".join(f"{b:02X}" for b in struct.pack("<I", int(rest[0])))])
+    elif command != "state":
+        raise SystemExit(__doc__)
+    name, x, y, z = where()
+    print(f"carte {name} · StoryFlag {story_flag()} · X {x} Y {y} Z {z}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

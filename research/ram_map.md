@@ -46,8 +46,9 @@ réaliser la condition (ex. envoyer le ballon sur le casier).
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |
 |---|---|---|---|---|---|---|---|
-| Personnages de la carte | `0x183988` + `0xD4` × i | `0x02183988` | 3 × s32 en tête de chaque fiche | i = 0 : le joueur (voir C30) ; i ≥ 1 : les autres personnages (PNJ, compagnons). Pour les scènes de recrutement, le n° de « zone » du script = i (Max = 9 sur `mr01b04`, Willy = 12 sur `mr01b51`) | 🟡 | Recherche de triplets (x, y, z) ; on se place devant et on parle | 2026-11-28 |
+| Personnages de la carte | `0x183988` + `0xD4` × i | `0x02183988` | 3 × s32 en tête de chaque fiche | i = 0 : le joueur (voir C30) ; i ≥ 1 : les autres personnages (PNJ, compagnons). Pour les scènes de recrutement, le n° de « zone » du script = i (Max = 9 sur `mr01b04`, Willy = 12 sur `mr01b51`), mais pas toujours (C39) ; les compagnons qui suivent Mark prennent des numéros et décalent les suivants | 🟡 | Recherche de triplets (x, y, z) ; on se place devant et on parle | 2026-11-28 |
 | Stylet vu par le jeu | `0x0C4B20` (x, y, appuyé, validité, u16 chacun) ; 3 derniers échantillons à `0x0C4B60` | `0x020C4B20` | 4 × u16 | (200, 150, 1, 0) pendant un appui Lua en (200, 150) ; (0, 0, 0, 3) relâché | ✅ | Photos pendant / après un appui | 2026-11-28 |
+| Stylet traité (fiche `0x020DCA30`) | `0x0E08AC` position, `0x0E08B4` position d'appui, `0x0E08BC` position du relâchement (x, y, appuyé, validité, u16 chacun) ; `0x0E08C4` stylet posé ; `0x0E08C8` / `0x0E08CC` appui / relâchement de cette image | `0x020E08AC` | | un appui commence si appuyé = 1 et validité = 0 alors que le stylet était levé (code `0x02054884`) | ✅ | Code, puis glissé Lua de (75, 154) à (187, 50) relu là (C37) | 2026-11-30 |
 
 ## Coffres
 
@@ -79,22 +80,31 @@ Pas encore vérifié : le bit survit-il à un changement de carte et à la sauve
 
 ### États nommés (`ie1_research\states\`, ordre `save <nom>` / `load <nom>` de la télécommande)
 
+Faits le 2026-11-30 dans le BizHawk de recherche **avec l'horloge fixée** (C36) depuis une partie neuve, matchs et
+mini-matchs sautés par la mémoire (C38). Ils ne se chargent que dans ce BizHawk-là (réglages du cœur différents de
+ceux de l'utilisateur). Les anciens `ch01_*` (2026-11-28) ne servent plus : faits avec l'heure réelle, ils figent
+l'image deux jours après (C36), et ils sont refusés par les nouveaux réglages. Les emplacements 7–9 ci-dessus ont le
+même défaut.
+
 | État | Où | StoryFlag |
 |---|---|---|
-| `ch01_01_avant_minimatch_terrain` | prologue, mini-match contre le club de rugby (« Sortez votre stylet ! ») | 1024 ? |
-| `ch01_02_minimatch_duel` | même mini-match, duel de Mark (choisir « Tacle » = victoire) | |
-| `ch01_03_apres_minimatch` | prologue, « Retourner au local pour la réunion ! » | 1030 |
-| `ch01_04_ecran_chapitre1` | écran « Chapitre 1 : La Royal Academy arrive ! » | |
-| `ch01_05_trouver_axel` | « Trouver Axel en parlant aux gens ! » | 1041 |
-| `ch01_06_rentrer_maison` | haut de la tour, « Rentrer à la maison. » | 1056 |
-| `ch01_07_lendemain_college` | lendemain, collège 1er étage | 1062 |
-| `ch01_08_recruter_4` | « Trouver des membres ! Encore 4 ! » | 1080 |
-| `ch01_09_trouver_willy` | 3 recrues sur 4 (Jim, Max, Nathan) | 1080 |
-| `ch01_10_equipe_complete` | « Se rendre au local du club ! » | 1090 |
-| `ch01_11_match_entrainement` / `ch01_12_avant_match_entrainement` | terrain, « Jouer un match d'entraînement ! » (parler à Silvia) | 1095 |
-| `ch01_13_pendant_match_entrainement` | pendant ce match (03:33, 0-0) | 1095 |
-| `ch01_14_jour_du_match` | jour du match contre la Royal Academy | 1120 |
-| `ch01_15_minimatch_jack` | mini-match contre le club de sumo pour ramener Jack | 1125 |
+| `n00_nouvelle_partie` | juste après le nom du fichier (« 1 ») | — |
+| `n01_premier_controle` | devant le local du club (`mr01b04`), « Aller s'entraîner sur le terrain ! » | 1020 |
+| `n02_retour_local` | terrain (`mr01b51`), « Retourner au local pour la réunion ! » ; mini-match contre le club de rugby sauté (StoryFlag 1024 écrit) | 1030 |
+| `n03_trouver_axel` | `mr01b04`, « Trouver Axel en parlant aux gens ! » (réunion sautée : 1041 écrit) | 1042 |
+| `n04_rentrer_maison` | haut de la tour (`mr02b92`), « Rentrer à la maison. » | 1056 |
+| `n05_lendemain_college` | lendemain, collège 1er étage (`mr01i02`), « Rattraper Axel ! » | 1062 |
+| `n06_recruter_4` | rez-de-chaussée (`mr01i01`), « Trouver des membres ! Encore 4 ! » | 1080 |
+| `n07_trouver_willy` | `mr01b03`, 3 recrues (Jim, Max, Nathan), « Aller trouver Willy ! » | 1080 |
+| `n08_equipe_complete` | `mr01b51`, « Se rendre au local du club ! » | 1090 |
+| `n09_avant_match_entrainement` | terrain (`mr01b01`), « Jouer un match d'entraînement ! » | 1095 |
+| `n10_trouver_jack` | `mr01i02`, jour du match, « Trouver Jack le fuyard ! » (match d'entraînement sauté : 1110 écrit) | 1120 |
+| `n11_match_royal_academy_stylet` | **avant la Royal Academy** : 1re partie du match (fiche 15), écran « Sortez votre stylet ! » (1130 écrit : mini-match contre le club de sumo sauté) | 1134 |
+| `n11b_match_royal_academy_debut` | même match, après le glissé du stylet | 1134 |
+| `n12_match_royal_academy_axel` | 2e partie (fiche 1, avec Axel), « Sortez votre stylet ! » | 1140 |
+| `n12b_match_ra_axel_en_cours` | même match en cours (2e mi-temps, 0-20) : essai de `play.py win` | 1140 |
+| `ch02_01_debut` | **chapitre 2** : collège 1er étage, « Aller voir le tableau au rez-de-chaussée ! » | 2010 |
+| `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
 - Drapeaux des étapes, des matchs : issue #11.

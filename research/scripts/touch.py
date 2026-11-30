@@ -8,7 +8,8 @@ Sur le terrain, on marche en **glissant depuis le personnage** (vers le centre d
 dans la direction voulue : `drag 128 85 128 20 1500` = monter 1,5 s. Un simple appui maintenu loin du personnage ne
 le fait pas toujours bouger. A = parler / ouvrir une porte face à elle.
 
-Le stylet de la télécommande (ordre « touch ») n'a aucun effet dans ce jeu (issue #41) : ce script prend la souris de
+**Plus utilisé (D29)** : depuis le 2026-11-30, les ordres « touch » / « swipe » de la télécommande marchent dans le
+BizHawk de recherche (la souris y écrasait la position, C37). Ce script reste pour mémoire : il prend la souris de
 Windows ; il ne clique que si BizHawk est au premier plan et le laisse devant (wintouch.ps1 -Restore pour rendre la
 fenêtre). Seulement quand l'utilisateur a dit qu'il n'est pas sur le PC (D27).
 Repères mesurés le 2026-11-27 (BizHawk 2.11.1, zoom 2, écrans l'un sous l'autre) : zone client 512 × 813, barre de
