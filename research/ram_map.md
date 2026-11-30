@@ -123,6 +123,14 @@ même défaut.
 | `ch03_10_college_wild` | collège Wild (`mr06b01`), arrivée | 3160 |
 | `ch03_11_match_wild` | match contre le collège Wild (fiche 3), « Sortez votre stylet ! » | 3170 |
 | `ch04_01_debut` | **chapitre 4** : collège 1er étage, « Aller au local ! » | 4010 |
+| `ch04_02_minimatch_squat` | squat (`mr01i16`), mini-match contre les chefs du squat | 4040 |
+| `ch04_03_salle_tp` | `mr01b06`, « Aller à la salle de TP » | 4050 |
+| `ch04_04_boutique_modelisme` | salle de TP (`mr01i08`), « Aller à la boutique de modélisme ! » (ensuite 4090 écrit : scène de la boutique non trouvée, C40) | 4060 |
+| `ch04_05_epreuves_centre` | centre Inabikari (`mr05d00`), « Réussir une des épreuves du centre ! » (ensuite 4140 écrit : épreuve sautée) | 4130 |
+| `ch04_06_parler_silvia` | `mr01i02`, « Aller parler à Silvia une fois prêts ! » | 4150 |
+| `ch04_07_aller_gare` | local du club, « Aller à la gare ! » | 4170 |
+| `ch04_08_match_fin` | gare (`mr02b07`), match de fin du chapitre 4, « Sortez votre stylet ! » | 4180 |
+| `ch05_01_debut` | **chapitre 5** : collège 1er étage, « Aller au local ! » | 5000 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier

@@ -7,6 +7,7 @@ suivie d'un 0x4021 : (n,) = zone n des scripts de chapitre ; (4, n°, 0, …) = 
 """
 from __future__ import annotations
 
+import functools
 import sys
 
 import ndspy.rom
@@ -21,9 +22,13 @@ def exits(name: str) -> list[tuple[str, tuple[int, ...]]]:
             if ins.opcode == 0x4027 and texts.get(ins.number)]
 
 
+@functools.cache
+def _rom() -> ndspy.rom.NintendoDSRom:
+    return ndspy.rom.NintendoDSRom(ROM_FR.read_bytes())
+
+
 def _script(name: str):
-    rom = ndspy.rom.NintendoDSRom(ROM_FR.read_bytes())
-    data = rom.getFileByName(f"data_iz/script/fr/{name}.mbld")
+    data = _rom().getFileByName(f"data_iz/script/fr/{name}.mbld")
     code, end = parse(data)
     return code, records(data, end)
 
