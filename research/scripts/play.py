@@ -26,6 +26,8 @@ CHARACTERS = 0x183988
 CHARACTER_SIZE = 0xD4
 MAX_CHARACTERS = 24
 SCORE = (0x0FA68C, 0x0FA694, 0x0CACC6)  # score affiché (2 copies) et nombre de buts : nous, eux
+TIMER = 0x0CAC40  # temps de match (1/30 s), 2 copies
+SKIP_TO = 53700  # 29:50 : les mi-temps des matchs de l histoire durent 30 min (C38)
 
 
 def read(offset: int, size: int) -> bytes:
@@ -74,13 +76,17 @@ def take_exit(target: str, index: int = 0) -> None:
 
 def win(rounds: int) -> None:
     """Pendant un match : réécrire 21-0 toutes les 100 images (un but adverse remet notre score à 0) et choisir
-    l'action de gauche des duels (après l'éclair : la technique), jusqu'à ce que StoryFlag ou la carte change.
+    l'action de gauche des duels (après l'éclair : la technique), « Retour au match » (A) après un but, et avancer le
+    chrono à 29:50 ; jusqu'à ce que StoryFlag ou la carte change.
     Jamais d'appui à droite : en bas à droite se trouve « Menu » (abandon → écran titre)."""
     start = (where()[0], story_flag())
     writes = [f"write {offset:06X} 15 00" for offset in SCORE]
     for _ in range(rounds):
-        send(["speed 800"] + (writes + ["wait 100", "touch 128 178 6", "wait 20", "touch 50 178 6"]) * 10
-             + ["speed 100"])
+        timer = struct.unpack("<I", read(TIMER, 4))[0]
+        if timer < SKIP_TO:  # chrono avancé à la fin de la mi-temps
+            send([f"write {TIMER:06X} " + " ".join(f"{b:02X}" for b in struct.pack("<II", SKIP_TO, SKIP_TO))])
+        send(["speed 800"] + (writes + ["wait 100", "touch 128 178 6", "wait 20", "touch 50 178 6", "wait 20",
+                                        "press A 10"]) * 10 + ["speed 100"])
         now = (where()[0], story_flag())
         print(f"carte {now[0]} · StoryFlag {now[1]}")
         if now != start:

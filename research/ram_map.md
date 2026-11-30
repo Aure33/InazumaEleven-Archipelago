@@ -104,6 +104,14 @@ même défaut.
 | `n12_match_royal_academy_axel` | 2e partie (fiche 1, avec Axel), « Sortez votre stylet ! » | 1140 |
 | `n12b_match_ra_axel_en_cours` | même match en cours (2e mi-temps, 0-20) : essai de `play.py win` | 1140 |
 | `ch02_01_debut` | **chapitre 2** : collège 1er étage, « Aller voir le tableau au rez-de-chaussée ! » | 2010 |
+| `ch02_02_avant_tennis` | `mr01i01`, « Aller au local ! » | 2035 |
+| `ch02_03_minimatch_tennis` | mini-match contre les tennismen (« Marquer 1 but en premier ! ») : 1 but écrit = « Défi remporté ! » | 2035 |
+| `ch02_04_aller_riviere` | local du club, « Aller à la rivière ! » | 2040 |
+| `ch02_05_match_kft` | rivière (`mr02b03`), match contre l'Inazuma KFT (fiche 11), « Sortez votre stylet ! » | 2070 |
+| `ch02_06_entrainement_riviere` | `mr01b51`, « Aller s'entraîner à la rivière ! » | 2093 |
+| `ch02_07_voir_silvia` | `mr01i02`, « Aller voir Silvia au local ! » | 2098 |
+| `ch02_08_match_occulte` | match contre l'équipe Occulte (fiche 2), « Sortez votre stylet ! » (Axel ajouté à l'équipe et au terrain, exigé par le jeu) | 2115 |
+| `ch03_01_debut` | **chapitre 3** : collège 1er étage, « Aller au local. » | 3010 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
