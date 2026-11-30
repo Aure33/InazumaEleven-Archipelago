@@ -6,7 +6,11 @@
     python3 research/scripts/play.py talk <n> [capture]  # se placer devant le personnage n et appuyer sur A
     python3 research/scripts/play.py flag <valeur>       # écrire StoryFlag (sauter un match, voir research/decisions.md)
     python3 research/scripts/play.py exit <carte> [n]    # aller à la sortie vers <carte> (n-ième si plusieurs) et la prendre
+    python3 research/scripts/play.py town <x> <y>        # porte principale → carte de la ville → toucher (x, y)
+                                                         #   Rivière (32, 172), Tour (222, 172)
     python3 research/scripts/play.py stylet              # glissé en diagonale : passe l'écran « Sortez votre stylet ! »
+    python3 research/scripts/play.py kickoff [capture]   # « Sortez votre stylet ! » → coup d'envoi (Suite, Suite, Début)
+    python3 research/scripts/play.py goal                # mini-match « Marquer 1 but en premier ! » lancé : 1 but écrit
     python3 research/scripts/play.py win [tours]         # match lancé : garder le score à 21-0 jusqu'à la fin (C38)
 
 Adresses : research/ram_map.md (StoryFlag 0x020DC5E8, personnages 0x02183988 + 0xD4 × n, carte 0x020D4808,
@@ -51,8 +55,9 @@ def characters() -> list[tuple[int, int, int, int]]:
 
 def advance(presses: int, shot: str | None) -> None:
     orders = ["speed 800"]
-    for _ in range(presses):
-        orders += ["press A 10", "wait 40"]
+    for i in range(presses):
+        # 1 appui sur 4 avec B : certains dialogues (icône éclair) ignorent A ; B dit « Non » aux questions
+        orders += ["press B 10" if i % 4 == 3 else "press A 10", "wait 40"]
     orders += ["speed 100"] + ([f"shot {shot}"] if shot else [])
     send(orders)
 
@@ -93,6 +98,24 @@ def win(rounds: int) -> None:
             return
 
 
+def kickoff(shot: str | None) -> None:
+    """Début d'un match de l'histoire : glissé, dialogues, « Suite » sur nos deux écrans de formation, « Début »,
+    puis ballon envoyé vers l'avant. Les attentes viennent des essais du chapitre 2 ; vérifier la capture."""
+    send(["swipe 60 170 200 40 15", "wait 450"])
+    advance(25, None)
+    send(["wait 200", "touch 228 176 6", "wait 250", "touch 228 176 6", "wait 350"])
+    advance(6, None)
+    send(["touch 64 176 6", "wait 200", "touch 128 30 6", "wait 120"] + ([f"shot {shot}"] if shot else []))
+
+
+def town(x: int, y: int) -> None:
+    """Depuis la porte principale (mr01b01 / mr01b51) : boîte « Afficher la carte de la ville ? » au portail
+    (0x4020 type 7, (10, 1, 0, 1)), Oui, puis toucher le lieu sur la carte de la ville."""
+    goto(0, 108000, 2048)
+    send(["press Down 20", "wait 20", "press A 10", "wait 90", "press A 10", "wait 150", f"touch {x} {y} 6", "wait 60",
+          "press A 10", "wait 200"])
+
+
 def talk(n: int, shot: str | None) -> None:
     _, x, y, z = next(c for c in characters() if c[0] == n)
     goto(x, z + 2500, y)
@@ -113,8 +136,14 @@ def main(argv: list[str]) -> None:
         talk(int(rest[0]), rest[1] if len(rest) > 1 else None)
     elif command == "exit":
         take_exit(rest[0], int(rest[1]) if len(rest) > 1 else 0)
+    elif command == "kickoff":
+        kickoff(rest[0] if rest else None)
+    elif command == "town":
+        town(int(rest[0]), int(rest[1]))
     elif command == "stylet":
         send(["swipe 60 170 200 40 15", "wait 240"])
+    elif command == "goal":
+        send([f"write {offset:06X} 01 00" for offset in SCORE] + ["wait 200"])
     elif command == "win":
         win(int(rest[0]) if rest else 12)
         return

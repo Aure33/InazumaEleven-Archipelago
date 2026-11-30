@@ -112,6 +112,17 @@ même défaut.
 | `ch02_07_voir_silvia` | `mr01i02`, « Aller voir Silvia au local ! » | 2098 |
 | `ch02_08_match_occulte` | match contre l'équipe Occulte (fiche 2), « Sortez votre stylet ! » (Axel ajouté à l'équipe et au terrain, exigé par le jeu) | 2115 |
 | `ch03_01_debut` | **chapitre 3** : collège 1er étage, « Aller au local. » | 3010 |
+| `ch03_02_bibliotheque` | `mr01b04`, « Aller à la bibliothèque ! » | 3020 |
+| `ch03_03_club_manga` | bibliothèque (`mr01i01`), « Aller au club de manga ! » | 3030 |
+| `ch03_04_riviere_umbrella` | incinérateur (`mr01b05`), avant le match contre l'Umbrella | 3055 |
+| `ch03_05_match_umbrella` | rivière, match contre l'Umbrella (fiche 12), « Sortez votre stylet ! » | 3060 |
+| `ch03_06_porte_derriere` | `mr01b04`, « Aller à la porte de derrière ! » (StoryFlag 3080 écrit : la scène du local attendait 3080, le jeu avait mis 3081) | 3091 |
+| `ch03_07_minimatch_hommes_noir` | porte de derrière (`mr01b07`), mini-match contre les Hommes en noir (Axel ajouté à la composition) | 3100 |
+| `ch03_08_riviere_jack` | `mr01b04`, « Aller à la rivière ! » (Jack ajouté) | 3125 |
+| `ch03_09_aller_gare` | `mr01b04`, « Aller à la gare ! » | 3140 |
+| `ch03_10_college_wild` | collège Wild (`mr06b01`), arrivée | 3160 |
+| `ch03_11_match_wild` | match contre le collège Wild (fiche 3), « Sortez votre stylet ! » | 3170 |
+| `ch04_01_debut` | **chapitre 4** : collège 1er étage, « Aller au local ! » | 4010 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
