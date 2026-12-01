@@ -131,6 +131,17 @@ même défaut.
 | `ch04_07_aller_gare` | local du club, « Aller à la gare ! » | 4170 |
 | `ch04_08_match_fin` | gare (`mr02b07`), match de fin du chapitre 4, « Sortez votre stylet ! » | 4180 |
 | `ch05_01_debut` | **chapitre 5** : collège 1er étage, « Aller au local ! » | 5000 |
+| `ch05_02_aller_cafe` | `mr01b04`, « Aller au café ! » | 5020 |
+| `ch05_03_terrain_vague` | `mr02b11`, « Aller au terrain vague ! » | 5040 |
+| `ch05_04_match_street_sallys` | terrain de la rue commerçante (`mr02b12`), match contre les Street Sally's (fiche 13), « Sortez votre stylet ! » | 5050 |
+| `ch05_05_avertir_manny` | `mr02b12`, « Aller avertir Manny Artic ! » | 5060 |
+| `ch05_06_infirmerie` | local, « Aller à l'infirmerie ! » | 5090 |
+| `ch05_07_match_gare` | gare, match contre Otaku, « Sortez votre stylet ! » | 5110 |
+| `ch05_08_chez_mark` | local, « Aller chez Mark ! » | 5120 |
+| `ch05_09_aller_cafe2` | local, « Aller au café ! » (2e fois) | 5135 |
+| `ch05_10_cafe_otaku` | porte principale, « Aller au café ! » (salle informatique) | 5150 |
+| `ch05_11_minimatch_otaku` | salle informatique du café (`mr02i09`), mini-match contre les joueurs d'Otaku | 5150 |
+| `ch06_01_debut` | **chapitre 6** : collège 1er étage | 6015 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier

@@ -98,14 +98,33 @@ def win(rounds: int) -> None:
             return
 
 
+def _screen() -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    """Couleurs du bouton en bas à gauche et en bas à droite de l'écran du bas (capture « kick »)."""
+    from paths import REMOTE_DIR
+    from PIL import Image
+
+    send(["shot kick"])
+    with Image.open(REMOTE_DIR / "kick.png") as image:
+        rgb = image.convert("RGB")
+        return rgb.getpixel((40, 368)), rgb.getpixel((190, 368))
+
+
 def kickoff(shot: str | None) -> None:
-    """Début d'un match de l'histoire : glissé, dialogues, « Suite » sur nos deux écrans de formation, « Début »,
-    puis ballon envoyé vers l'avant. Les attentes viennent des essais du chapitre 2 ; vérifier la capture."""
-    send(["swipe 60 170 200 40 15", "wait 450"])
-    advance(25, None)
-    send(["wait 200", "touch 228 176 6", "wait 250", "touch 228 176 6", "wait 350"])
-    advance(6, None)
-    send(["touch 64 176 6", "wait 200", "touch 128 30 6", "wait 120"] + ([f"shot {shot}"] if shot else []))
+    """Début d'un match de l'histoire, selon l'écran : écran de formation (bouton « Infos » blanc) →
+    « Suite » ; écran du coup d'envoi (« Début » bleu à gauche, « Menu » rouge à droite) → « Début » et ballon
+    envoyé vers l'avant ; sinon un glissé (« Sortez votre stylet ! ») ou un appui sur A (dialogues)."""
+    for i in range(60):
+        left, right = _screen()
+        if left[2] > left[0] + 40 and right[0] > right[2] + 30:
+            send(["touch 64 176 6", "wait 200", "touch 128 30 6", "wait 120"] + ([f"shot {shot}"] if shot else []))
+            return
+        if min(left) > 200:
+            send(["touch 228 176 6", "wait 200"])
+        elif i % 3 == 0:  # écran « Sortez votre stylet ! » (un glissé sur un dialogue ne gêne pas)
+            send(["swipe 60 170 200 40 15", "wait 120"])
+        else:
+            send(["press A 10", "wait 60"])
+    raise SystemExit("Écran du coup d'envoi non trouvé")
 
 
 def town(x: int, y: int) -> None:
