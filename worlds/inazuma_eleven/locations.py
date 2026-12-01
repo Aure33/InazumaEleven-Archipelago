@@ -35,6 +35,37 @@ STORY_MATCHES: dict[str, tuple[int, StoryStep]] = {
     "Sumo Club Challenge": (3, StoryStep(1, 1130)),
     # Practice match against Royal Academy (games.dat 15 then 1, with Axel); it ends with 1140.
     "Royal Academy Practice Match": (4, StoryStep(1, 1140)),
+    # Chapter 2. A match sets its StoryFlag value just before the kick-off: the threshold is the value after the win.
+    "Love Allers Challenge": (5, StoryStep(2, 2037)),  # games.dat 131, at 2035
+    "Inazuma Kids FC Match": (6, StoryStep(2, 2080)),  # games.dat 11, at 2070
+    "Occult Match": (7, StoryStep(2, 3000)),  # games.dat 2, at 2115; the win ends the chapter
+    # Chapter 3
+    "Umbrella Match": (8, StoryStep(3, 3080)),  # games.dat 12, at 3060 (the game sets 3081 after it)
+    "Black Suit Mystery Challenge": (9, StoryStep(3, 3120)),  # games.dat 47, at 3100; 3110 = launched again
+    "Wild Match": (10, StoryStep(3, 4000)),  # games.dat 3, at 3170
+    # Chapter 4
+    "Slum Lords Challenge": (11, StoryStep(4, 4045)),  # games.dat 48, at 4040
+    "Brainwashing Match": (12, StoryStep(4, 5000)),  # at the station, 4180
+    # Chapter 5
+    "Street Sally's Match": (13, StoryStep(5, 5060)),  # games.dat 13, at 5050 (5045/5047: launched again)
+    "Otaku Match": (14, StoryStep(5, 5120)),  # at the station, 5110
+    "Otaku Geeks Challenge": (15, StoryStep(5, 5170)),  # games.dat 49, at 5150; 5160 = launched again
+    # Chapter 6 (Mr. Sweet's practice match at 6140 is left out: the win did not set the next value, C41)
+    "Black Suit Mystery Challenge (Chapter 6)": (16, StoryStep(6, 6160)),  # games.dat 50, at 6150-6155
+    "Royal Academy Match": (17, StoryStep(6, 7000)),  # games.dat 6, at 6230
+    # Chapter 7
+    "Shuriken Stars Challenge": (18, StoryStep(7, 7180)),  # games.dat 51, at 7130; 7140 = launched again
+    "Veterans Match": (19, StoryStep(7, 7225)),  # games.dat 14, at 7220
+    "Shuriken Match": (20, StoryStep(7, 8000)),  # at the station, 7240
+    # Chapter 8
+    "Rugby Club Challenge (Chapter 8)": (21, StoryStep(8, 8142)),  # games.dat 25, at 8141
+    "Farm Match": (22, StoryStep(8, 8180)),  # at the station, 8170
+    # Chapter 9
+    "Sumo Club Challenge (Chapter 9)": (23, StoryStep(9, 9030)),  # games.dat 20, at 9020
+    "Sumo Club Challenge (Chapter 9, Again)": (24, StoryStep(9, 9150)),  # games.dat 20, at 9130-9140
+    "Kirkwood Match": (25, StoryStep(9, 9205)),  # at the station, 9200
+    # Chapter 10: the first half against Zeus is a scene; the final itself is the goal (milestone 255).
+    "Zeus Match (Dark's Office)": (26, StoryStep(10, 10280)),  # games.dat 17, at 10270
 }
 
 # StoryFlag at the start of each chapter: reaching the next one clears a chapter (states chNN_01_debut, issue #9).

@@ -1,10 +1,10 @@
 from collections import Counter
 
-from BaseClasses import ItemClassification
+from BaseClasses import ItemClassification, LocationProgressType
 
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, classification
-from ..location_data import CHESTS, ITEMS, POINTS
-from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_MATCHES
+from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
+from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_MATCHES, included_milestones
 from . import InazumaElevenTestBase
 
 
@@ -12,10 +12,30 @@ def chapter_one() -> list:
     return [data for data in CHESTS if data.chapter == 1]
 
 
+class TestWholeStory(InazumaElevenTestBase):
+    def test_every_chest_match_and_milestone_but_the_last(self) -> None:
+        names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
+        milestones = {title for number, title in STORY_MILESTONES if number != 255}
+        self.assertEqual({data.name for data in CHESTS} | set(STORY_MATCHES) | milestones, names)
+
+    def test_goal_is_milestone_255(self) -> None:
+        self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
+
+    def test_story_only_places_hold_nothing_important(self) -> None:
+        for data in CHESTS:
+            if not data.revisit:
+                location = self.multiworld.get_location(data.name, self.player)
+                self.assertEqual(LocationProgressType.EXCLUDED, location.progress_type, data.name)
+
+
 class TestChapterOne(InazumaElevenTestBase):
+    options = {"goal_chapter": 1}
+
     def test_locations_are_the_chapter_one_chests_and_matches(self) -> None:
         names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
-        self.assertEqual({data.name for data in chapter_one()} | set(STORY_MATCHES), names)
+        matches = {name for name, (_, step) in STORY_MATCHES.items() if step.chapter == 1}
+        self.assertEqual({data.name for data in chapter_one()} | matches, names)
+        self.assertEqual([], included_milestones(self.world))
 
     def test_pool_holds_the_chest_contents_and_the_missing_door_keys(self) -> None:
         pool = Counter(item.name for item in self.multiworld.itempool if item.player == self.player)
