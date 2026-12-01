@@ -49,7 +49,13 @@ STORY_AREAS = {
     "mr05d": ("Flash Training Centre", 4, True),  # ch. 4, centre Inabikari (ch04_05) ; hypothèse : il reste ouvert
 }
 # Cartes de Raimon ouvertes plus tard que le collège (vu en jeu, issue #9).
-MAP_CHAPTERS = {"mr01b07": 3, "mr01i27": 3, "mr01i29": 3, "mr01i28": 3}  # hôpital : Julia, ch. 3
+MAP_CHAPTERS = {
+    "mr01b07": 3, "mr01i27": 3, "mr01i29": 3, "mr01i28": 3,  # hôpital : Julia, ch. 3
+    # Explorateur (crawl.py, C47) : fermées au ch. 1 (« Les autres clubs sont en plein entraînement »), ouvertes au ch. 3.
+    "mr01i20": 3, "mr01i21": 3, "mr01i22": 3, "mr01i23": 3, "mr01i24": 3,
+    # mr01i09 : refusée au ch. 1, ouverte au ch. 9 (pas essayé entre les deux) ; mr01i10, à côté, jamais atteinte.
+    "mr01i09": 9, "mr01i10": 9,
+}
 
 # Lieu en anglais (traduction de Claude, pas officielle) ; les autres cartes prennent « <zone> <code> ».
 PLACES = {

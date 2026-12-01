@@ -59,6 +59,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-01 : #12 **inventaire confirmé** (C44) : écrire la quantité donne soins, clés, équipement et manuels ; `0x020CB100` / `0x020CB104` = points de motivation / d'amitié (remplissage possible).
 - 2026-12-01 : M2 terminé (#14 : pas de niveaux de techniques, C45). #15 **premier world** (chapitre 1, D31) : `worlds/inazuma_eleven/` (données générées par `research/scripts/build_world_data.py`), tests verts, partie générée avec APQuest.
 - 2026-12-01 : v0.1.0 publiée. #16 **client BizHawk** (C46, D32) : essai réel réussi (contrôles, objets reçus, objet du coffre repris, rechargement sans doublon, objectif) ; client Windows = copie d'Archipelago de Claude `C:\Users\aurej\archipelago\Archipelago-research`, `tools/live_test.sh`.
+- 2026-12-01 : v0.2.0 publiée ; #17 `tools/mass_seeds.py` (CI). #18 **toute l'histoire** (D33) : 142 coffres, 26 matchs, 32 étapes, objectif = étape 255 ; chapitres des pièces vérifiés avec l'explorateur `research/scripts/crawl.py` (C47).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

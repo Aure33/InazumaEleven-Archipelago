@@ -78,7 +78,9 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
         if location_id in MILESTONE_IDS:
             reached = snapshot.milestones >= MILESTONE_IDS[location_id]
         elif location_id in MATCH_FLAGS:
-            reached = snapshot.story_flag >= MATCH_FLAGS[location_id]
+            # After the credits StoryFlag goes back to 10135 (before the final); milestone 255 stays (D30).
+            reached = (snapshot.story_flag >= MATCH_FLAGS[location_id]
+                       or snapshot.milestones >= ram.LAST_MILESTONE)
         else:
             reached = chest_opened(snapshot.chests, location_id - CHEST_ID_BASE)
         if reached:
