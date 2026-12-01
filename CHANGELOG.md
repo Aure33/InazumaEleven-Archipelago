@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0 - 2026-12-01
+
 Generates seeds; not playable yet (the BizHawk client comes with 0.2.0).
 
 ### Added
