@@ -30,6 +30,9 @@ Se téléporter : `python3 research/scripts/where.py goto <x> <z> [y]` (dans la 
 |---|---|---|---|---|---|---|---|
 | **StoryFlag** (variable globale 65540 des scripts) | `0x0DC5E8` | `0x020DC5E8` | u32 (valeurs < 65536) | avance avec l'histoire : 1024 (mini-match du prologue), 1030, 1041, 1042, 1056 (haut de la tour), 1060 (maison), 1062, 1064, 1080 (recruter 4 membres), 1090 (équipe complète), 1095 (match d'entraînement), 1110, 1120 (jour du match), 1125… ; les scripts de chapitre (`eve.pkb` n° 9C010000) déclenchent chaque scène selon sa valeur (`story_steps.py`) | ✅ | Recherche des valeurs dans 6 photos prises à des étapes connues (une seule adresse suit 1024 → 1060), puis lecture à chaque étape | 2026-11-28 |
 | Variables globales des scripts (type 6) | `0x0DC5D8` + 4 × (n − 65536) | | u32 | 65540 = StoryFlag ; 65545 (`0x0DC5FC`) = résultat du dernier mini-match d'après le script 92011500 (1 = gagné → StoryFlag 1130, sinon 1127) | 🟡 / ❓ | Pas de 4 octets déduit de StoryFlag ; 65545 lu dans le script seulement | 2026-11-28 |
+| **Étapes de l'histoire faites** (variable 65573, compteur) | `0x0DC66C` | `0x020DC66C` | u32 | numéro de la dernière étape atteinte (101 → 255, voir `rom_names.md`) ; l'écran des étapes affiche l'étape *n* (type 2) si *n* ≤ ce compteur (overlay 31, `0x02167D18`). 0 jusqu'à « Celia a rejoint le club ! » (101, ch. 2), 251 à la finale, **255** (« Tournoi national remporté ! ») à la fin du dialogue qui suit le générique ; ne redescend pas quand StoryFlag revient à 10135 | ✅ | Code de l'overlay 31, puis valeur lue dans 113 états de l'histoire (croît pas à pas avec les étapes) ; 255 vu après la fin | 2026-12-01 |
+| Fin du jeu vue (variable 65587) | `0x0DC6A4` | `0x020DC6A4` | u32 | 0 → 1 en même temps que l'étape 255 (scène `92104200`) | 🟡 | Script + lecture après la fin | 2026-12-01 |
+| **Joueurs arrivés dans l'équipe** | `0x0CB354` + *i* // 8, bit *i* % 8 | `0x020CB354` | 1 bit, 2400 joueurs | *i* = place du numéro du joueur (fiche `unitbase.dat` + 67) dans la table triée pointée par `0x020E99EC` (2400 cases, nombre à `0x020C4D88`) ; en pratique *i* = fiche. Les 7 recrues des étapes (type 0) : Peabody 1026, Staid 910, Quibble 751, Tyer 671, Shumaker 694, Messenger 857, Eagle 1024 ; aucune n'arrive pendant l'histoire seule (C43). Vus : 1–12 (Raimon), 1025 (Bobby, ch. 3) | 🟡 | Code (`0x02081894`, `0x0207A534`) + 113 états | 2026-12-01 |
 
 ## Matchs
 
@@ -202,6 +205,7 @@ même défaut.
 | `ch10_11_finale_zeus` | **avant la finale** contre Zeus (`mr04i02`, 2e mi-temps, match 18) | 10410 |
 | `ch10_12_generique` | finale gagnée, générique de fin | 10410 |
 | `ch10_13_apres_fin` | après la fin : sauvegarde faite, retour avant la finale (C42) | 10135 |
+| `ch10_14_etape_255` | après le dialogue d'après-fin : étape 255 écrite (C43) | 10135 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
