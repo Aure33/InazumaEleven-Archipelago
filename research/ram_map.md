@@ -166,6 +166,19 @@ même défaut.
 | `ch07_12_aller_gare` | local, « Aller à la gare ! » | 7235 |
 | `ch07_13_match_fin` | gare, match de fin du chapitre 7, « Sortez votre stylet ! » | 7240 |
 | `ch08_01_debut` | **chapitre 8** : collège 1er étage, « Aller au local ! » | 8010 |
+| `ch08_02_bureau_nelly` | terrain (`mr01b52`), « Aller au bureau de Nelly ! » | 8030 |
+| `ch08_03_tour` | `mr01i03`, « Aller à la tour ! » | 8040 |
+| `ch08_04_bureau_nelly2` | tour, « Aller au bureau de Nelly ! » | 8051 |
+| `ch08_05_voleur` | `mr01i03`, « Attraper le voleur ! » (poursuite `mr01i02` → `i01` → `b52` → `b06` → `i16` → `i17`) | 8052 |
+| `ch08_06_local` | rue (`mr01i17`), « Aller au local ! » | 8090 |
+| `ch08_07_hangar` | `mr01b04`, « Aller au hangar secret ! » | 8105 |
+| `ch08_08_porte_secrete` | quartier résidentiel, « Trouver la porte secrète ! » (rentrer dans la maison de Mark a suffi) | 8111 |
+| `ch08_09_entrainement` | `mr01b04`, « S'entraîner sur le terrain ! » (entrer sur le terrain de `mr01b52` par un côté) | 8130 |
+| `ch08_10_hopital` | local, « Aller à l'hôpital ! » | 8135 |
+| `ch08_11_hangar_hillman` | hangar secret, « S'entraîner au hangar secret ! » | 8143 |
+| `ch08_12_aller_gare` | local, « Aller à la gare ! » | 8160 |
+| `ch08_13_match_fin` | gare, match de fin du chapitre 8 (Axel et Jude sur le terrain), « Sortez votre stylet ! » | 8170 |
+| `ch09_01_debut` | **chapitre 9** : collège 2e étage | 9010 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
