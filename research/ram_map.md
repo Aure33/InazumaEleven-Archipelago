@@ -142,6 +142,17 @@ même défaut.
 | `ch05_10_cafe_otaku` | porte principale, « Aller au café ! » (salle informatique) | 5150 |
 | `ch05_11_minimatch_otaku` | salle informatique du café (`mr02i09`), mini-match contre les joueurs d'Otaku | 5150 |
 | `ch06_01_debut` | **chapitre 6** : collège 1er étage | 6015 |
+| `ch06_02_local` | parking (`mr01b04`), avant le local | 6060 |
+| `ch06_03_parking` | `mr01b04`, « Retourner au parking ! » | 6080 |
+| `ch06_04_bureau_principal` | local, « Se rendre au bureau du principal ! » | 6110 |
+| `ch06_05_restaurant` | `mr01i03`, « Aller au restaurant des arcades ! » (ensuite 6140 écrit, C41) | 6120 |
+| `ch06_06_match_riviere` | rivière : match d'entraînement contre l'Inazuma KFT lancé par M. Sweet, « Sortez votre stylet ! » (ensuite 6150 écrit, C41) | 6140 |
+| `ch06_07_minimatch_hommes_noir` | tour (`mr02b02`), mini-match contre les Hommes en noir (Bobby ajouté) | 6155 |
+| `ch06_08_aller_terrain` | tour, « Se préparer et aller sur le terrain ! » | 6160 |
+| `ch06_09_aller_gare` | local, « Aller à la gare ! » | 6200 |
+| `ch06_10_entree_royal` | entrée de la Royal Academy (`mr03b01`), « Entrer dans la Royal Academy ! » | 6225 |
+| `ch06_11_match_royal_academy` | terrain de la Royal Academy (`mr03i02`), match (fiche 6), « Sortez votre stylet ! » | 6230 |
+| `ch07_01_debut` | **chapitre 7** : collège 1er étage, « Aller au local ! » | 7010 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier

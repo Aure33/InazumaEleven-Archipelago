@@ -113,7 +113,7 @@ def kickoff(shot: str | None) -> None:
     """Début d'un match de l'histoire, selon l'écran : écran de formation (bouton « Infos » blanc) →
     « Suite » ; écran du coup d'envoi (« Début » bleu à gauche, « Menu » rouge à droite) → « Début » et ballon
     envoyé vers l'avant ; sinon un glissé (« Sortez votre stylet ! ») ou un appui sur A (dialogues)."""
-    for i in range(60):
+    for i in range(150):
         left, right = _screen()
         if left[2] > left[0] + 40 and right[0] > right[2] + 30:
             send(["touch 64 176 6", "wait 200", "touch 128 30 6", "wait 120"] + ([f"shot {shot}"] if shot else []))
