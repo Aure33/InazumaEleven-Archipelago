@@ -1,5 +1,5 @@
 # Capture la fenêtre principale d'EmuHawk (sans la mettre au premier plan) dans ie1_research\remote\win.png
-param([string]$Out = "$env:USERPROFILE\archipelago\ie1_research\remote\win.png")
+param([string]$Out = "$env:USERPROFILE\archipelago\ie1_research\remote\win.png", [string]$Title = "BizHawk")
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
@@ -17,7 +17,7 @@ public class WS {
 "@
 foreach ($h in [WS]::Of((Get-Process EmuHawk).Id)) {
   $s = New-Object System.Text.StringBuilder 256; [void][WS]::GetWindowText($h, $s, 256)
-  if (-not $s.ToString().Contains("BizHawk")) { continue }
+  if (-not $s.ToString().Contains($Title)) { continue }
   $r = New-Object WS+RECT; [void][WS]::GetWindowRect($h, [ref]$r)
   $bmp = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
   $g = [System.Drawing.Graphics]::FromImage($bmp); $dc = $g.GetHdc()

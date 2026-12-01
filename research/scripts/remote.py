@@ -25,7 +25,11 @@ def send(orders: list[str]) -> str:
     deadline = time.monotonic() + TIMEOUT_S
     while time.monotonic() < deadline:
         if done.exists():
-            text = done.read_text(encoding="utf-8", errors="replace")
+            try:
+                text = done.read_text(encoding="utf-8", errors="replace")
+            except OSError:  # BizHawk écrit done.txt au même instant (Errno 61 vu le 2026-11-28) : on relit plus tard
+                time.sleep(0.2)
+                continue
             if text.startswith("id " + command_id + "\n"):
                 try:
                     (REMOTE_DIR / "cmd.txt").unlink(missing_ok=True)

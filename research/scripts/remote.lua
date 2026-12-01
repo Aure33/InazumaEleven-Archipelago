@@ -11,11 +11,12 @@
 --   dump <nom>                 photo de Main RAM -> DUMP_DIR/<nom>.bin
 --   read <adresse> <taille>    lire des octets de Main RAM (adresse en hexadécimal, ex. 0CC398)
 --   write <adresse> <octets>   écrire des octets en hexadécimal (ex. « write 0CDB80 C8 00 00 00 »)
---   save <emplacement>         état de sauvegarde dans l'emplacement 0-9
---   load <emplacement>         charger l'état de sauvegarde 0-9
---   touch <x> <y> <images>     toucher l'écran tactile en (x, y) — SANS EFFET dans Inazuma Eleven : utiliser
---                              research/scripts/touch.py (souris de Windows), issue #41
+--   save <emplacement|nom>     état de sauvegarde dans l'emplacement 0-9, ou states/<nom>.State (ex. ch01_terrain)
+--   load <emplacement|nom>     charger l'état 0-9 ou states/<nom>.State
+--   touch <x> <y> <images> [nom] toucher (avec un nom : photo mémoire à la dernière image) l'écran tactile en (x, y) ;
+--                              marche si le stylet de BizHawk n'est pas relié à la souris (sinon la souris écrase x, y : C37)
 --   drag <x1> <y> <x2> [images] glisser le stylet de x1 à x2 sur la ligne y
+--   swipe <x1> <y1> <x2> <y2> [images] glisser le stylet de (x1, y1) à (x2, y2) (écran « Sortez votre stylet ! »)
 --   buttons                    lister les noms des boutons de la manette
 --   frame                      numéro de l'image en cours
 -- Il n'écrit dans la mémoire du jeu que sur un ordre « write », réservé aux expériences de recherche dans les
@@ -26,6 +27,7 @@
 local HERE = (debug.getinfo(1, "S").source:match("^@?(.*[/\\])") or ""):gsub("\\", "/")
 local REMOTE_DIR = HERE .. "remote/"
 local DUMP_DIR = HERE .. "dumps/"
+local STATE_DIR = HERE .. "states/" -- états nommés de Claude (issue #9)
 local DOMAIN = "Main RAM"
 local READ_SIZE = 65536
 local WRITE_SIZE = 4096
@@ -102,13 +104,21 @@ local function run_order(words)
         client.speedmode(tonumber(words[2]))
         note("speed " .. words[2] .. " ok")
     elseif order == "save" then
-        savestate.saveslot(tonumber(words[2]))
+        if tonumber(words[2]) then
+            savestate.saveslot(tonumber(words[2]))
+        else
+            savestate.save(STATE_DIR .. words[2] .. ".State")
+        end
         note("save " .. words[2] .. " ok")
     elseif order == "load" then
-        savestate.loadslot(tonumber(words[2]))
+        if tonumber(words[2]) then
+            savestate.loadslot(tonumber(words[2]))
+        else
+            savestate.load(STATE_DIR .. words[2] .. ".State")
+        end
         note("load " .. words[2] .. " ok")
     elseif order == "touch" then
-        hold = { buttons = { Touch = true }, frames = tonumber(words[4]) or 2, release = 4,
+        hold = { buttons = { Touch = true }, frames = tonumber(words[4]) or 2, release = 4, dump = words[5],
                  analog = { ["Touch X"] = tonumber(words[2]), ["Touch Y"] = tonumber(words[3]) } }
     elseif order == "drag" then
         -- drag x1 y x2 [images] : glisse le stylet de x1 à x2 sur la ligne y
@@ -116,6 +126,15 @@ local function run_order(words)
         local frames = tonumber(words[5]) or 12
         hold = { buttons = { Touch = true }, frames = frames, release = 4, analog = { ["Touch X"] = x1, ["Touch Y"] = y },
                  drag = { from = x1, to = x2, total = frames } }
+    elseif order == "swipe" then
+        local x1, y1, x2, y2 = tonumber(words[2]), tonumber(words[3]), tonumber(words[4]), tonumber(words[5])
+        local frames = tonumber(words[6]) or 12
+        hold = { buttons = { Touch = true }, frames = frames, release = 4, analog = { ["Touch X"] = x1, ["Touch Y"] = y1 },
+                 drag = { from = x1, to = x2, from_y = y1, to_y = y2, total = frames } }
+    elseif order == "jget" then
+        -- jget : état du stylet vu par BizHawk à cette image (diagnostic de l'issue #41)
+        local j = joypad.get()
+        note(string.format("jget Touch=%s X=%s Y=%s", tostring(j["Touch"]), tostring(j["Touch X"]), tostring(j["Touch Y"])))
     elseif order == "buttons" then
         local names = {}
         for name, _ in pairs(joypad.get()) do
@@ -188,9 +207,17 @@ while true do
             if hold.drag then
                 local done = hold.drag.total - hold.frames
                 hold.analog["Touch X"] = math.floor(hold.drag.from + (hold.drag.to - hold.drag.from) * done / hold.drag.total)
+                if hold.drag.from_y then
+                    hold.analog["Touch Y"] = math.floor(hold.drag.from_y + (hold.drag.to_y - hold.drag.from_y) * done / hold.drag.total)
+                end
             end
             if hold.analog then
                 joypad.setanalog(hold.analog)
+            end
+            if hold.analog and hold.frames == 1 then
+                local j = joypad.get()
+                note(string.format("stylet vu : Touch=%s X=%s Y=%s", tostring(j["Touch"]), tostring(j["Touch X"]),
+                                   tostring(j["Touch Y"])))
             end
             hold.frames = hold.frames - 1
             if hold.frames == 0 and hold.dump then

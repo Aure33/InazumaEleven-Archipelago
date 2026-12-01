@@ -46,6 +46,15 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   trouvent leur dossier tout seuls. Les anciens états ne se chargent pas (BizHawk plante) : 9, 8, 7 refaits.
 - 2026-11-28 : #10 **coffres compris en jeu** : 1 bit par coffre à `0x020E0960` (C28) ; poser le bit vide le coffre
   (C29). **Position du joueur trouvée** (`0x02183988`) : on peut se téléporter dans la carte (`where.py`, C30).
+- 2026-11-28/29 : #9 en cours : **StoryFlag** (`0x020DC5E8`), déroulé complet de l'histoire tiré des scripts de chapitre
+  ([research/story_flow.md](research/story_flow.md), `story_steps.py`), score et chrono des matchs (C33), 15 états nommés
+  jusqu'au mini-match contre le club de sumo (StoryFlag 1125). Bloqué là : le stylet Lua n'est pas pris en compte (C34),
+  il faut la souris → **seulement quand l'utilisateur n'est pas sur le PC** (D27).
+- 2026-11-30 : #9 : **plus besoin de la souris** : le stylet Lua marche une fois la souris détachée du stylet dans le
+  BizHawk de recherche (C37) ; « Sortez votre stylet ! » = glissé (`play.py stylet`). Les vieux états figeaient l'image
+  (heure réelle, C36) : horloge du BizHawk de recherche fixée, partie refaite depuis le début. **Matchs sautés** en
+  gardant le score à 21-0 (`play.py win`, C38) : Royal Academy battue, chapitre 2 atteint (`ch02_01_debut`).
+- 2026-12-01 : #9 : **histoire jouée jusqu'au bout** (chapitres 1 à 10, finale contre Zeus gagnée, générique) ; un état nommé par étape (`ch02_01_debut` … `ch10_11_finale_zeus`, `ch10_13_apres_fin`, liste dans `ram_map.md`). Après la fin, StoryFlag revient à 10135 (avant la finale, C42). Outils : `play.py` (`kickoff`, `win`, `town`, `exit`), `routes.sh`, `find_exit.py`.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -68,6 +77,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 | Ce dépôt | `~/Coding/ArchipelagoRom/InazumaEleven-Archipelago` (WSL2 Ubuntu 24.04) |
 | Archipelago (sources, venv) | `~/Coding/ArchipelagoRom/Archipelago` (tag `0.6.8`, `.venv`, Python 3.12) ; Windows : `C:\ProgramData\Archipelago` (apworlds dans `custom_worlds\`) — **pas encore réinstallé** sur le nouveau PC (ancienne copie : `D:\Transfert_C\ProgramData\Archipelago`) ; nécessaire au jalon M4 |
 | BizHawk | `C:\Users\aurej\Downloads\BizHawk-2.11.1-win-x64\EmuHawk.exe` (cœur melonDS ; ses états `NDS\State\Inazuma Eleven (France).MelonDS.QuickSave7–9.State` sont à Claude) |
+| BizHawk de recherche (à Claude) | `C:\Users\aurej\archipelago\BizHawk-research\EmuHawk.exe` : copie pour les essais de Claude (config modifiable sans toucher à celle de l'utilisateur ; stylet détaché de la souris, horloge du DS fixée au 2010-01-01 : ses états ne se chargent que là, D29) |
 | melonDS (seul) | `C:\Users\aurej\Downloads\melonDS.exe` : émulateur de l'utilisateur, **ne pas y toucher** (ni à ses sauvegardes) |
 | ROM de l'utilisateur | `D:\Rom DS\Inazuma Eleven.nds` (FR `YEEF` rév. 0, SHA-1 `7fd6dfbd…2b52`) — **jamais dans Git**, **ne jamais toucher à ses sauvegardes** |
 | ROM anglaise (fournie par l'utilisateur) | seule copie : celle de Claude (EN `YEEP` rév. 0, SHA-1 `d55169c0…45e5`) , `ie1_research\ie1_research_en.nds` — **jamais dans Git** |
@@ -85,9 +95,12 @@ Lancer BizHawk pour la recherche :
 offset « Main RAM »** (`0CAD51`, sans `02`). Traçage des accès : session `ie1_research\trace_session.luases` (télécommande +
 `trace.lua`), piloté par `research/scripts/trace.py` (adresses DS). Procédure complète : skill `ram-diff` ; carte
 mémoire : [research/ram_map.md](research/ram_map.md). États 7, 8, 9 = Claude. Les `.lua` de `research/scripts/` sont
-recopiés dans `ie1_research\` (BizHawk lit ces copies). **Stylet** : l'ordre `touch` n'a aucun effet dans ce jeu ; utiliser
-`python3 research/scripts/touch.py tap|hold|drag …` (souris de Windows : ne pas utiliser le PC en même temps), seulement pour
-les menus qui l'exigent. **Se déplacer** : la croix (`press Left 60`) ou la téléportation `python3 research/scripts/where.py goto <x> <z>`
+recopiés dans `ie1_research\` (BizHawk lit ces copies). **Stylet** : ordres `touch x y images` et `swipe x1 y1 x2 y2 images`
+de la télécommande, dans le BizHawk de recherche seulement (souris détachée du stylet, C37) ; jamais la souris de
+l'utilisateur sans son accord (D27). Relancer ce BizHawk : `research/scripts/restart_research.ps1` (copie dans
+`ie1_research\tools\`). Avancer dans l'histoire : `research/scripts/play.py` (`adv`, `talk`, `exit <carte>`, `flag`,
+`stylet`, `win`). États nommés : ordres `save <nom>` / `load <nom>` (dossier
+`ie1_research\states\`, liste dans `ram_map.md`). Déroulé de l'histoire : `research/story_flow.md`. **Se déplacer** : la croix (`press Left 60`) ou la téléportation `python3 research/scripts/where.py goto <x> <z>`
 (position actuelle : `where.py`). Accélérer : ordre `speed 800`.
 
 ## Leçons des deux premiers worlds (à appliquer dès le début)
