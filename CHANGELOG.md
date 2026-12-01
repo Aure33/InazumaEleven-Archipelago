@@ -5,6 +5,12 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.2.0 - 2026-12-01
+
+Playable with the BizHawk Client (chapter 1).
+
 ### Added
 - BizHawk client: sends opened chests, won story matches and story milestones (also those done while it was away),
   gives received items (bag or Motivation / Friendship Points) and takes back the original item of a chest. The
