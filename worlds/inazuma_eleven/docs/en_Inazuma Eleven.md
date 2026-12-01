@@ -25,6 +25,6 @@ Nothing appears in the game: the chest gives its original item, which the client
 
 The French release (game code YEEF, revision 0). The English release (YEEP) is planned.
 
-## Is the client ready?
+## How do I play?
 
-Not yet: the BizHawk client comes with version 0.2.0. Version 0.1.0 only generates seeds.
+With the generic BizHawk Client of Archipelago: see the setup guide.

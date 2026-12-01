@@ -58,6 +58,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-01 : #11 **étapes comprises** (C43, D30) : les 33 étapes d'histoire = un compteur (`0x020DC66C`, étape *n* faite si compteur ≥ *n*) ; 255 = fin du jeu, objectif du world ; les 7 recrues = bits « joueur arrivé » (`0x020CB354`), hors histoire → option recrutement.
 - 2026-12-01 : #12 **inventaire confirmé** (C44) : écrire la quantité donne soins, clés, équipement et manuels ; `0x020CB100` / `0x020CB104` = points de motivation / d'amitié (remplissage possible).
 - 2026-12-01 : M2 terminé (#14 : pas de niveaux de techniques, C45). #15 **premier world** (chapitre 1, D31) : `worlds/inazuma_eleven/` (données générées par `research/scripts/build_world_data.py`), tests verts, partie générée avec APQuest.
+- 2026-12-01 : v0.1.0 publiée. #16 **client BizHawk** (C46, D32) : essai réel réussi (contrôles, objets reçus, objet du coffre repris, rechargement sans doublon, objectif) ; client Windows = copie d'Archipelago de Claude `C:\Users\aurej\archipelago\Archipelago-research`, `tools/live_test.sh`.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

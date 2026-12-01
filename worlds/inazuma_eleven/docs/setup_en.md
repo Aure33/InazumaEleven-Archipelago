@@ -18,4 +18,10 @@
 
 ## Playing
 
-The BizHawk client is not ready yet (version 0.2.0). Version 0.1.0 can generate seeds only.
+1. Open BizHawk and load your ROM. Start a new game or load your save.
+2. In BizHawk, open Tools > Lua Console and load `data/lua/connector_bizhawk_generic.lua` from your Archipelago folder.
+3. Start the **BizHawk Client** from the Archipelago Launcher and connect to the server with your slot name.
+
+Messages such as "Found your ..." or "Received ..." appear in BizHawk. A chest still shows its original item: the client
+takes it back at once. A chest opened while the client is not connected keeps its item; its check is sent when you
+connect again.

@@ -18,4 +18,9 @@
 
 ## Jouer
 
-Le client BizHawk n'est pas encore prêt (version 0.2.0). La version 0.1.0 sert seulement à générer des parties.
+1. Ouvrez BizHawk et chargez votre ROM. Commencez une partie ou chargez votre sauvegarde.
+2. Dans BizHawk, ouvrez Tools > Lua Console et chargez `data/lua/connector_bizhawk_generic.lua` du dossier d'Archipelago.
+3. Lancez le **BizHawk Client** depuis le lanceur d'Archipelago et connectez-vous au serveur avec votre nom de joueur.
+
+Des messages (« Found your ... », « Received ... ») s'affichent dans BizHawk. Un coffre montre encore son objet
+d'origine : le client le reprend aussitôt. Un coffre ouvert sans client garde son objet ; il est envoyé à la reconnexion.
