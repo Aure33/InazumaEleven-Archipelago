@@ -54,6 +54,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   BizHawk de recherche (C37) ; « Sortez votre stylet ! » = glissé (`play.py stylet`). Les vieux états figeaient l'image
   (heure réelle, C36) : horloge du BizHawk de recherche fixée, partie refaite depuis le début. **Matchs sautés** en
   gardant le score à 21-0 (`play.py win`, C38) : Royal Academy battue, chapitre 2 atteint (`ch02_01_debut`).
+- 2026-12-01 : #9 : **histoire jouée jusqu'au bout** (chapitres 1 à 10, finale contre Zeus gagnée, générique) ; un état nommé par étape (`ch02_01_debut` … `ch10_11_finale_zeus`, `ch10_13_apres_fin`, liste dans `ram_map.md`). Après la fin, StoryFlag revient à 10135 (avant la finale, C42). Outils : `play.py` (`kickoff`, `win`, `town`, `exit`), `routes.sh`, `find_exit.py`.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

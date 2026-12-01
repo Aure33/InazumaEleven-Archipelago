@@ -190,6 +190,18 @@ même défaut.
 | `ch09_10_aller_gare` | `mr01b04`, « Aller à la gare ! » | 9190 |
 | `ch09_11_match_fin` | gare, match de fin du chapitre 9, « Sortez votre stylet ! » | 9200 |
 | `ch10_01_debut` | **chapitre 10** : local du club | 10015 |
+| `ch10_02_chevet_julia` | ch. 10 : hôpital, chevet de Julia | 10030 |
+| `ch10_03_directeur_tour` | ch. 10 : le directeur, à la tour | 10090 |
+| `ch10_04_local` | ch. 10 : local du club | 10110 |
+| `ch10_05_aller_gare` | ch. 10 : vers la gare | 10130 |
+| `ch10_06_stade_zeus` | ch. 10 : devant le stade de Zeus (`mr04b01`) | 10150 |
+| `ch10_07_vestiaire` | ch. 10 : vestiaire 1 (`mr04i03`), Nelly fouille pendant la 1re mi-temps | 10190 |
+| `ch10_08_vers_piece_du_fond` | ch. 10 : `mr04i02`, avant le bureau de Dark | 10250 |
+| `ch10_09_avant_match_zeus` | ch. 10 : bureau de Dark (`mr04i06`), « Sortez votre stylet ! » du match 17 | 10270 |
+| `ch10_10_apres_bureau_dark` | ch. 10 : match 17 gagné | 10280 |
+| `ch10_11_finale_zeus` | **avant la finale** contre Zeus (`mr04i02`, 2e mi-temps, match 18) | 10410 |
+| `ch10_12_generique` | finale gagnée, générique de fin | 10410 |
+| `ch10_13_apres_fin` | après la fin : sauvegarde faite, retour avant la finale (C42) | 10135 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
