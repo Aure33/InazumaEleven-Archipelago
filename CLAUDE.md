@@ -56,6 +56,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   gardant le score à 21-0 (`play.py win`, C38) : Royal Academy battue, chapitre 2 atteint (`ch02_01_debut`).
 - 2026-12-01 : #9 : **histoire jouée jusqu'au bout** (chapitres 1 à 10, finale contre Zeus gagnée, générique) ; un état nommé par étape (`ch02_01_debut` … `ch10_11_finale_zeus`, `ch10_13_apres_fin`, liste dans `ram_map.md`). Après la fin, StoryFlag revient à 10135 (avant la finale, C42). Outils : `play.py` (`kickoff`, `win`, `town`, `exit`), `routes.sh`, `find_exit.py`.
 - 2026-12-01 : #11 **étapes comprises** (C43, D30) : les 33 étapes d'histoire = un compteur (`0x020DC66C`, étape *n* faite si compteur ≥ *n*) ; 255 = fin du jeu, objectif du world ; les 7 recrues = bits « joueur arrivé » (`0x020CB354`), hors histoire → option recrutement.
+- 2026-12-01 : #12 **inventaire confirmé** (C44) : écrire la quantité donne soins, clés, équipement et manuels ; `0x020CB100` / `0x020CB104` = points de motivation / d'amitié (remplissage possible).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
