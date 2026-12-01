@@ -5,7 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-Nothing yet.
+### Added
+- BizHawk client: sends opened chests, won story matches and story milestones (also those done while it was away),
+  gives received items (bag or Motivation / Friendship Points) and takes back the original item of a chest. The
+  number of items given is kept in the game's save, so reloading never gives them twice.
+- Goal: the end of chapter 1 is sent to the server.
 
 ## 0.1.0 - 2026-12-01
 

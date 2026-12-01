@@ -19,6 +19,8 @@
 --   swipe <x1> <y1> <x2> <y2> [images] glisser le stylet de (x1, y1) à (x2, y2) (écran « Sortez votre stylet ! »)
 --   buttons                    lister les noms des boutons de la manette
 --   frame                      numéro de l'image en cours
+--   saveram                    écrire la sauvegarde du jeu (SaveRAM) sur le disque tout de suite
+--   reboot                     redémarrer le jeu (comme une remise à zéro : la sauvegarde est relue)
 -- Il n'écrit dans la mémoire du jeu que sur un ordre « write », réservé aux expériences de recherche dans les
 -- emplacements d'état de Claude (7, 8, 9), jamais dans une partie du joueur.
 -- Les états de sauvegarde faits à la main (Shift+F<n>) prennent toujours une photo mémoire, comme dump_ram.lua.
@@ -142,6 +144,12 @@ local function run_order(words)
         end
         table.sort(names)
         note("buttons : " .. table.concat(names, ", "))
+    elseif order == "saveram" then
+        client.saveram()
+        note("saveram ok")
+    elseif order == "reboot" then
+        client.reboot_core()
+        note("reboot ok")
     elseif order == "frame" then
         note("frame " .. emu.framecount())
     elseif order ~= nil then

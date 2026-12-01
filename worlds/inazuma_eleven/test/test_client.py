@@ -1,0 +1,81 @@
+import unittest
+
+from .. import ram
+from ..client import (CHEST_CONTENTS, Contents, Snapshot, done_locations, given_amount, goal_reached, in_game,
+                      newly_opened, received_writes)
+from ..items import ITEM_NAME_TO_ID
+from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
+
+
+def snapshot(**changes) -> Snapshot:
+    base = Snapshot(b"mr01b04\0", 1000, 0, bytes(ram.OPENED_CHESTS_SIZE), bytes(ram.INVENTORY_SIZE),
+                    {"Motivation Points": 0, "Friendship Points": 0}, 0)
+    return base._replace(**changes)
+
+
+def with_chest(number: int) -> bytes:
+    chests = bytearray(ram.OPENED_CHESTS_SIZE)
+    chests[number // 8] |= 1 << (number % 8)
+    return bytes(chests)
+
+
+class TestReading(unittest.TestCase):
+    def test_title_screen_is_not_in_game(self) -> None:
+        self.assertTrue(in_game(b"mr01b04\0"))
+        self.assertFalse(in_game(bytes(8)))
+
+    def test_opened_chest_is_a_check(self) -> None:
+        location = CHEST_ID_BASE + 13
+        self.assertEqual({location}, done_locations(snapshot(chests=with_chest(13)), {location, CHEST_ID_BASE + 14}))
+
+    def test_milestones_follow_the_counter(self) -> None:
+        reached = done_locations(snapshot(milestones=110), {MILESTONE_ID_BASE + n for n in (101, 105, 110, 115)})
+        self.assertEqual({MILESTONE_ID_BASE + n for n in (101, 105, 110)}, reached)
+
+    def test_matches_follow_story_flag(self) -> None:
+        sumo = LOCATION_NAME_TO_ID["Sumo Club Challenge"]
+        self.assertEqual(set(), done_locations(snapshot(story_flag=1127), {sumo}))  # lost: 1127
+        self.assertEqual({sumo}, done_locations(snapshot(story_flag=1130), {sumo}))
+
+    def test_goal(self) -> None:
+        self.assertFalse(goal_reached(snapshot(story_flag=1140), 2000))
+        self.assertTrue(goal_reached(snapshot(story_flag=2000), 2000))
+        # Whole story: milestone 255, even once StoryFlag goes back to 10135 after the credits.
+        self.assertTrue(goal_reached(snapshot(story_flag=10135, milestones=255), 0))
+
+
+class TestTakingBack(unittest.TestCase):
+    def test_newly_opened(self) -> None:
+        self.assertEqual([13], newly_opened(bytes(ram.OPENED_CHESTS_SIZE), with_chest(13), [13, 14]))
+        self.assertEqual([], newly_opened(with_chest(13), with_chest(13), [13]))
+
+    def test_given_amount_of_an_item_and_of_points(self) -> None:
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[1] = 3
+        after = snapshot(inventory=bytes(inventory), points={"Motivation Points": 900, "Friendship Points": 0})
+        self.assertEqual(3, given_amount(Contents(1, "", 1), snapshot(), after))
+        self.assertEqual(900, given_amount(Contents(0, "Motivation Points", 900), snapshot(), after))
+
+    def test_points_chest_contents(self) -> None:
+        self.assertEqual(Contents(0, "Motivation Points", 900), CHEST_CONTENTS[212])
+
+
+class TestGiving(unittest.TestCase):
+    def test_items_after_the_counter_are_added(self) -> None:
+        water, key = ITEM_NAME_TO_ID["Mineral water"], ITEM_NAME_TO_ID["Gym key"]
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[water] = 2
+        quantities, points = received_writes(snapshot(inventory=bytes(inventory), counter=1),
+                                             [key, water, water, ITEM_NAME_TO_ID["900 Motivation Points"]])
+        self.assertEqual({water: 4}, quantities)  # the key was already given (counter 1)
+        self.assertEqual({"Motivation Points": 900}, points)
+
+    def test_caps(self) -> None:
+        water = ITEM_NAME_TO_ID["Mineral water"]
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[water] = 99
+        quantities, points = received_writes(
+            snapshot(inventory=bytes(inventory), points={"Motivation Points": 999_500, "Friendship Points": 0}),
+            [water, ITEM_NAME_TO_ID["900 Motivation Points"]])
+        self.assertEqual({water: 99}, quantities)
+        self.assertEqual({"Motivation Points": 999_999}, points)
