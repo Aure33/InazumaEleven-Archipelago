@@ -153,6 +153,19 @@ même défaut.
 | `ch06_10_entree_royal` | entrée de la Royal Academy (`mr03b01`), « Entrer dans la Royal Academy ! » | 6225 |
 | `ch06_11_match_royal_academy` | terrain de la Royal Academy (`mr03i02`), match (fiche 6), « Sortez votre stylet ! » | 6230 |
 | `ch07_01_debut` | **chapitre 7** : collège 1er étage, « Aller au local ! » | 7010 |
+| `ch07_02_trouver_sweet` | porte principale, « Trouver M. Sweet ! » | 7040 |
+| `ch07_03_trouver_anciens` | rivière, « Trouver les anciens ! » | 7050 |
+| `ch07_04_anciens_2` | gare, après les anciens de la tour et de la gare | 7050 |
+| `ch07_05_arcades` | galerie marchande (`mr02b09`) | 7050 |
+| `ch07_06_retour_sweet` | galerie, « Retourner voir M. Sweet ! » | 7100 |
+| `ch07_07_gants_mark` | rivière, « Aller chercher les gants chez Mark ! » | 7110 |
+| `ch07_08_hangar_secret` | grand magasin de sport (`mr02i07`), « Aller au hangar secret ! » | 7130 |
+| `ch07_09_minimatch_ninjas` | hangar secret (`mr02i10`), mini-match contre les Ninjas de Shuriken | 7130 |
+| `ch07_10_hangar_anciens` | porte principale (`mr01b52`), « Aller au hangar secret ! » | 7210 |
+| `ch07_11_match_ancien_inazuma` | hangar secret, match contre les anciens d'Inazuma (fiche 14), « Sortez votre stylet ! » | 7220 |
+| `ch07_12_aller_gare` | local, « Aller à la gare ! » | 7235 |
+| `ch07_13_match_fin` | gare, match de fin du chapitre 7, « Sortez votre stylet ! » | 7240 |
+| `ch08_01_debut` | **chapitre 8** : collège 1er étage, « Aller au local ! » | 8010 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier
