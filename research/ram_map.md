@@ -179,6 +179,17 @@ même défaut.
 | `ch08_12_aller_gare` | local, « Aller à la gare ! » | 8160 |
 | `ch08_13_match_fin` | gare, match de fin du chapitre 8 (Axel et Jude sur le terrain), « Sortez votre stylet ! » | 8170 |
 | `ch09_01_debut` | **chapitre 9** : collège 2e étage | 9010 |
+| `ch09_02_centre_inabikari` | infirmerie (`mr01i08`), « Aller au centre Inabikari ! » | 9045 |
+| `ch09_03_tour` | `mr01b52`, « Aller à la tour ! » | 9070 |
+| `ch09_04_local` | tour (soir, `mr02b91`), « Aller au local ! » | 9090 |
+| `ch09_05_journalisme` | local, « Aller au club de journalisme ! » | 9100 |
+| `ch09_06_bibliotheque` | club de journalisme (`mr01i24`), « Aller à la bibliothèque ! » | 9110 |
+| `ch09_07_riviere` | bibliothèque, « Aller à la rivière ! » | 9120 |
+| `ch09_08_terrain_foot` | rivière, « Aller au terrain de foot ! » | 9130 |
+| `ch09_09_silvia` | `mr01i02`, « Aller parler à Silvia une fois prêts ! » | 9165 |
+| `ch09_10_aller_gare` | `mr01b04`, « Aller à la gare ! » | 9190 |
+| `ch09_11_match_fin` | gare, match de fin du chapitre 9, « Sortez votre stylet ! » | 9200 |
+| `ch10_01_debut` | **chapitre 10** : local du club | 10015 |
 | `tmp_flag1136_sorties_bloquees` | essai raté : StoryFlag 1136 écrit à la main, les sorties vers la cour ne marchent plus | 1136 |
 
 ## Hypothèses à vérifier

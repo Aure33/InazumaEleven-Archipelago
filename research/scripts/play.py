@@ -63,20 +63,25 @@ def advance(presses: int, shot: str | None) -> None:
 
 
 def take_exit(target: str, index: int = 0) -> None:
-    """Se placer devant la sortie (boîte 0x4027 du script de carte) et marcher dedans ; A si elle le demande."""
+    """Marcher dans la sortie (boîte 0x4027 du script de carte) vers <target>. Une sortie ne se déclenche qu'en y
+    entrant à pied (C41) : départ juste devant la boîte, puis, si la carte n'a pas changé, depuis l'intérieur ;
+    A à la fin pour les sorties qui le demandent (échelles)."""
     from map_boxes import exits
 
     name, _, y, _ = where()
     x, _, z, width, _, depth = [box for label, box in exits(name) if label == target][index]
-    if abs(x) / max(width, 1) >= abs(z) / max(depth, 1):  # sortie sur un bord gauche / droit
-        sign = 1 if x > 0 else -1
-        goto(x - sign * (width - 2000), z, y)
-        direction = "Right" if sign > 0 else "Left"
-    else:
-        sign = 1 if z > 0 else -1
-        goto(x, z - sign * (depth - 2000), y)
-        direction = "Down" if sign > 0 else "Up"
-    send([f"press {direction} 90", "wait 30", "press A 10", "wait 150"])
+    for margin in (6000, -2000):
+        if abs(x) / max(width, 1) >= abs(z) / max(depth, 1):  # sortie sur un bord gauche / droit
+            sign = 1 if x > 0 else -1
+            goto(x - sign * (width + margin), z, y)
+            direction = "Right" if sign > 0 else "Left"
+        else:
+            sign = 1 if z > 0 else -1
+            goto(x, z - sign * (depth + margin), y)
+            direction = "Down" if sign > 0 else "Up"
+        send([f"press {direction} 90", "wait 30", "press A 10", "wait 150"])
+        if where()[0] != name:
+            return
 
 
 def win(rounds: int) -> None:
