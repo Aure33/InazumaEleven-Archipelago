@@ -1,0 +1,70 @@
+from typing import Any
+
+from BaseClasses import Tutorial
+from worlds.AutoWorld import WebWorld, World
+
+from . import items, locations, regions, rules
+from .options import InazumaElevenOptions
+
+
+class InazumaElevenWebWorld(WebWorld):
+    game = items.GAME_NAME
+    theme = "grass"
+    tutorials = [
+        Tutorial(
+            "Multiworld Setup Guide",
+            "A guide to setting up Inazuma Eleven for Archipelago.",
+            "English",
+            "setup_en.md",
+            "setup/en",
+            ["Aure33"],
+        ),
+        Tutorial(
+            "Multiworld Setup Guide",
+            "Un guide pour installer Inazuma Eleven pour Archipelago.",
+            "Français",
+            "setup_fr.md",
+            "setup/fr",
+            ["Aure33"],
+        ),
+    ]
+
+
+class InazumaElevenWorld(World):
+    """
+    Inazuma Eleven is a football RPG for the Nintendo DS. Mark Evans has to rebuild the Raimon Jr High football club,
+    win the Football Frontier and find out the truth about his grandfather's legendary team.
+    """
+
+    game = items.GAME_NAME
+    web = InazumaElevenWebWorld()
+    options_dataclass = InazumaElevenOptions
+    options: InazumaElevenOptions
+
+    item_name_to_id = items.ITEM_NAME_TO_ID
+    location_name_to_id = locations.LOCATION_NAME_TO_ID
+    item_name_groups = items.ITEM_NAME_GROUPS
+    location_name_groups = locations.LOCATION_NAME_GROUPS
+
+    def create_regions(self) -> None:
+        regions.create_and_connect_regions(self)
+        locations.create_all_locations(self)
+
+    def set_rules(self) -> None:
+        rules.set_all_rules(self)
+
+    def create_items(self) -> None:
+        items.create_all_items(self, locations.original_contents(self))
+
+    def create_item(self, name: str) -> items.InazumaElevenItem:
+        return items.create_item(self, name)
+
+    def get_filler_item_name(self) -> str:
+        return items.FILLER_ITEM
+
+    def fill_slot_data(self) -> dict[str, Any]:
+        return {
+            "goal_chapter": self.options.goal_chapter.value,
+            # The client sends the goal when StoryFlag reaches this value (0: the whole story, milestone 255 instead).
+            "goal_story_flag": locations.goal_story_flag(self.options.goal_chapter.value),
+        }
