@@ -5,6 +5,12 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.3.0 - 2026-12-01
+
+The whole story.
+
 ### Added
 - The whole story (Goal Chapter 1 to 10, default 10): the 142 chests, 26 story matches and 32 story milestones.
   With chapter 10 the goal is the end of the game: win the Football Frontier final and watch the credits.
