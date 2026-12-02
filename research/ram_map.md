@@ -55,6 +55,12 @@ réaliser la condition (ex. envoyer le ballon sur le casier).
 | Stylet vu par le jeu | `0x0C4B20` (x, y, appuyé, validité, u16 chacun) ; 3 derniers échantillons à `0x0C4B60` | `0x020C4B20` | 4 × u16 | (200, 150, 1, 0) pendant un appui Lua en (200, 150) ; (0, 0, 0, 3) relâché | ✅ | Photos pendant / après un appui | 2026-11-28 |
 | Stylet traité (fiche `0x020DCA30`) | `0x0E08AC` position, `0x0E08B4` position d'appui, `0x0E08BC` position du relâchement (x, y, appuyé, validité, u16 chacun) ; `0x0E08C4` stylet posé ; `0x0E08C8` / `0x0E08CC` appui / relâchement de cette image | `0x020E08AC` | | un appui commence si appuyé = 1 et validité = 0 alors que le stylet était levé (code `0x02054884`) | ✅ | Code, puis glissé Lua de (75, 154) à (187, 50) relu là (C37) | 2026-11-30 |
 
+## Joueurs
+
+| Donnée | Offset | Adresse DS | Taille | Valeurs | Statut | Source | Date |
+|---|---|---|---|---|---|---|---|
+| Fiches des joueurs | `0x0E09E0` + *i* × `0xFC` | `0x020E09E0` + … | 0xFC | nom à +0, n° `unitbase` à +0x42 (u16), techniques apprises à +0x98 (4 × u16, 0 = vide), octet par case à +0xA4 ; ordre variable (l'équipe, puis d'autres joueurs autour d'un match) | ✅ | Traçage de l'apprentissage de Fire Tornado (`0x020808E8`) et comparaison de 116 états (C55) | 2026-12-02 |
+
 ## Coffres
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |

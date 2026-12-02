@@ -5,7 +5,13 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- Experimental option **Story Techniques**: the six techniques the story teaches (Fire Tornado, Inazuma Drop, Dragon
+  Crash, Majin The Hand, Triple Defence, Fire Rooster) are items. The client takes one back when the story teaches it
+  before you receive it, and gives it back once received.
+
 ### Changed
+- The game page describes the whole story, the options and the PopTracker pack.
 - Chest locations use the official English room names, read from the ROM (the name shown above the minimap): for
   example "Clubhouse Yard - Milk" is now "Sport Clubs - Milk". Location IDs do not change. The outdoor gym area is
   "Gym Area", to tell it from the gym itself.

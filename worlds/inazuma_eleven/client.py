@@ -19,6 +19,7 @@ from . import ram
 from .items import GAME_NAME, ITEM_NAME_TO_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import CHEST_ID_BASE, LAST_CHAPTER, MATCH_ID_BASE, MILESTONE_ID_BASE, STORY_MATCHES
+from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
     from worlds._bizhawk.context import BizHawkClientContext
@@ -48,6 +49,7 @@ CHEST_CONTENTS = {data.number: chest_contents(data.item, data.quantity) for data
 """Chest number -> what it gives in the original game, which the client takes back."""
 MATCH_FLAGS = {MATCH_ID_BASE + index: step.story_flag for index, step in STORY_MATCHES.values()}
 MILESTONE_IDS = {MILESTONE_ID_BASE + number: number for number, _ in STORY_MILESTONES}
+STORY_TECHNIQUE_CODES = {technique.code for technique in STORY_TECHNIQUES}
 
 
 class Snapshot(NamedTuple):
@@ -117,6 +119,37 @@ def tracker_keys(team: int, slot: int) -> dict[str, str]:
     return {"map": f"inazuma_eleven_map_{team}_{slot}", "chapter": f"inazuma_eleven_chapter_{team}_{slot}"}
 
 
+def technique_writes(records: bytes, received_ids: Collection[int], story_flag: int) -> list[tuple[int, bytes]]:
+    """(offset in the player records, bytes) that keep each story technique only once its item is received: taken back
+    while the story teaches it (its StoryFlag range), written in the first empty slot once received (techniques.py).
+    Only records with a readable name are touched (other data follows the table)."""
+    writes: list[tuple[int, bytes]] = []
+    for index in range(len(records) // ram.PLAYER_RECORD_SIZE):
+        start = index * ram.PLAYER_RECORD_SIZE
+        record = records[start:start + ram.PLAYER_RECORD_SIZE]
+        name = record[:16].split(b"\0", 1)[0]
+        if not (name[:1].isalpha() and name.isascii() and name.replace(b" ", b"").isalnum()):
+            continue
+        unit = int.from_bytes(record[ram.RECORD_UNIT:ram.RECORD_UNIT + 2], "little")
+        slots = [int.from_bytes(record[ram.RECORD_TECHNIQUES + 2 * i:ram.RECORD_TECHNIQUES + 2 * i + 2], "little")
+                 for i in range(ram.TECHNIQUE_SLOTS)]
+        for technique in STORY_TECHNIQUES:
+            if technique.unit != unit:
+                continue
+            received = TECHNIQUE_ID_BASE + technique.code in received_ids
+            first, last = technique.story_flags
+            if technique.code in slots and not received and first <= story_flag <= last:
+                slot = slots.index(technique.code)
+                writes.append((start + ram.RECORD_TECHNIQUES + 2 * slot, bytes(2)))
+                slots[slot] = 0
+            elif received and technique.code not in slots and 0 in slots:
+                slot = slots.index(0)
+                writes.append((start + ram.RECORD_TECHNIQUES + 2 * slot, technique.code.to_bytes(2, "little")))
+                writes.append((start + ram.RECORD_TECHNIQUE_FLAGS + slot, bytes(1)))
+                slots[slot] = technique.code
+    return writes
+
+
 def newly_opened(before: bytes, after: bytes, numbers: Iterable[int]) -> list[int]:
     return [number for number in numbers if chest_opened(after, number) and not chest_opened(before, number)]
 
@@ -137,6 +170,8 @@ def received_writes(snapshot: Snapshot, received_ids: list[int]) -> tuple[dict[i
         if ap_id in POINTS_BY_ID:
             kind, amount = POINTS_BY_ID[ap_id]
             points[kind] = min(points.get(kind, snapshot.points[kind]) + amount, ram.POINTS_CAP)
+        elif ap_id - TECHNIQUE_ID_BASE in STORY_TECHNIQUE_CODES:
+            continue  # written in the player's record by sync_story_techniques
         elif 0 < ap_id < len(snapshot.inventory):
             quantities[ap_id] = min(quantities.get(ap_id, snapshot.inventory[ap_id]) + 1, ram.ITEM_CAP)
         else:
@@ -211,10 +246,26 @@ class InazumaElevenClient(BizHawkClient):
                 ctx.finished_game = True
 
             snapshot = await self.give_items(ctx, snapshot)
+            if (ctx.slot_data or {}).get("story_techniques"):
+                await self.sync_story_techniques(ctx, snapshot)
             await self.send_to_tracker(ctx, snapshot)
             self.previous = snapshot
         except bizhawk.RequestFailedError:
             pass
+
+    async def sync_story_techniques(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """Option story_techniques: take a story technique back, or give it once received (technique_writes)."""
+        size = ram.PLAYER_RECORD_SIZE * ram.PLAYER_RECORD_COUNT
+        records = (await bizhawk.read(ctx.bizhawk_ctx, [(self.at.player_records, size, ram.MAIN_RAM)]))[0]
+        received = {network_item.item for network_item in ctx.items_received}
+        writes = technique_writes(records, received, snapshot.story_flag)
+        if not writes:
+            return
+        guards = [(self.at.current_map, snapshot.map_code, ram.MAIN_RAM)]
+        guards += [(self.at.player_records + offset, records[offset:offset + len(data)], ram.MAIN_RAM)
+                   for offset, data in writes]
+        await bizhawk.guarded_write(ctx.bizhawk_ctx, [(self.at.player_records + offset, data, ram.MAIN_RAM)
+                                                      for offset, data in writes], guards)
 
     async def send_to_tracker(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Store the current map and chapter in the server's data storage when they change, for the PopTracker pack."""

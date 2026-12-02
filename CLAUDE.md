@@ -64,6 +64,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-02 : #38 **ROM anglaise** (C51, D35) : adresses EN = FR − 0x560 (BSS de même taille, décalée), client multi-version (`ram.RELEASES`) ; reste à vérifier en jeu.
 - 2026-12-02 : Windows redémarré, BizHawk de recherche revenu. **Version anglaise vérifiée en jeu** et essai réel réussi (C52, D36) ; pack PopTracker essayé en vrai (C53). États EN `en_00_debut`, `en_01_premier_controle`.
 - 2026-12-02 : v0.4.0 publiée. **Priorité de l'utilisateur : l'anglais d'abord**, le français ensuite. #64 noms officiels des pièces (C54, D37) : table de l'ARM9, lus par `read_place_names`.
+- 2026-12-02 : #19 **techniques de l'histoire** (C55, D38) : liste des techniques apprises (+0x98 de la fiche), 6 apprises par l'histoire ; option expérimentale `story_techniques` (le client les retire jusqu'à réception) ; essai réel réussi.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

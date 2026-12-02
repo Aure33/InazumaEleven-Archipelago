@@ -32,6 +32,7 @@ def ie_yaml(name: str, rng: random.Random) -> str:
     return (f"name: {name}\ngame: {GAME}\n{GAME}:\n"
             f"  goal_chapter: {rng.choice([10, rng.randint(1, 9)])}\n"
             f"  accessibility: {rng.choice(['full', 'minimal'])}\n"
+            f"  story_techniques: {rng.choice(['true', 'false'])}\n"
             f"  progression_balancing: {rng.randint(0, 99)}\n")
 
 

@@ -2,7 +2,7 @@ from collections import Counter
 
 from BaseClasses import ItemClassification, LocationProgressType
 
-from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, classification
+from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_MATCHES, included_milestones
 from . import InazumaElevenTestBase
@@ -86,3 +86,20 @@ class TestData(InazumaElevenTestBase):
             self.assertEqual(ItemClassification.progression, classification(key))
         for name in POINTS:
             self.assertEqual(ItemClassification.filler, classification(name))
+
+
+class TestStoryTechniques(InazumaElevenTestBase):
+    options = {"story_techniques": True}
+
+    def test_the_six_story_techniques_are_in_the_pool(self) -> None:
+        pool = {item.name for item in self.multiworld.itempool if item.player == self.player}
+        self.assertTrue(set(TECHNIQUE_ITEMS) <= pool)
+        self.assertEqual(1, self.world.fill_slot_data()["story_techniques"])
+
+
+class TestStoryTechniquesUpToChapterTwo(InazumaElevenTestBase):
+    options = {"story_techniques": True, "goal_chapter": 2}
+
+    def test_only_those_taught_by_the_goal(self) -> None:
+        pool = {item.name for item in self.multiworld.itempool if item.player == self.player} & set(TECHNIQUE_ITEMS)
+        self.assertEqual({"Kevin Dragonfly - Dragon Crash", "Axel Blaze - Fire Tornado"}, pool)

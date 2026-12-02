@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Item, ItemClassification
 
 from .location_data import ITEMS, POINTS
+from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
     from . import InazumaElevenWorld
@@ -21,9 +22,14 @@ USEFUL_KINDS = frozenset({"manual", "kit", "boots", "gloves", "bracelet", "penda
 FILLER_ITEM = "Mineral water"
 
 
+TECHNIQUE_ITEMS = {technique.item_name: technique for technique in STORY_TECHNIQUES}
+
+
 def classification(name: str) -> ItemClassification:
     if name in DOOR_KEYS:
         return ItemClassification.progression
+    if name in TECHNIQUE_ITEMS:
+        return ItemClassification.useful
     if name in ITEMS and ITEMS[name][1] in USEFUL_KINDS:
         return ItemClassification.useful
     return ItemClassification.filler
@@ -32,12 +38,14 @@ def classification(name: str) -> ItemClassification:
 ITEM_NAME_TO_ID: dict[str, int] = {
     **{name: number for name, (number, _) in ITEMS.items()},
     **{name: POINTS_ID_BASE[kind] + amount for name, (kind, amount) in POINTS.items()},
+    **{name: TECHNIQUE_ID_BASE + technique.code for name, technique in TECHNIQUE_ITEMS.items()},
 }
 
 ITEM_NAME_GROUPS: dict[str, set[str]] = {"Keys": set(DOOR_KEYS)}
 for _name, (_, _kind) in ITEMS.items():
     ITEM_NAME_GROUPS.setdefault(_kind.capitalize(), set()).add(_name)
 ITEM_NAME_GROUPS["Points"] = set(POINTS)
+ITEM_NAME_GROUPS["Story Techniques"] = set(TECHNIQUE_ITEMS)
 
 
 class InazumaElevenItem(Item):
@@ -48,9 +56,16 @@ def create_item(world: InazumaElevenWorld, name: str) -> InazumaElevenItem:
     return InazumaElevenItem(name, classification(name), ITEM_NAME_TO_ID[name], world.player)
 
 
+def included_techniques(world: InazumaElevenWorld) -> list[str]:
+    """Story technique items of this slot: with the option on, those the story teaches up to the goal chapter."""
+    if not world.options.story_techniques:
+        return []
+    return [technique.item_name for technique in STORY_TECHNIQUES if technique.chapter <= world.options.goal_chapter]
+
+
 def create_all_items(world: InazumaElevenWorld, contents: list[str]) -> None:
     """Put `contents` in the pool, topped up with filler to fill every location. When the added keys make it too long,
-    heals give way to them, cheapest first."""
+    heals give way to them, cheapest first (added keys and story techniques)."""
     contents = list(contents)
     slots = len(world.multiworld.get_unfilled_locations(world.player))
     heals = sorted((name for name in contents if name in ITEMS and ITEMS[name][1] == "heal"),
