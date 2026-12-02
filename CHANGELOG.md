@@ -5,7 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-Nothing yet.
+### Changed
+- Chest locations use the official English room names, read from the ROM (the name shown above the minimap): for
+  example "Clubhouse Yard - Milk" is now "Sport Clubs - Milk". Location IDs do not change. The outdoor gym area is
+  "Gym Area", to tell it from the gym itself.
 
 ## 0.4.0 - 2026-12-02
 
