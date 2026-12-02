@@ -1,5 +1,5 @@
-# Capture la fenêtre principale d'EmuHawk (sans la mettre au premier plan) dans ie1_research\remote\win.png
-param([string]$Out = "$env:USERPROFILE\archipelago\ie1_research\remote\win.png", [string]$Title = "BizHawk")
+# Capture une fenêtre (sans la mettre au premier plan) dans ie1_research\remote\win.png ; par défaut celle d'EmuHawk.
+param([string]$Out = "$env:USERPROFILE\archipelago\ie1_research\remote\win.png", [string]$Title = "BizHawk", [string]$Process = "EmuHawk")
 Add-Type -AssemblyName System.Drawing
 Add-Type @"
 using System; using System.Runtime.InteropServices; using System.Text; using System.Collections.Generic;
@@ -15,7 +15,7 @@ public class WS {
   public static List<IntPtr> Of(uint pid) { var l = new List<IntPtr>(); EnumWindows((h, p) => { uint q; GetWindowThreadProcessId(h, out q); if (q == pid && IsWindowVisible(h)) l.Add(h); return true; }, IntPtr.Zero); return l; }
 }
 "@
-foreach ($h in [WS]::Of((Get-Process EmuHawk).Id)) {
+foreach ($h in [WS]::Of([uint32](Get-Process $Process)[0].Id)) {
   $s = New-Object System.Text.StringBuilder 256; [void][WS]::GetWindowText($h, $s, 256)
   if (-not $s.ToString().Contains($Title)) { continue }
   $r = New-Object WS+RECT; [void][WS]::GetWindowRect($h, [ref]$r)

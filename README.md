@@ -12,3 +12,22 @@ Nothing is playable yet. You need your own copy of the game: this repository con
 - [Project board](https://github.com/users/Aure33/projects/3)
 - [Contributing](CONTRIBUTING.md): workflow, labels, releases
 - [Changelog](CHANGELOG.md)
+
+## PopTracker pack
+
+A [PopTracker](https://github.com/black-sliver/PopTracker) pack shows every room that holds a chest, with its minimap
+from the game and a pin per chest, and a Story tab with the matches and milestones of each chapter. With the
+Archipelago connection of PopTracker it follows your game: received keys, checked locations, the story chapter you
+have reached (what you can open now) and the area you are in.
+
+The minimaps come from your own ROM, so the pack is built on your computer:
+
+```sh
+python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt
+research/.venv/bin/python research/scripts/minimap.py render build/tracker_assets/minimaps "<your ROM>"
+ARCHIPELAGO=<Archipelago source checkout> <its Python> tools/build_poptracker.py    # pack in build/poptracker/
+```
+
+Then copy `build/poptracker/inazuma_eleven.zip` into the `packs` folder of PopTracker, load "Inazuma Eleven
+Archipelago" and connect with the AP button (server, slot name). The BizHawk Client must be connected too: it sends
+your chapter and map.

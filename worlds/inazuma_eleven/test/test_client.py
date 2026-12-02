@@ -1,8 +1,8 @@
 import unittest
 
 from .. import ram
-from ..client import (CHEST_CONTENTS, Contents, Snapshot, done_locations, given_amount, goal_reached, in_game,
-                      newly_opened, received_writes)
+from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, done_locations, given_amount, goal_reached,
+                      in_game, newly_opened, received_writes, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
 
@@ -79,3 +79,14 @@ class TestGiving(unittest.TestCase):
             [water, ITEM_NAME_TO_ID["900 Motivation Points"]])
         self.assertEqual({water: 99}, quantities)
         self.assertEqual({"Motivation Points": 999_999}, points)
+
+
+class TestTracker(unittest.TestCase):
+    def test_chapter_of_story_flag(self) -> None:
+        self.assertEqual(1, chapter_of(0))  # prologue, before StoryFlag 1000
+        self.assertEqual(1, chapter_of(1140))
+        self.assertEqual(6, chapter_of(6230))
+        self.assertEqual(10, chapter_of(10135))  # after the credits (research/decisions.md, C42)
+
+    def test_keys_are_per_slot(self) -> None:
+        self.assertNotEqual(tracker_keys(0, 1)["map"], tracker_keys(0, 2)["map"])
