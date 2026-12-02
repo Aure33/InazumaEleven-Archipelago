@@ -66,6 +66,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-02 : v0.4.0 publiée. **Priorité de l'utilisateur : l'anglais d'abord**, le français ensuite. #64 noms officiels des pièces (C54, D37) : table de l'ARM9, lus par `read_place_names`.
 - 2026-12-02 : #19 **techniques de l'histoire** (C55, D38) : liste des techniques apprises (+0x98 de la fiche), 6 apprises par l'histoire ; option expérimentale `story_techniques` (le client les retire jusqu'à réception) ; essai réel réussi.
 - 2026-12-02 : pack PopTracker joint à chaque version (#67). Recherche du recrutement (C56, en pause) et des **matchs amicaux** de Silvia (C57–C58). Options `goal` (`chapter` / `royal_academy` / `zeus`) et `friendly_matches` (D39) ; fin `inazuma_08` (parcours du gouverneur après la fin, C59, D40).
+- 2026-12-02 : v0.5.0 publiée (4 fins, matchs amicaux, techniques de l'histoire). #75 : tables des amicaux et des Matchs au sommet **vérifiées sur la ROM anglaise** (C60) ; la version anglaise lit les sauvegardes françaises. État EN `en_02_apres_fin`.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
