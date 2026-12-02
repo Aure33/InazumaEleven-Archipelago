@@ -27,7 +27,6 @@ logger = logging.getLogger("Client")
 
 MAP_CODE = re.compile(rb"mr\d\d[a-z]\d\d\0")
 ITEM_NAMES = {ap_id: name for name, ap_id in ITEM_NAME_TO_ID.items()}
-POINTS_ADDRESS = {"Motivation Points": ram.MOTIVATION_POINTS, "Friendship Points": ram.FRIENDSHIP_POINTS}
 POINTS_BY_ID = {ITEM_NAME_TO_ID[name]: (kind, amount) for name, (kind, amount) in POINTS.items()}
 
 
@@ -59,6 +58,17 @@ class Snapshot(NamedTuple):
     inventory: bytes
     points: dict[str, int]
     counter: int
+
+
+def release_of(header: bytes) -> ram.Addresses | None:
+    """Addresses of the release whose header copy this is, or None for another game or an unsupported release."""
+    if header[:len(ram.TITLE)] != ram.TITLE or header[0x10:0x12] != ram.MAKER or header[ram.REVISION_OFFSET] != 0:
+        return None
+    return ram.RELEASES.get(bytes(header[0x0C:0x10]))
+
+
+def points_addresses(at: ram.Addresses) -> dict[str, int]:
+    return {"Motivation Points": at.motivation_points, "Friendship Points": at.friendship_points}
 
 
 def in_game(map_code: bytes) -> bool:
@@ -140,6 +150,8 @@ class InazumaElevenClient(BizHawkClient):
 
     def __init__(self) -> None:
         super().__init__()
+        self.at = ram.FRENCH
+        """Addresses of the release being played (validate_rom)."""
         self.previous: Snapshot | None = None
         self.pending: list[int] = []
         """Chests opened on this map whose original item has not been taken back yet."""
@@ -151,8 +163,10 @@ class InazumaElevenClient(BizHawkClient):
             header = (await bizhawk.read(ctx.bizhawk_ctx, [(ram.ROM_HEADER_COPY, 0x20, ram.MAIN_RAM)]))[0]
         except bizhawk.RequestFailedError:
             return False
-        if header[:len(ram.EXPECTED_HEADER)] != ram.EXPECTED_HEADER or header[0x1E] != 0:
+        at = release_of(header)
+        if at is None:
             return False
+        self.at = at
         ctx.game = self.game
         ctx.items_handling = 0b111  # every item comes from the server, own world included (chests are taken back)
         ctx.want_slot_data = True
@@ -161,13 +175,13 @@ class InazumaElevenClient(BizHawkClient):
 
     async def read_snapshot(self, ctx: BizHawkClientContext) -> Snapshot:
         map_code, story_flag, milestones, chests, inventory, points, counter = await bizhawk.read(ctx.bizhawk_ctx, [
-            (ram.CURRENT_MAP, 8, ram.MAIN_RAM),
-            (ram.STORY_FLAG, 4, ram.MAIN_RAM),
-            (ram.MILESTONE_COUNTER, 4, ram.MAIN_RAM),
-            (ram.OPENED_CHESTS, ram.OPENED_CHESTS_SIZE, ram.MAIN_RAM),
-            (ram.INVENTORY, ram.INVENTORY_SIZE, ram.MAIN_RAM),
-            (ram.MOTIVATION_POINTS, 8, ram.MAIN_RAM),
-            (ram.RECEIVED_ITEMS_COUNTER, 4, ram.MAIN_RAM),
+            (self.at.current_map, 8, ram.MAIN_RAM),
+            (self.at.story_flag, 4, ram.MAIN_RAM),
+            (self.at.milestone_counter, 4, ram.MAIN_RAM),
+            (self.at.opened_chests, ram.OPENED_CHESTS_SIZE, ram.MAIN_RAM),
+            (self.at.inventory, ram.INVENTORY_SIZE, ram.MAIN_RAM),
+            (self.at.motivation_points, 8, ram.MAIN_RAM),
+            (self.at.received_items_counter, 4, ram.MAIN_RAM),
         ])
         return Snapshot(map_code, int.from_bytes(story_flag, "little"), int.from_bytes(milestones, "little"), chests,
                         inventory, {"Motivation Points": int.from_bytes(points[:4], "little"),
@@ -252,14 +266,15 @@ class InazumaElevenClient(BizHawkClient):
             taken.append(number)
         if not taken:
             return snapshot
-        writes, guards = [], [(ram.CURRENT_MAP, snapshot.map_code, ram.MAIN_RAM)]
+        writes, guards = [], [(self.at.current_map, snapshot.map_code, ram.MAIN_RAM)]
+        addresses = points_addresses(self.at)
         for kind, total in points.items():
             if total != snapshot.points[kind]:
-                writes.append((POINTS_ADDRESS[kind], total.to_bytes(4, "little"), ram.MAIN_RAM))
-                guards.append((POINTS_ADDRESS[kind], snapshot.points[kind].to_bytes(4, "little"), ram.MAIN_RAM))
+                writes.append((addresses[kind], total.to_bytes(4, "little"), ram.MAIN_RAM))
+                guards.append((addresses[kind], snapshot.points[kind].to_bytes(4, "little"), ram.MAIN_RAM))
         for slot in {CHEST_CONTENTS[number].item for number in taken if not CHEST_CONTENTS[number].points}:
-            writes.append((ram.INVENTORY + slot, [inventory[slot]], ram.MAIN_RAM))
-            guards.append((ram.INVENTORY + slot, [snapshot.inventory[slot]], ram.MAIN_RAM))
+            writes.append((self.at.inventory + slot, [inventory[slot]], ram.MAIN_RAM))
+            guards.append((self.at.inventory + slot, [snapshot.inventory[slot]], ram.MAIN_RAM))
         if not await bizhawk.guarded_write(ctx.bizhawk_ctx, writes, guards):
             return snapshot
         self.pending = [number for number in self.pending if number not in taken]
@@ -271,14 +286,15 @@ class InazumaElevenClient(BizHawkClient):
         if snapshot.counter >= len(received):
             return snapshot
         quantities, points = received_writes(snapshot, received)
-        writes = [(ram.INVENTORY + slot, [quantity], ram.MAIN_RAM) for slot, quantity in quantities.items()]
-        guards = [(ram.INVENTORY + slot, [snapshot.inventory[slot]], ram.MAIN_RAM) for slot in quantities]
+        writes = [(self.at.inventory + slot, [quantity], ram.MAIN_RAM) for slot, quantity in quantities.items()]
+        guards = [(self.at.inventory + slot, [snapshot.inventory[slot]], ram.MAIN_RAM) for slot in quantities]
+        addresses = points_addresses(self.at)
         for kind, total in points.items():
-            writes.append((POINTS_ADDRESS[kind], total.to_bytes(4, "little"), ram.MAIN_RAM))
-            guards.append((POINTS_ADDRESS[kind], snapshot.points[kind].to_bytes(4, "little"), ram.MAIN_RAM))
-        writes.append((ram.RECEIVED_ITEMS_COUNTER, len(received).to_bytes(4, "little"), ram.MAIN_RAM))
-        guards += [(ram.RECEIVED_ITEMS_COUNTER, snapshot.counter.to_bytes(4, "little"), ram.MAIN_RAM),
-                   (ram.CURRENT_MAP, snapshot.map_code, ram.MAIN_RAM)]
+            writes.append((addresses[kind], total.to_bytes(4, "little"), ram.MAIN_RAM))
+            guards.append((addresses[kind], snapshot.points[kind].to_bytes(4, "little"), ram.MAIN_RAM))
+        writes.append((self.at.received_items_counter, len(received).to_bytes(4, "little"), ram.MAIN_RAM))
+        guards += [(self.at.received_items_counter, snapshot.counter.to_bytes(4, "little"), ram.MAIN_RAM),
+                   (self.at.current_map, snapshot.map_code, ram.MAIN_RAM)]
         if not await bizhawk.guarded_write(ctx.bizhawk_ctx, writes, guards):
             return snapshot
         for ap_id in received[snapshot.counter:]:

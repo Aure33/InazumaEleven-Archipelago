@@ -61,6 +61,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-01 : v0.1.0 publiée. #16 **client BizHawk** (C46, D32) : essai réel réussi (contrôles, objets reçus, objet du coffre repris, rechargement sans doublon, objectif) ; client Windows = copie d'Archipelago de Claude `C:\Users\aurej\archipelago\Archipelago-research`, `tools/live_test.sh`.
 - 2026-12-01 : v0.2.0 publiée ; #17 `tools/mass_seeds.py` (CI). #18 **toute l'histoire** (D33) : 142 coffres, 26 matchs, 32 étapes, objectif = étape 255 ; chapitres des pièces vérifiés avec l'explorateur `research/scripts/crawl.py` (C47).
 - 2026-12-02 : #22 **pack PopTracker** (D34) : mini-cartes décodées depuis la ROM (C48, `research/scripts/minimap.py`), `tools/build_poptracker.py` (une fiche par pièce, onglet Story, logique = clés + chapitre envoyé par le client). Reste : essai réel. **BizHawk de recherche bloqué** depuis la nuit du 2026-12-02 (C50) : plus aucun EmuHawk ne démarre, redémarrage de Windows à demander.
+- 2026-12-02 : #38 **ROM anglaise** (C51, D35) : adresses EN = FR − 0x560 (BSS de même taille, décalée), client multi-version (`ram.RELEASES`) ; reste à vérifier en jeu.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

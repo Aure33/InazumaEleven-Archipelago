@@ -2,7 +2,7 @@ import unittest
 
 from .. import ram
 from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, done_locations, given_amount, goal_reached,
-                      in_game, newly_opened, received_writes, tracker_keys)
+                      in_game, newly_opened, received_writes, release_of, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
 
@@ -90,3 +90,23 @@ class TestTracker(unittest.TestCase):
 
     def test_keys_are_per_slot(self) -> None:
         self.assertNotEqual(tracker_keys(0, 1)["map"], tracker_keys(0, 2)["map"])
+
+
+class TestReleases(unittest.TestCase):
+    @staticmethod
+    def header(code: bytes, revision: int = 0) -> bytes:
+        header = bytearray(0x20)
+        header[:0x12] = ram.TITLE + code + ram.MAKER
+        header[ram.REVISION_OFFSET] = revision
+        return bytes(header)
+
+    def test_french_and_english(self) -> None:
+        self.assertEqual(ram.FRENCH, release_of(self.header(b"YEEF")))
+        english = release_of(self.header(b"YEEP"))
+        self.assertEqual(ram.FRENCH.inventory - 0x560, english.inventory)
+        self.assertEqual(ram.FRENCH.story_flag - 0x560, english.story_flag)
+
+    def test_other_games_and_revisions(self) -> None:
+        self.assertIsNone(release_of(self.header(b"YEEJ")))  # Japanese release: not supported
+        self.assertIsNone(release_of(self.header(b"YEEF", revision=1)))
+        self.assertIsNone(release_of(bytes(0x20)))
