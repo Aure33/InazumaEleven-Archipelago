@@ -55,6 +55,12 @@ class TestReading(unittest.TestCase):
         table[18:20] = (44).to_bytes(2, "little")  # node 9, Inazuma 08
         self.assertTrue(goal_reached(snapshot(top_matches=bytes(table)), 0, 9))
 
+    def test_challenge_tiers(self) -> None:
+        one, three = LOCATION_NAME_TO_ID["Win 1 Challenge"], LOCATION_NAME_TO_ID["Win 3 Challenges"]
+        self.assertEqual(set(), done_locations(snapshot(challenge_wins=0), {one, three}))
+        self.assertEqual({one}, done_locations(snapshot(challenge_wins=2), {one, three}))
+        self.assertEqual({one, three}, done_locations(snapshot(challenge_wins=3), {one, three}))
+
     def test_goal(self) -> None:
         self.assertFalse(goal_reached(snapshot(story_flag=1140), 2000))
         self.assertTrue(goal_reached(snapshot(story_flag=2000), 2000))

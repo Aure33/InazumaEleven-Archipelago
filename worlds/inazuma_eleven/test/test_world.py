@@ -4,8 +4,8 @@ from BaseClasses import ItemClassification, LocationProgressType
 
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from ..locations import (CHEST_ID_BASE, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, STORY_MATCHES,
-                         TOP_MATCHES, included_milestones)
+from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS,
+                         STORY_MATCHES, TOP_MATCHES, included_milestones)
 from . import InazumaElevenTestBase
 
 
@@ -160,3 +160,23 @@ class TestGoalInazuma08(InazumaElevenTestBase):
         self.assertEqual(9, slot_data["goal_top_match"])
         self.assertEqual(11, slot_data["goal_chapter"])
         self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
+
+
+class TestChallengeWins(InazumaElevenTestBase):
+    options = {"challenge_wins": 4}
+
+    def test_first_tiers_in_chapter_2(self) -> None:
+        names = location_names(self)
+        self.assertEqual({"Win 1 Challenge", "Win 3 Challenges", "Win 5 Challenges", "Win 10 Challenges"},
+                         names & set(CHALLENGES))
+        self.assertEqual("Chapter 2", self.multiworld.get_location("Win 1 Challenge", self.player).parent_region.name)
+        self.assertEqual(4, self.world.fill_slot_data()["challenge_wins"])
+
+
+class TestNoChallengesBeforeChapter2(InazumaElevenTestBase):
+    options = {"goal": "chapter", "goal_chapter": 1, "challenge_wins": 10}
+
+    def test_none(self) -> None:
+        self.assertFalse(location_names(self) & set(CHALLENGES))
+        self.assertEqual(0, self.world.fill_slot_data()["challenge_wins"])
+

@@ -21,6 +21,8 @@ FRIENDLY_ID_BASE = 7_000
 """A friendly match's location ID is FRIENDLY_ID_BASE + its games.dat entry."""
 TOP_MATCH_ID_BASE = 7_100
 """A Top Match's location ID is TOP_MATCH_ID_BASE + its node on the governor's route."""
+CHALLENGE_ID_BASE = 7_200
+"""A challenge tier's location ID is CHALLENGE_ID_BASE + its number of wins."""
 
 
 class StoryStep(NamedTuple):
@@ -112,6 +114,19 @@ TOP_MATCHES: dict[str, int] = {
 }
 INAZUMA_08_NODE = 9
 
+# Challenges won (research/decisions.md, C61): the game keeps no record of which club team was beaten, only a saved
+# count of the challenges won (ram.CHALLENGE_WINS). The tiers of the option challenge_wins, in order.
+CHALLENGE_WIN_TIERS = (1, 3, 5, 10, 15, 20, 25, 30, 40, 50)
+CHALLENGE_CHAPTER = 2
+"""Random challenges were met from chapter 2 on, not in chapter 1 (research/decisions.md, C61)."""
+
+
+def challenge_name(wins: int) -> str:
+    return f"Win {wins} Challenge{'s' if wins > 1 else ''}"
+
+
+CHALLENGES: dict[str, int] = {challenge_name(wins): wins for wins in CHALLENGE_WIN_TIERS}
+
 # StoryFlag at the start of each chapter: reaching the next one clears a chapter (states chNN_01_debut, issue #9).
 CHAPTER_START_FLAGS = {1: 1000, 2: 2000, 3: 3000, 4: 4000, 5: 5000, 6: 6000, 7: 7000, 8: 8000, 9: 9000, 10: 10000}
 LAST_CHAPTER = 10
@@ -129,12 +144,14 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: MATCH_ID_BASE + index for name, (index, _) in STORY_MATCHES.items()},
     **{name: FRIENDLY_ID_BASE + match.entry for name, match in FRIENDLY_MATCHES.items()},
     **{name: TOP_MATCH_ID_BASE + node for name, node in TOP_MATCHES.items()},
+    **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES),
                                             "Milestones": {title for _, title in STORY_MILESTONES},
                                             "Friendly Matches": set(FRIENDLY_MATCHES),
-                                            "Top Matches": set(TOP_MATCHES)}
+                                            "Top Matches": set(TOP_MATCHES),
+                                            "Challenges": set(CHALLENGES)}
 for _data in CHESTS:
     LOCATION_NAME_GROUPS.setdefault(_data.area, set()).add(_data.name)
 
@@ -172,6 +189,13 @@ def included_top_matches(world: InazumaElevenWorld) -> dict[str, int]:
     return TOP_MATCHES if world.options.last_chapter() == POST_GAME_CHAPTER else {}
 
 
+def included_challenges(world: InazumaElevenWorld) -> dict[str, int]:
+    """The first challenge_wins tiers, when the goal comes after the start of chapter 2."""
+    if world.options.last_chapter() < CHALLENGE_CHAPTER:
+        return {}
+    return dict(list(CHALLENGES.items())[:world.options.challenge_wins.value])
+
+
 def goal_story_flag(goal_chapter: int) -> int:
     """StoryFlag value that ends the goal chapter (the start of the next one). The whole story ends with milestone 255
     instead (research/decisions.md, D30), sent as goal_milestone."""
@@ -206,6 +230,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
                                                                       InazumaElevenLocation)
     for name in included_top_matches(world):
         world.get_region(chapter_region(POST_GAME_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
+                                                                          InazumaElevenLocation)
+    for name in included_challenges(world):
+        world.get_region(chapter_region(CHALLENGE_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                           InazumaElevenLocation)
     world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
