@@ -10,6 +10,10 @@ The whole story is in: the 142 chests, the 26 story matches and 32 story milesto
 the game ends:
 - **zeus**: win the Football Frontier final against Zeus and watch the credits (the whole story);
 - **royal_academy**: win the Football Frontier regional final against Royal Academy (the end of chapter 6);
+- **inazuma_08**: after the end of the story, beat Inazuma 08 at the end of the governor's Top Matches route (talk
+  to him in his office, on the 2nd floor of the main building). The eight teams before it are locations; The Woods
+  must be beaten with a team of Air players only and The Mountains with Fire players only, so recruit enough players
+  of those elements first;
 - **chapter**: the end of the chapter chosen in **Goal Chapter** (10, the default, is the whole story).
 
 Only the locations you can do before the goal are included.
@@ -17,7 +21,7 @@ Only the locations you can do before the goal are included.
 With the **Friendly Matches** option, winning a friendly match against each team of Silvia's first competition route
 sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm and Kirkwood. Talk to Silvia in the
 club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
-order.
+order. With the goal inazuma_08, Fallen Zeus, who joins the route after the end, is one too.
 
 ## What items are shuffled?
 

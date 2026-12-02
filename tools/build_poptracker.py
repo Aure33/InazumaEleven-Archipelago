@@ -39,7 +39,9 @@ from worlds.inazuma_eleven.locations import (
     LOCATION_NAME_TO_ID,
     MILESTONE_CHAPTERS,
     STORY_MATCHES,
+    TOP_MATCHES,
 )
+from worlds.inazuma_eleven.options import POST_GAME_CHAPTER
 
 OUT = REPO / "build/poptracker/inazuma_eleven"
 MINIMAPS = REPO / "build/tracker_assets/minimaps"
@@ -131,14 +133,15 @@ def build_board(title: str, rooms: dict[str, list[ChestData]]) -> tuple[Image.Im
 
 
 def story_board() -> Image.Image:
-    rows = -(-LAST_CHAPTER // STORY_COLUMNS)
+    rows = -(-POST_GAME_CHAPTER // STORY_COLUMNS)
     image = Image.new("RGB", (STORY_COLUMNS * STORY_W, rows * STORY_H), BACKGROUND)
     draw = ImageDraw.Draw(image)
-    for chapter in range(1, LAST_CHAPTER + 1):
+    for chapter in range(1, POST_GAME_CHAPTER + 1):
         x, y = ((chapter - 1) % STORY_COLUMNS) * STORY_W, ((chapter - 1) // STORY_COLUMNS) * STORY_H
         draw.rounded_rectangle((x + 6, y + 6, x + STORY_W - 6, y + STORY_H - 6), radius=10, outline=(200, 160, 60),
                                width=3)
-        draw.text((x + 18, y + 12), f"Chapter {chapter}", font=font(22), fill=GOLD)
+        title = "After the End" if chapter == POST_GAME_CHAPTER else f"Chapter {chapter}"
+        draw.text((x + 18, y + 12), title, font=font(22), fill=GOLD)
         draw.text((x + 18, y + 52), "Matches", font=font(15), fill=WHITE)
         draw.text((x + 18, y + 100), "Milestones", font=font(15), fill=WHITE)
         draw.text((x + 18, y + 148), "Friendlies", font=font(15), fill=WHITE)
@@ -195,8 +198,9 @@ def build() -> None:
     for name, (_, step) in sorted(STORY_MATCHES.items(), key=lambda item: item[1][0]):
         story[step.chapter][0].append(name)
     for number, title in STORY_MILESTONES:
-        if number != 255:  # the end of the game is the goal, not a location
-            story[MILESTONE_CHAPTERS[number]][1].append(title)
+        # The end of the game (255) is a location only when the goal comes after it (inazuma_08).
+        story[POST_GAME_CHAPTER if number == 255 else MILESTONE_CHAPTERS[number]][1].append(title)
+    story[POST_GAME_CHAPTER][0] += list(TOP_MATCHES)
     for name, match in FRIENDLY_MATCHES.items():
         story[match.chapter][2].append(name)
     for chapter, rows in story.items():
@@ -206,9 +210,7 @@ def build() -> None:
                 locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
-    goal_milestone = {title for number, title in STORY_MILESTONES if number == 255}
-    assert set(mapping) == {ap_id for name, ap_id in LOCATION_NAME_TO_ID.items() if name not in goal_milestone}, \
-        "every location of the world must be in the pack"
+    assert set(mapping) == set(LOCATION_NAME_TO_ID.values()), "every location of the world must be in the pack"
 
     for name, (code, colour, label) in KEYS.items():
         item_icon(colour, label).save(OUT / f"images/items/{code}.png")
@@ -219,9 +221,9 @@ def build() -> None:
              for name, (code, _, _) in KEYS.items()]
     items += [
         {"name": "Story chapter reached", "type": "consumable", "codes": "chapter", "img": "images/items/chapter.png",
-         "min_quantity": 1, "max_quantity": LAST_CHAPTER, "initial_quantity": 1},
+         "min_quantity": 1, "max_quantity": POST_GAME_CHAPTER, "initial_quantity": 1},
         {"name": "Goal chapter", "type": "consumable", "codes": "goalch", "img": "images/items/switch.png",
-         "max_quantity": LAST_CHAPTER, "initial_quantity": LAST_CHAPTER},
+         "max_quantity": POST_GAME_CHAPTER, "initial_quantity": LAST_CHAPTER},
         {"name": "Friendly matches in the slot", "type": "toggle", "codes": "friendly", "img": "images/items/switch.png"},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
          "img": "images/items/followmap.png", "initial_active_state": True},

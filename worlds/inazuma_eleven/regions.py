@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING
 
 from BaseClasses import Region
 
+from .options import POST_GAME_CHAPTER
+
 if TYPE_CHECKING:
     from . import InazumaElevenWorld
 
@@ -12,7 +14,7 @@ MENU = "Menu"
 
 
 def chapter_region(chapter: int) -> str:
-    return f"Chapter {chapter}"
+    return "After the End" if chapter == POST_GAME_CHAPTER else f"Chapter {chapter}"
 
 
 def create_and_connect_regions(world: InazumaElevenWorld) -> None:

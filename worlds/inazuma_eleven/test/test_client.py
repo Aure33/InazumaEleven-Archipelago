@@ -46,6 +46,15 @@ class TestReading(unittest.TestCase):
         self.assertEqual({occult}, done_locations(snapshot(friendlies=bytes(table)), {occult, wild}))
         self.assertEqual(set(), done_locations(snapshot(), {occult}))
 
+    def test_top_matches_and_inazuma_08(self) -> None:
+        woods, pick = LOCATION_NAME_TO_ID["Top Match - The Woods"], LOCATION_NAME_TO_ID["Top Match - FF Regional Pick A"]
+        table = bytearray(ram.TOP_MATCHES_SIZE)
+        table[2:4] = (44).to_bytes(2, "little")  # node 1, FF Regional Pick A: the value of the real win seen in game
+        self.assertEqual({pick}, done_locations(snapshot(top_matches=bytes(table)), {pick, woods}))
+        self.assertFalse(goal_reached(snapshot(top_matches=bytes(table), milestones=255), 0, 9))
+        table[18:20] = (44).to_bytes(2, "little")  # node 9, Inazuma 08
+        self.assertTrue(goal_reached(snapshot(top_matches=bytes(table)), 0, 9))
+
     def test_goal(self) -> None:
         self.assertFalse(goal_reached(snapshot(story_flag=1140), 2000))
         self.assertTrue(goal_reached(snapshot(story_flag=2000), 2000))
@@ -95,7 +104,8 @@ class TestTracker(unittest.TestCase):
         self.assertEqual(1, chapter_of(0))  # prologue, before StoryFlag 1000
         self.assertEqual(1, chapter_of(1140))
         self.assertEqual(6, chapter_of(6230))
-        self.assertEqual(10, chapter_of(10135))  # after the credits (research/decisions.md, C42)
+        self.assertEqual(10, chapter_of(10135))  # back before the final after the credits (research/decisions.md, C42)
+        self.assertEqual(11, chapter_of(10135, 255))  # but milestone 255 stays: after the end
 
     def test_keys_are_per_slot(self) -> None:
         self.assertNotEqual(tracker_keys(0, 1)["map"], tracker_keys(0, 2)["map"])
