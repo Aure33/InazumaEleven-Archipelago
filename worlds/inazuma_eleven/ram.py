@@ -2,7 +2,8 @@
 
 The constants are those of the French release (YEEF rev. 0), each checked in game (research/ram_map.md). The English
 release (YEEP rev. 0) has the same code and data with a 0x560-byte shorter ARM9 binary: its whole static data area
-(BSS) is the French one moved 0x560 bytes down, which holds every address below (research/decisions.md, C51).
+(BSS) is the French one moved 0x560 bytes down, which holds every address below (research/decisions.md, C51; checked in
+game on the English release, C52).
 """
 from typing import NamedTuple
 

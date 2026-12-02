@@ -212,3 +212,13 @@ même défaut.
 
 ## Hypothèses à vérifier
 - Drapeaux des étapes, des matchs : issue #11.
+
+### Version anglaise (`YEEP`)
+Toutes les adresses ci-dessus moins `0x560` (C51, vérifié en jeu C52). États nommés de la ROM anglaise (ne se chargent
+qu'avec `ie1_research_en.nds`) :
+
+| Nom | Moment | StoryFlag |
+|---|---|---|
+| `en_00_debut` | début du chapitre 1, local du club (`mr01i11`), fichier « 1 » | 1000 |
+| `en_01_premier_controle` | `mr01b04`, « Go to the pitch to practise! », coffre du parking (n° 31) encore fermé | 1020 |
+

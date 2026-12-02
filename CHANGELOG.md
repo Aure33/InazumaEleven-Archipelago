@@ -11,8 +11,8 @@ This file lists the notable changes to the world. Versions follow `world_version
   world (door keys) plus the story chapter you have reached.
 - The BizHawk Client stores your current map and story chapter in the server's data storage, for the pack: it opens
   the tab of your area and shows what you can open now.
-- Experimental support of the English European release (YEEP): the client finds its addresses from the French ones
-  (the whole static data area is 0x560 bytes lower). Not tested in game yet.
+- Support of the English European release (YEEP), tested in game: checks, received items, chest items taken back,
+  goal and the PopTracker pack.
 
 ## 0.3.0 - 2026-12-01
 
