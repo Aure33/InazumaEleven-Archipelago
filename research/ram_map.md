@@ -47,6 +47,8 @@ Se téléporter : `python3 research/scripts/where.py goto <x> <z> [y]` (dans la 
 Dans les **mini-matchs** (« Défi »), le score ne compte pas : 1-0 écrit puis temps écoulé → « Défi perdu ! ». Il faut
 réaliser la condition (ex. envoyer le ballon sur le casier).
 
+Compteurs des **Défis** (mini-matchs, C61), u32 sauvegardés : `0x020CB15C` joués, `0x020CB160` gagnés, `0x020CB164` perdus, `0x020CB168` fuites ; `0x020CB11C` (u16) = dernier adversaire de Défi (fiche `games.dat`). États : `enc_baseball` (rencontre contre « Battes en mousse », avant le coup d'envoi), `enc_baseball_gagne` (après la victoire).
+
 ## Personnages et stylet
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |
