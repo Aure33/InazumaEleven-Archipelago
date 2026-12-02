@@ -2,9 +2,10 @@ import unittest
 
 from .. import ram
 from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, done_locations, given_amount, goal_reached,
-                      in_game, newly_opened, received_writes, release_of, tracker_keys)
+                      in_game, newly_opened, received_writes, release_of, technique_writes, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
+from ..techniques import TECHNIQUE_ID_BASE
 
 
 def snapshot(**changes) -> Snapshot:
@@ -110,3 +111,37 @@ class TestReleases(unittest.TestCase):
         self.assertIsNone(release_of(self.header(b"YEEJ")))  # Japanese release: not supported
         self.assertIsNone(release_of(self.header(b"YEEF", revision=1)))
         self.assertIsNone(release_of(bytes(0x20)))
+
+
+def record(name: bytes, unit: int, slots: tuple[int, ...]) -> bytes:
+    data = bytearray(ram.PLAYER_RECORD_SIZE)
+    data[:len(name)] = name
+    data[ram.RECORD_UNIT:ram.RECORD_UNIT + 2] = unit.to_bytes(2, "little")
+    for i, technique in enumerate(slots):
+        data[ram.RECORD_TECHNIQUES + 2 * i:ram.RECORD_TECHNIQUES + 2 * i + 2] = technique.to_bytes(2, "little")
+    return bytes(data)
+
+
+class TestStoryTechniques(unittest.TestCase):
+    FIRE_TORNADO = TECHNIQUE_ID_BASE + 143
+
+    def test_taken_back_while_the_story_teaches_it(self) -> None:
+        records = record(b"Mark Evans", 1, ()) + record(b"Axel Blaze", 10, (143,))
+        offset = ram.PLAYER_RECORD_SIZE + ram.RECORD_TECHNIQUES
+        self.assertEqual([(offset, bytes(2))], technique_writes(records, set(), 2115))
+
+    def test_left_alone_outside_the_story_range(self) -> None:
+        # Learned later, e.g. from the Fire Tornado manual: never removed.
+        self.assertEqual([], technique_writes(record(b"Axel Blaze", 10, (143,)), set(), 5000))
+
+    def test_given_once_received(self) -> None:
+        writes = technique_writes(record(b"Axel Blaze", 10, (140,)), {self.FIRE_TORNADO}, 5000)
+        self.assertEqual([(ram.RECORD_TECHNIQUES + 2, (143).to_bytes(2, "little")),
+                          (ram.RECORD_TECHNIQUE_FLAGS + 1, bytes(1))], writes)
+        self.assertEqual([], technique_writes(record(b"Axel Blaze", 10, (140, 143)), {self.FIRE_TORNADO}, 5000))
+
+    def test_received_technique_is_not_an_inventory_item(self) -> None:
+        self.assertEqual(({}, {}), received_writes(snapshot(), [self.FIRE_TORNADO]))
+
+    def test_unreadable_records_are_skipped(self) -> None:
+        self.assertEqual([], technique_writes(record(b"\xe0\x09\x0e\x02", 10, (143,)), set(), 2115))

@@ -55,7 +55,7 @@ class InazumaElevenWorld(World):
         rules.set_all_rules(self)
 
     def create_items(self) -> None:
-        items.create_all_items(self, locations.original_contents(self))
+        items.create_all_items(self, locations.original_contents(self) + items.included_techniques(self))
 
     def create_item(self, name: str) -> items.InazumaElevenItem:
         return items.create_item(self, name)
@@ -68,4 +68,6 @@ class InazumaElevenWorld(World):
             "goal_chapter": self.options.goal_chapter.value,
             # The client sends the goal when StoryFlag reaches this value (0: the whole story, milestone 255 instead).
             "goal_story_flag": locations.goal_story_flag(self.options.goal_chapter.value),
+            # The client takes story techniques back until their item is received (techniques.py).
+            "story_techniques": self.options.story_techniques.value,
         }

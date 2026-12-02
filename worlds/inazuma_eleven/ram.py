@@ -38,6 +38,18 @@ MILESTONE_COUNTER = 0x0DC66C
 """u32, number of the last story milestone reached, 101 to 255 (research/decisions.md, C43)."""
 CURRENT_MAP = 0x0D4808
 """8 bytes of text, the code of the current map (mr01b04...)."""
+PLAYER_RECORDS = 0x0E09E0
+"""Player records, right after the chest table: the team in a changing order, and more players around matches
+(research/decisions.md, C55). Name at +0, unitbase number at +0x42, learned techniques at +0x98."""
+PLAYER_RECORD_SIZE = 0xFC
+PLAYER_RECORD_COUNT = 96
+"""How many records the client reads: up to 80 seen around a match (Axel Blaze was record 68); other data follows."""
+RECORD_UNIT = 0x42
+RECORD_TECHNIQUES = 0x98
+"""4 u16 slots, the techniques the player has learned (0 = empty), filled in order by the game's learn routine."""
+RECORD_TECHNIQUE_FLAGS = 0xA4
+"""1 byte per technique slot, set to 0 by the learn routine when it fills the slot."""
+TECHNIQUE_SLOTS = 4
 
 
 
@@ -52,10 +64,11 @@ class Addresses(NamedTuple):
     story_flag: int
     milestone_counter: int
     current_map: int
+    player_records: int
 
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
-                   STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP)
+                   STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS)
 ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""
