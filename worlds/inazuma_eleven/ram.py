@@ -50,6 +50,10 @@ RECORD_TECHNIQUES = 0x98
 RECORD_TECHNIQUE_FLAGS = 0xA4
 """1 byte per technique slot, set to 0 by the learn routine when it fills the slot."""
 TECHNIQUE_SLOTS = 4
+FRIENDLY_MATCHES = 0x0CB644
+"""u16 per friendly match, index = games.dat entry - 33: wins = value >> 5, the best grade in the 5 low bits; 0 until
+the first win (research/decisions.md, C57-C58)."""
+FRIENDLY_MATCHES_SIZE = 2 * 34
 
 
 
@@ -65,10 +69,11 @@ class Addresses(NamedTuple):
     milestone_counter: int
     current_map: int
     player_records: int
+    friendly_matches: int
 
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
-                   STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS)
+                   STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS, FRIENDLY_MATCHES)
 ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""

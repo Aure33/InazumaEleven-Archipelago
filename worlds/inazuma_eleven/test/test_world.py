@@ -4,7 +4,8 @@ from BaseClasses import ItemClassification, LocationProgressType
 
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, STORY_MATCHES, included_milestones
+from ..locations import (CHEST_ID_BASE, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, STORY_MATCHES,
+                         included_milestones)
 from . import InazumaElevenTestBase
 
 
@@ -103,3 +104,42 @@ class TestStoryTechniquesUpToChapterTwo(InazumaElevenTestBase):
     def test_only_those_taught_by_the_goal(self) -> None:
         pool = {item.name for item in self.multiworld.itempool if item.player == self.player} & set(TECHNIQUE_ITEMS)
         self.assertEqual({"Kevin Dragonfly - Dragon Crash", "Axel Blaze - Fire Tornado"}, pool)
+
+
+def location_names(test: InazumaElevenTestBase) -> set[str]:
+    return {location.name for location in test.multiworld.get_locations(test.player) if location.address}
+
+
+class TestGoalRoyalAcademy(InazumaElevenTestBase):
+    options = {"goal": "royal_academy", "goal_chapter": 2, "friendly_matches": True}
+
+    def test_nothing_after_the_regional_final(self) -> None:
+        names = location_names(self)
+        chests = {data.name for data in CHESTS if data.chapter <= 6}
+        matches = {name for name, (_, step) in STORY_MATCHES.items() if step.chapter <= 6}
+        milestones = {title for number, title in STORY_MILESTONES if MILESTONE_CHAPTERS[number] <= 6}
+        friendlies = {"Friendly Match - Occult", "Friendly Match - Wild", "Friendly Match - Brainwashing",
+                      "Friendly Match - Otaku"}
+        self.assertEqual(chests | matches | milestones | friendlies, names)
+        self.assertIn("Royal Academy Match", names)
+
+    def test_goal_is_the_start_of_chapter_seven(self) -> None:
+        slot_data = self.world.fill_slot_data()
+        self.assertEqual(7000, slot_data["goal_story_flag"])
+        self.assertEqual(6, slot_data["goal_chapter"])
+
+
+class TestGoalZeus(InazumaElevenTestBase):
+    options = {"goal": "zeus", "goal_chapter": 3, "friendly_matches": True}
+
+    def test_whole_story_and_the_friendlies_before_the_final(self) -> None:
+        names = location_names(self)
+        self.assertTrue(set(FRIENDLY_MATCHES) <= names)
+        self.assertTrue({data.name for data in CHESTS} <= names)
+        self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
+        self.assertEqual(1, self.world.fill_slot_data()["friendly_matches"])
+
+
+class TestNoFriendliesByDefault(InazumaElevenTestBase):
+    def test_no_friendly_match(self) -> None:
+        self.assertEqual(set(), location_names(self) & set(FRIENDLY_MATCHES))

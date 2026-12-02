@@ -33,7 +33,13 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 from worlds.inazuma_eleven.client import tracker_keys
 from worlds.inazuma_eleven.items import DOOR_KEYS, ITEM_NAME_TO_ID
 from worlds.inazuma_eleven.location_data import CHESTS, STORY_MILESTONES, ChestData
-from worlds.inazuma_eleven.locations import LAST_CHAPTER, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, STORY_MATCHES
+from worlds.inazuma_eleven.locations import (
+    FRIENDLY_MATCHES,
+    LAST_CHAPTER,
+    LOCATION_NAME_TO_ID,
+    MILESTONE_CHAPTERS,
+    STORY_MATCHES,
+)
 
 OUT = REPO / "build/poptracker/inazuma_eleven"
 MINIMAPS = REPO / "build/tracker_assets/minimaps"
@@ -55,7 +61,7 @@ BOARDS = (("Raimon Outside", ("mr01b",)), ("Raimon Buildings", ("mr01i",)), ("In
           ("Away", ("mr03", "mr04", "mr05", "mr06")))
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 300, 280, 180, 28, 14
 PIN, PIN_STEP, PINS_PER_ROW = 24, 32, 8
-STORY_COLUMNS, STORY_W, STORY_H = 2, 620, 150
+STORY_COLUMNS, STORY_W, STORY_H = 2, 620, 200
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -135,6 +141,7 @@ def story_board() -> Image.Image:
         draw.text((x + 18, y + 12), f"Chapter {chapter}", font=font(22), fill=GOLD)
         draw.text((x + 18, y + 52), "Matches", font=font(15), fill=WHITE)
         draw.text((x + 18, y + 100), "Milestones", font=font(15), fill=WHITE)
+        draw.text((x + 18, y + 148), "Friendlies", font=font(15), fill=WHITE)
     return image
 
 
@@ -151,9 +158,12 @@ def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image
     return image
 
 
-def location(name: str, chapter: int, keys: tuple[str, ...], map_name: str, spot: tuple[int, int]) -> dict:
+def location(name: str, chapter: int, keys: tuple[str, ...], map_name: str, spot: tuple[int, int],
+             option: str | None = None) -> dict:
+    """`option`: code of the toggle that slot_data turns on when the location is in the slot (an optional kind)."""
     rule = ",".join([f"chapter:{chapter}"] + [KEYS[key][0] for key in keys])
-    return {"name": name, "access_rules": [rule], "visibility_rules": [f"goalch:{chapter}"],
+    visible = ",".join([f"goalch:{chapter}"] + ([option] if option else []))
+    return {"name": name, "access_rules": [rule], "visibility_rules": [visible],
             "sections": [{"name": "Item", "item_count": 1}],
             "map_locations": [{"map": map_name, "x": spot[0], "y": spot[1]}]}
 
@@ -181,16 +191,19 @@ def build() -> None:
 
     story_board().save(OUT / "images/maps/story.png")
     maps.append({"name": "story", "location_size": 28, "location_border_thickness": 3, "img": "images/maps/story.png"})
-    story: dict[int, list[list[str]]] = defaultdict(lambda: [[], []])
+    story: dict[int, list[list[str]]] = defaultdict(lambda: [[], [], []])
     for name, (_, step) in sorted(STORY_MATCHES.items(), key=lambda item: item[1][0]):
         story[step.chapter][0].append(name)
     for number, title in STORY_MILESTONES:
         if number != 255:  # the end of the game is the goal, not a location
             story[MILESTONE_CHAPTERS[number]][1].append(title)
+    for name, match in FRIENDLY_MATCHES.items():
+        story[match.chapter][2].append(name)
     for chapter, rows in story.items():
         for row, names in enumerate(rows):
             for index, name in enumerate(names):
-                locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index)))
+                option = "friendly" if row == 2 else None
+                locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     goal_milestone = {title for number, title in STORY_MILESTONES if number == 255}
@@ -209,6 +222,7 @@ def build() -> None:
          "min_quantity": 1, "max_quantity": LAST_CHAPTER, "initial_quantity": 1},
         {"name": "Goal chapter", "type": "consumable", "codes": "goalch", "img": "images/items/switch.png",
          "max_quantity": LAST_CHAPTER, "initial_quantity": LAST_CHAPTER},
+        {"name": "Friendly matches in the slot", "type": "toggle", "codes": "friendly", "img": "images/items/switch.png"},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
          "img": "images/items/followmap.png", "initial_active_state": True},
     ]
@@ -278,6 +292,8 @@ function onClear(slot_data)
         if section then section.AvailableChestCount = section.ChestCount end
     end
     if slot_data["goal_chapter"] ~= nil then set_count("goalch", slot_data["goal_chapter"]) end
+    local friendly = Tracker:FindObjectForCode("friendly")
+    if friendly then friendly.Active = slot_data["friendly_matches"] == 1 end
     set_count("chapter", 1)
     -- Current map and chapter, stored by the client.
     local suffix = Archipelago.TeamNumber .. "_" .. Archipelago.PlayerNumber

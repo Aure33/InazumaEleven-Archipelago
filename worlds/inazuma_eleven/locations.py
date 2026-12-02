@@ -16,6 +16,8 @@ CHEST_ID_BASE = 1_000
 MILESTONE_ID_BASE = 3_000
 """A story milestone's location ID is MILESTONE_ID_BASE + its number (101-255)."""
 MATCH_ID_BASE = 5_000
+FRIENDLY_ID_BASE = 7_000
+"""A friendly match's location ID is FRIENDLY_ID_BASE + its games.dat entry."""
 
 
 class StoryStep(NamedTuple):
@@ -68,6 +70,29 @@ STORY_MATCHES: dict[str, tuple[int, StoryStep]] = {
     "Zeus Match (Dark's Office)": (26, StoryStep(10, 10280)),  # games.dat 17, at 10270
 }
 
+
+
+class FriendlyMatch(NamedTuple):
+    entry: int
+    """games.dat entry of the match; its win count is at ram.FRIENDLY_MATCHES + 2 * (entry - 33)."""
+    chapter: int
+    """First chapter in which it can be played: the team is on Silvia's route from the start of that chapter (bit
+    entry - 33 of the route mask, read in every research state) and the team before it on the branch is too."""
+
+
+# Silvia's first competition route (research/decisions.md, C57-C58): two branches, played in order, each ending in a
+# reward chest. Fallen Zeus (entry 42) only comes after the end of the story: left out until a post-game goal exists.
+FRIENDLY_MATCHES: dict[str, FriendlyMatch] = {
+    "Friendly Match - Occult": FriendlyMatch(34, 3),
+    "Friendly Match - Wild": FriendlyMatch(35, 4),
+    "Friendly Match - Brainwashing": FriendlyMatch(36, 5),
+    "Friendly Match - Otaku": FriendlyMatch(37, 6),
+    "Friendly Match - Royal Academy": FriendlyMatch(38, 9),
+    "Friendly Match - Shuriken": FriendlyMatch(39, 8),
+    "Friendly Match - Farm": FriendlyMatch(40, 9),
+    "Friendly Match - Kirkwood": FriendlyMatch(41, 10),
+}
+
 # StoryFlag at the start of each chapter: reaching the next one clears a chapter (states chNN_01_debut, issue #9).
 CHAPTER_START_FLAGS = {1: 1000, 2: 2000, 3: 3000, 4: 4000, 5: 5000, 6: 6000, 7: 7000, 8: 8000, 9: 9000, 10: 10000}
 LAST_CHAPTER = 10
@@ -83,10 +108,12 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{data.name: CHEST_ID_BASE + data.number for data in CHESTS},
     **{title: MILESTONE_ID_BASE + number for number, title in STORY_MILESTONES},
     **{name: MATCH_ID_BASE + index for name, (index, _) in STORY_MATCHES.items()},
+    **{name: FRIENDLY_ID_BASE + match.entry for name, match in FRIENDLY_MATCHES.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES),
-                                            "Milestones": {title for _, title in STORY_MILESTONES}}
+                                            "Milestones": {title for _, title in STORY_MILESTONES},
+                                            "Friendly Matches": set(FRIENDLY_MATCHES)}
 for _data in CHESTS:
     LOCATION_NAME_GROUPS.setdefault(_data.area, set()).add(_data.name)
 
@@ -99,18 +126,24 @@ class InazumaElevenLocation(Location):
 
 
 def included_chests(world: InazumaElevenWorld) -> list[ChestData]:
-    return [data for data in CHESTS if data.chapter <= world.options.goal_chapter]
+    return [data for data in CHESTS if data.chapter <= world.options.last_chapter()]
 
 
 def included_milestones(world: InazumaElevenWorld) -> list[tuple[int, str]]:
     """Story milestones before the goal (the last one, 255, is the end of the game: it is the goal there)."""
-    goal = world.options.goal_chapter.value
+    goal = world.options.last_chapter()
     return [(number, title) for number, title in STORY_MILESTONES
             if MILESTONE_CHAPTERS[number] <= goal and number != 255]
 
 
 def included_matches(world: InazumaElevenWorld) -> dict[str, StoryStep]:
-    return {name: step for name, (_, step) in STORY_MATCHES.items() if step.chapter <= world.options.goal_chapter}
+    return {name: step for name, (_, step) in STORY_MATCHES.items() if step.chapter <= world.options.last_chapter()}
+
+
+def included_friendlies(world: InazumaElevenWorld) -> dict[str, FriendlyMatch]:
+    if not world.options.friendly_matches:
+        return {}
+    return {name: match for name, match in FRIENDLY_MATCHES.items() if match.chapter <= world.options.last_chapter()}
 
 
 def goal_story_flag(goal_chapter: int) -> int:
@@ -142,6 +175,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     for name, step in included_matches(world).items():
         world.get_region(chapter_region(step.chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                      InazumaElevenLocation)
-    world.get_region(chapter_region(world.options.goal_chapter.value)).add_event(
+    for name, match in included_friendlies(world).items():
+        world.get_region(chapter_region(match.chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
+                                                                      InazumaElevenLocation)
+    world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
 
