@@ -23,6 +23,11 @@ sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, F
 club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
 order. With the goal inazuma_08, Fallen Zeus, who joins the route after the end, is one too.
 
+With the **Challenge Wins** option, winning challenges sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins
+(the option sets how many of these tiers are in). Challenges are the mini-matches against club teams that you meet at
+random while walking around, from chapter 2 on; the game counts every challenge won, story challenges included, and
+keeps the count in your save, so wins made while the client is closed still count.
+
 ## What items are shuffled?
 
 The contents of the chests: drinks and food, equipment (kits, boots, gloves, bracelets, pendants), technique

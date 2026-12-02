@@ -51,6 +51,19 @@ class FriendlyMatches(Toggle):
     display_name = "Friendly Matches"
 
 
+class ChallengeWins(Range):
+    """
+    Winning challenges (the mini-matches against club teams met at random while walking around, from chapter 2 on)
+    sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins. This sets how many of these tiers are locations: 0
+    for none, 10 for all of them (up to 50 wins). The game counts every challenge won, story challenges included.
+    """
+
+    display_name = "Challenge Wins"
+    range_start = 0
+    range_end = 10
+    default = 0
+
+
 class StoryTechniques(Toggle):
     """
     Experimental. The six techniques the story teaches (Axel Blaze's Fire Tornado, Mark Evans' Majin The Hand...) are
@@ -65,6 +78,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     goal: Goal
     goal_chapter: GoalChapter
     friendly_matches: FriendlyMatches
+    challenge_wins: ChallengeWins
     story_techniques: StoryTechniques
 
     def last_chapter(self) -> int:

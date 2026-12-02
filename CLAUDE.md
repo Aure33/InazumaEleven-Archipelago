@@ -67,6 +67,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-02 : #19 **techniques de l'histoire** (C55, D38) : liste des techniques apprises (+0x98 de la fiche), 6 apprises par l'histoire ; option expérimentale `story_techniques` (le client les retire jusqu'à réception) ; essai réel réussi.
 - 2026-12-02 : pack PopTracker joint à chaque version (#67). Recherche du recrutement (C56, en pause) et des **matchs amicaux** de Silvia (C57–C58). Options `goal` (`chapter` / `royal_academy` / `zeus`) et `friendly_matches` (D39) ; fin `inazuma_08` (parcours du gouverneur après la fin, C59, D40).
 - 2026-12-02 : v0.5.0 publiée (4 fins, matchs amicaux, techniques de l'histoire). #75 : tables des amicaux et des Matchs au sommet **vérifiées sur la ROM anglaise** (C60) ; la version anglaise lit les sauvegardes françaises. État EN `en_02_apres_fin`.
+- 2026-12-02 : #23 **Défis contre les clubs** : le jeu ne retient pas les équipes battues, seulement des compteurs (C61) → option `challenge_wins` = paliers de 1 à 50 Défis gagnés (D41, choix de l'utilisateur), compteur `0x020CB160` vérifié aussi en anglais. États `enc_baseball`, `enc_baseball_gagne`.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

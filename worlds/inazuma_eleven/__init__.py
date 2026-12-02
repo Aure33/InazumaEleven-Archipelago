@@ -72,6 +72,8 @@ class InazumaElevenWorld(World):
             "goal_top_match": locations.INAZUMA_08_NODE if self.options.last_chapter() == POST_GAME_CHAPTER else 0,
             # The PopTracker pack shows the friendly matches only when they are in the slot.
             "friendly_matches": self.options.friendly_matches.value,
+            # The PopTracker pack shows this many challenge tiers (none before the goal chapter 2).
+            "challenge_wins": len(locations.included_challenges(self)),
             # The client takes story techniques back until their item is received (techniques.py).
             "story_techniques": self.options.story_techniques.value,
         }

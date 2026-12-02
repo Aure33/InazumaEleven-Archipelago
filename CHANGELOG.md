@@ -5,6 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- Option **Challenge Wins**: checks for winning 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 challenges (the random
+  mini-matches against club teams, from chapter 2 on); the option sets how many of these tiers are in (0, the default:
+  none). The count is kept in the game's save. The PopTracker pack shows them on the Story tab, in chapter 2.
+
 ## 0.5.0 - 2026-12-02
 
 Four goals, friendly matches and story techniques.
