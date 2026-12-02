@@ -51,6 +51,7 @@ FILES = {
 COMMAND_SIZE = 28  # fiche de command.dat ; u16 n° 10 = case du nom, u16 n° 11 = case de la description
 COMMAND_TEXT_SLOT = 32  # command.STR : cases de 32 octets (une description peut en occuper plusieurs)
 MAP_SCRIPTS = re.compile(r"data_iz/script/fr/(mr\w{5})\.(mbld|mdjd)")
+MAP_SCRIPTS_ANY = re.compile(r"data_iz/script/(fr|en)/mr\w{5}\.mbld")
 
 # Commandes de script qui touchent l'inventaire, trouvées dans le code (aiguillage des opcodes 0x40xx de l'overlay 15
 # à 0x0214AE78 : cas = opcode − 0x4001). Voir research/decisions.md (C9–C11).
@@ -168,6 +169,37 @@ def read_treasure(data: bytes) -> dict[int, list[tuple[int, int]]]:
         if content:
             chests[i + 1] = content
     return chests
+
+
+PLACE_NAME_COUNT = 73
+"""Noms de pièces affichés en haut de la mini-carte (C54) : 73 pointeurs consécutifs dans l'ARM9, à partir de celui du
+nom de la porte principale."""
+LABELLED_MAP = re.compile(r"mr0[1-4][bi](0\d|[1-4]\d)|mr06b01")
+"""Cartes qui ont un nom, dans l'ordre trié des codes : pas les variantes (b51, b91, i99…), ni le terrain de la Royal
+Academy (mr03i02, compté à part ci-dessous), ni les salles du centre d'entraînement (mr05)."""
+UNLABELLED_MAPS = {"mr03i02"}
+MAP_VARIANTS = {"mr01b51": "mr01b01", "mr01b52": "mr01b01", "mr02b91": "mr02b02", "mr02b92": "mr02b13"}
+"""Variantes d'une carte (porte principale, tour : autre moment de la journée) : même nom que la carte de base."""
+
+
+def read_place_names(rom: ndspy.rom.NintendoDSRom, known: bytes, index: int = 0) -> dict[str, str]:
+    """Code de carte → nom de la pièce, tiré de la table de l'ARM9 (C54). `known` = le nom n° `index` de la table dans
+    cette version (b"Front Gate", 0 en anglais ; b"Foyer sportif", 3 en français) : il sert à trouver la table."""
+    arm9 = rom.loadArm9()
+    code, base = bytes(arm9.save(compress=False)), arm9.ramAddress
+    text = code.find(known + b"\0")
+    pointer = struct.pack("<I", base + text)
+    table = next(o for o in range(0, len(code) - 3, 4) if code[o:o + 4] == pointer) - 4 * index
+    names = []
+    for k in range(PLACE_NAME_COUNT):
+        address = struct.unpack_from("<I", code, table + 4 * k)[0] - base
+        names.append(decode(code[address:address + 64]))
+    maps = sorted({path.split("/")[-1][:7] for path in _all_names(rom) if MAP_SCRIPTS_ANY.fullmatch(path)})
+    labelled = [m for m in maps if LABELLED_MAP.fullmatch(m) and m not in UNLABELLED_MAPS]
+    if len(labelled) != PLACE_NAME_COUNT:
+        raise ValueError(f"{len(labelled)} cartes à nommer pour {PLACE_NAME_COUNT} noms")
+    found = dict(zip(labelled, names))
+    return found | {variant: found[base_map] for variant, base_map in MAP_VARIANTS.items()}
 
 
 def read_map_chests(rom: ndspy.rom.NintendoDSRom) -> dict[int, list[str]]:
@@ -577,16 +609,21 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str, en: ndspy.rom.Ninten
         "",
         "Liens lus dans les scripts de carte (`script/fr/mrXXyYY.mbld` : sorties `0x4027` et portes `0x4021`, 🔒 =",
         "clé exigée). Seules les cartes `mr01` à `mr06` existent dans la ROM (les `mr07`–`mr18` de",
-        "`SCRIPTINFOMAP.TXT` n'ont aucun fichier). **Le lieu en français est une traduction de Claude** du nom de",
-        "développement, ou une déduction : pas un nom officiel. Zone `mr04` / `mr06` déduite des liens (derrière la gare).",
+        "`SCRIPTINFOMAP.TXT` n'ont aucun fichier). Zone `mr04` / `mr06` déduite des liens (derrière la gare). **Lieu** :",
+        "nom officiel affiché au-dessus de la mini-carte (table de l'ARM9, C54) ; entre crochets, traduction de Claude pour",
+        "les cartes sans nom (terrain de la Royal Academy, centre d'entraînement, cartes de test).",
         "",
-        "| Carte | Zone | Nom de développement (JP) | Lieu (FR, non officiel) | Mène à | Coffres |",
-        "|---|---|---|---|---|---|",
+        "| Carte | Zone | Nom de développement (JP) | Lieu (FR) | Lieu (EN) | Mène à | Coffres |",
+        "|---|---|---|---|---|---|---|",
     ]
+    places_fr = read_place_names(rom, b"Foyer sportif", 3)
+    places_en = read_place_names(en, b"Front Gate") if en else {}
     for map_code, targets in sorted(exits.items()):
         links = ", ".join(f"{t} 🔒{k}" if k else t for t, k in sorted(targets.items()))
+        label_fr = places_fr.get(map_code) or f"[{MAP_LABELS.get(map_code, '?')}]"
         lines.append(f"| {map_code} | {md(areas.get(map_code, '?'))} | {md(map_names.get(map_code, '—'))} | "
-                     f"{md(MAP_LABELS.get(map_code, '?'))} | {links} | {', '.join(behind.get(map_code, [])) or '—'} |")
+                     f"{md(label_fr)} | {md(places_en.get(map_code, '—'))} | {links} | "
+                     f"{', '.join(behind.get(map_code, [])) or '—'} |")
 
     unplaced = sorted(set(chests) - set(chest_maps))
     lines += [
@@ -605,7 +642,8 @@ def build_markdown(rom: ndspy.rom.NintendoDSRom, sha1: str, en: ndspy.rom.Ninten
         maps = chest_maps.get(number, [])
         map_label = ", ".join(maps) if maps else "?"
         first = maps[0] if maps else ""
-        place = f"{md(areas.get(first, '?'))} | {md(MAP_LABELS.get(first, '?'))} | {area_chapter(first)}"
+        label = places_fr.get(first) or f"[{MAP_LABELS.get(first, '?')}]"
+        place = f"{md(areas.get(first, '?'))} | {md(label)} | {area_chapter(first)}"
         for item_id, quantity in content:
             item = items.get(item_id)
             name = item.name if item else "?"
