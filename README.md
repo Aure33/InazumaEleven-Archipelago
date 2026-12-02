@@ -20,7 +20,8 @@ from the game and a pin per chest, and a Story tab with the matches and mileston
 Archipelago connection of PopTracker it follows your game: received keys, checked locations, the story chapter you
 have reached (what you can open now) and the area you are in.
 
-The minimaps come from your own ROM, so the pack is built on your computer:
+Every release has the pack: `inazuma_eleven_poptracker.zip`. Its room cards show grey boxes, because the minimaps
+come from the game and are never published. To get them, build the pack from your own ROM:
 
 ```sh
 python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt

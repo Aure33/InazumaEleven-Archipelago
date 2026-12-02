@@ -28,6 +28,9 @@ connect again.
 
 ## PopTracker pack
 
-A PopTracker pack with the minimaps of the game can be built from your own ROM: see the README of the world's
-repository. Connect it to the server with the AP button; the BizHawk Client sends it your story chapter and the area
-you are in.
+Download `inazuma_eleven_poptracker.zip` from the release and put it in the `packs` folder of PopTracker. Load
+"Inazuma Eleven Archipelago" and connect it to the server with the AP button; the BizHawk Client sends it your story
+chapter and the area you are in.
+
+The released pack shows grey boxes in place of the room minimaps, which come from the game. To get them, build the
+pack from your own ROM: see the README of the world's repository.

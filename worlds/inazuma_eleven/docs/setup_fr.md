@@ -27,6 +27,9 @@ d'origine : le client le reprend aussitôt. Un coffre ouvert sans client garde s
 
 ## Pack PopTracker
 
-Un pack PopTracker avec les mini-cartes du jeu peut être construit à partir de votre propre ROM : voir le README du
-dépôt du world. Connectez-le au serveur avec le bouton AP ; le BizHawk Client lui envoie votre chapitre et la zone où
-vous êtes.
+Téléchargez `inazuma_eleven_poptracker.zip` sur la page de la version et mettez-le dans le dossier `packs` de
+PopTracker. Chargez « Inazuma Eleven Archipelago » et connectez-le au serveur avec le bouton AP ; le BizHawk Client lui
+envoie votre chapitre et la zone où vous êtes.
+
+Le pack publié montre des cases grises à la place des mini-cartes des pièces, qui viennent du jeu. Pour les avoir,
+construisez le pack à partir de votre propre ROM : voir le README du dépôt du world.

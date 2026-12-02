@@ -34,5 +34,7 @@ jobs:
           1. Download `inazuma_eleven.apworld` and install it (Archipelago Launcher > "Install APWorld").
           2. Fill in `Inazuma_Eleven.yaml` and generate your multiworld.
           3. Follow the [setup guide](https://github.com/${{ github.repository }}/blob/main/worlds/inazuma_eleven/docs/setup_en.md).
+          4. Optional tracker: put `inazuma_eleven_poptracker.zip` in the `packs` folder of PopTracker (the room cards
+             show grey boxes; build the pack yourself to get the game's minimaps, see the README).
           NOTES
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "v$VERSION" --notes-file notes.md
