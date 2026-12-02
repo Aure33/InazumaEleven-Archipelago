@@ -5,7 +5,12 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-Nothing yet.
+### Added
+- PopTracker pack, built from your own ROM (`tools/build_poptracker.py`, see the README): one card per room with its
+  minimap and a pin per chest, a Story tab with the matches and milestones of each chapter, the same logic as the
+  world (door keys) plus the story chapter you have reached.
+- The BizHawk Client stores your current map and story chapter in the server's data storage, for the pack: it opens
+  the tab of your area and shows what you can open now.
 
 ## 0.3.0 - 2026-12-01
 

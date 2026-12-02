@@ -24,3 +24,9 @@
 
 Des messages (« Found your ... », « Received ... ») s'affichent dans BizHawk. Un coffre montre encore son objet
 d'origine : le client le reprend aussitôt. Un coffre ouvert sans client garde son objet ; il est envoyé à la reconnexion.
+
+## Pack PopTracker
+
+Un pack PopTracker avec les mini-cartes du jeu peut être construit à partir de votre propre ROM : voir le README du
+dépôt du world. Connectez-le au serveur avec le bouton AP ; le BizHawk Client lui envoie votre chapitre et la zone où
+vous êtes.

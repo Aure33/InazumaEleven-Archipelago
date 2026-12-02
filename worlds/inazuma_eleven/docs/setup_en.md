@@ -25,3 +25,9 @@
 Messages such as "Found your ..." or "Received ..." appear in BizHawk. A chest still shows its original item: the client
 takes it back at once. A chest opened while the client is not connected keeps its item; its check is sent when you
 connect again.
+
+## PopTracker pack
+
+A PopTracker pack with the minimaps of the game can be built from your own ROM: see the README of the world's
+repository. Connect it to the server with the AP button; the BizHawk Client sends it your story chapter and the area
+you are in.

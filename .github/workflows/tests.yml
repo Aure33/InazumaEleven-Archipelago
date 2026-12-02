@@ -76,3 +76,10 @@ jobs:
           ARCHIPELAGO: ${{ github.workspace }}/Archipelago
           ARCHIPELAGO_PYTHON: python
         run: python world/tools/mass_seeds.py --count 100 --jobs 4
+      - name: Build the PopTracker pack (without the minimaps, which come from the ROM)
+        if: steps.world.outputs.exists == 'true' && hashFiles('world/tools/build_poptracker.py') != ''
+        env:
+          ARCHIPELAGO: ${{ github.workspace }}/Archipelago
+        run: |
+          pip install pillow
+          python world/tools/build_poptracker.py
