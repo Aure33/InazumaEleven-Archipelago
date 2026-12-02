@@ -5,6 +5,12 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.4.0 - 2026-12-02
+
+English release and PopTracker pack.
+
 ### Added
 - PopTracker pack, built from your own ROM (`tools/build_poptracker.py`, see the README): one card per room with its
   minimap and a pin per chest, a Story tab with the matches and milestones of each chapter, the same logic as the
