@@ -1,14 +1,20 @@
-"""Memory addresses of the French release (YEEF rev. 0), as offsets in BizHawk's "Main RAM" domain.
+"""Memory addresses, as offsets in BizHawk's "Main RAM" domain (DS address = 0x02000000 + offset).
 
-DS address = 0x02000000 + offset. Each one comes from research/ram_map.md, where it was checked in game.
+The constants are those of the French release (YEEF rev. 0), each checked in game (research/ram_map.md). The English
+release (YEEP rev. 0) has the same code and data with a 0x560-byte shorter ARM9 binary: its whole static data area
+(BSS) is the French one moved 0x560 bytes down, which holds every address below (research/decisions.md, C51).
 """
+from typing import NamedTuple
 
 MAIN_RAM = "Main RAM"
 
 ROM_HEADER_COPY = 0x3FFE00
 """Copy of the cartridge header made at boot (DS address 0x027FFE00): title, then game code at +0x0C."""
-EXPECTED_HEADER = b"INAZUMA11\0\0\0YEEF01"
-"""Title "INAZUMA11", game code YEEF (French release), maker 01 (Nintendo); revision byte at +0x1E = 0."""
+TITLE = b"INAZUMA11\0\0\0"
+"""Title in the header copy (12 bytes), followed by the game code (4 bytes) and the maker code "01" (Nintendo)."""
+MAKER = b"01"
+REVISION_OFFSET = 0x1E
+"""Revision byte in the header copy: 0 for both supported releases."""
 
 INVENTORY = 0x0CACEC
 INVENTORY_SIZE = 1024
@@ -31,6 +37,30 @@ MILESTONE_COUNTER = 0x0DC66C
 """u32, number of the last story milestone reached, 101 to 255 (research/decisions.md, C43)."""
 CURRENT_MAP = 0x0D4808
 """8 bytes of text, the code of the current map (mr01b04...)."""
+
+
+
+class Addresses(NamedTuple):
+    """The addresses that differ between releases."""
+    inventory: int
+    motivation_points: int
+    friendship_points: int
+    roster: int
+    opened_chests: int
+    received_items_counter: int
+    story_flag: int
+    milestone_counter: int
+    current_map: int
+
+
+FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
+                   STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP)
+ENGLISH_SHIFT = -0x560
+"""The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
+size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""
+ENGLISH = Addresses(*(address + ENGLISH_SHIFT for address in FRENCH))
+RELEASES = {b"YEEF": FRENCH, b"YEEP": ENGLISH}
+"""Game code (header copy +0x0C) -> addresses of that release."""
 
 POINTS_CAP = 999_999
 ITEM_CAP = 99
