@@ -9,6 +9,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 - Experimental option **Story Techniques**: the six techniques the story teaches (Fire Tornado, Inazuma Drop, Dragon
   Crash, Majin The Hand, Triple Defence, Fire Rooster) are items. The client takes one back when the story teaches it
   before you receive it, and gives it back once received.
+- The PopTracker pack comes with every release (`inazuma_eleven_poptracker.zip`), with grey boxes in place of the
+  minimaps; build it from your ROM to get them.
 
 ### Changed
 - The game page describes the whole story, the options and the PopTracker pack.
