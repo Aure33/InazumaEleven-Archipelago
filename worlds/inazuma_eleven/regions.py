@@ -19,7 +19,7 @@ def create_and_connect_regions(world: InazumaElevenWorld) -> None:
     # The story is a straight line of chapters and the places seen stay open afterwards (the town map keeps them), so
     # each chapter region holds what opens in that chapter. Nothing in the game stops the story for a missing item
     # yet: the chapters are not locked (research/faisabilite.md, section 4).
-    goal = world.options.goal_chapter.value
+    goal = world.options.last_chapter()
     menu = Region(MENU, world.player, world.multiworld)
     chapters = [Region(chapter_region(chapter), world.player, world.multiworld) for chapter in range(1, goal + 1)]
     world.multiworld.regions += [menu, *chapters]

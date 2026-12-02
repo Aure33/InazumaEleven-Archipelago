@@ -1,11 +1,31 @@
 from dataclasses import dataclass
 
-from Options import PerGameCommonOptions, Range, Toggle
+from Options import Choice, PerGameCommonOptions, Range, Toggle
+
+ROYAL_ACADEMY_CHAPTER = 6
+"""The Football Frontier regional final against Royal Academy ends chapter 6."""
+ZEUS_CHAPTER = 10
+"""The Football Frontier final against Zeus ends the story (chapter 10)."""
+
+
+class Goal(Choice):
+    """
+    chapter: the end of the chapter chosen in Goal Chapter wins the game.
+    royal_academy: win the Football Frontier regional final against Royal Academy (the end of chapter 6).
+    zeus: win the Football Frontier final against Zeus and watch the credits (the whole story).
+    Only the locations you can do before the goal are included (Goal Chapter is not used by royal_academy and zeus).
+    """
+
+    display_name = "Goal"
+    option_chapter = 0
+    option_royal_academy = 1
+    option_zeus = 2
+    default = 0
 
 
 class GoalChapter(Range):
     """
-    The chapter whose end wins the game. Only the locations up to that chapter are included.
+    The chapter whose end wins the game, when Goal is "chapter". Only the locations up to that chapter are included.
     10 is the whole story: win the Football Frontier final against Zeus and watch the credits.
     """
 
@@ -13,6 +33,16 @@ class GoalChapter(Range):
     range_start = 1
     range_end = 10
     default = 10
+
+
+class FriendlyMatches(Toggle):
+    """
+    Winning a friendly match against each team of Silvia's first competition route sends a check (Occult, Wild,
+    Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood). Talk to Silvia in the club room: a team joins the
+    route once the story has beaten it, from chapter 3 on; only those you can play before the goal are included.
+    """
+
+    display_name = "Friendly Matches"
 
 
 class StoryTechniques(Toggle):
@@ -26,5 +56,15 @@ class StoryTechniques(Toggle):
 
 @dataclass
 class InazumaElevenOptions(PerGameCommonOptions):
+    goal: Goal
     goal_chapter: GoalChapter
+    friendly_matches: FriendlyMatches
     story_techniques: StoryTechniques
+
+    def last_chapter(self) -> int:
+        """The chapter whose end is the goal."""
+        if self.goal == Goal.option_royal_academy:
+            return ROYAL_ACADEMY_CHAPTER
+        if self.goal == Goal.option_zeus:
+            return ZEUS_CHAPTER
+        return self.goal_chapter.value

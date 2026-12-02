@@ -6,6 +6,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 ## Unreleased
 
 ### Added
+- Option **Goal**: `zeus` (the final, the whole story), `royal_academy` (the regional final, end of chapter 6) or
+  `chapter` (the end of the chapter set in Goal Chapter, the default). Only the locations you can do before the goal
+  are included.
+- Option **Friendly Matches**: winning a friendly match against each of the eight teams of Silvia's first competition
+  route (from chapter 3 on) sends a check. The PopTracker pack shows them on the Story tab.
 - Experimental option **Story Techniques**: the six techniques the story teaches (Fire Tornado, Inazuma Drop, Dragon
   Crash, Majin The Hand, Triple Defence, Fire Rooster) are items. The client takes one back when the story teaches it
   before you receive it, and gives it back once received.

@@ -18,7 +18,8 @@ from worlds._bizhawk.client import BizHawkClient
 from . import ram
 from .items import GAME_NAME, ITEM_NAME_TO_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from .locations import CHEST_ID_BASE, LAST_CHAPTER, MATCH_ID_BASE, MILESTONE_ID_BASE, STORY_MATCHES
+from .locations import (CHEST_ID_BASE, FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER, MATCH_ID_BASE,
+                        MILESTONE_ID_BASE, STORY_MATCHES)
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
@@ -49,6 +50,8 @@ CHEST_CONTENTS = {data.number: chest_contents(data.item, data.quantity) for data
 """Chest number -> what it gives in the original game, which the client takes back."""
 MATCH_FLAGS = {MATCH_ID_BASE + index: step.story_flag for index, step in STORY_MATCHES.values()}
 MILESTONE_IDS = {MILESTONE_ID_BASE + number: number for number, _ in STORY_MILESTONES}
+FRIENDLY_INDEXES = {FRIENDLY_ID_BASE + match.entry: match.entry - 33 for match in FRIENDLY_MATCHES.values()}
+"""Friendly match location -> its u16 in the friendly match table."""
 STORY_TECHNIQUE_CODES = {technique.code for technique in STORY_TECHNIQUES}
 
 
@@ -60,6 +63,7 @@ class Snapshot(NamedTuple):
     inventory: bytes
     points: dict[str, int]
     counter: int
+    friendlies: bytes = b""
 
 
 def release_of(header: bytes) -> ram.Addresses | None:
@@ -82,13 +86,20 @@ def chest_opened(chests: bytes, number: int) -> bool:
     return 0 <= number < len(chests) * 8 and chests[number // 8] >> (number % 8) & 1 == 1
 
 
+def friendly_won(friendlies: bytes, index: int) -> bool:
+    """At least one win (value >> 5) in the friendly match table."""
+    return 2 * index + 2 <= len(friendlies) and int.from_bytes(friendlies[2 * index:2 * index + 2], "little") >> 5 > 0
+
+
 def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int]:
     """Locations among `location_ids` that the game shows as done: chest opened, milestone counter reached, StoryFlag
-    past the match."""
+    past the match, friendly match won."""
     done: set[int] = set()
     for location_id in location_ids:
         if location_id in MILESTONE_IDS:
             reached = snapshot.milestones >= MILESTONE_IDS[location_id]
+        elif location_id in FRIENDLY_INDEXES:
+            reached = friendly_won(snapshot.friendlies, FRIENDLY_INDEXES[location_id])
         elif location_id in MATCH_FLAGS:
             # After the credits StoryFlag goes back to 10135 (before the final); milestone 255 stays (D30).
             reached = (snapshot.story_flag >= MATCH_FLAGS[location_id]
@@ -209,7 +220,8 @@ class InazumaElevenClient(BizHawkClient):
         return True
 
     async def read_snapshot(self, ctx: BizHawkClientContext) -> Snapshot:
-        map_code, story_flag, milestones, chests, inventory, points, counter = await bizhawk.read(ctx.bizhawk_ctx, [
+        map_code, story_flag, milestones, chests, inventory, points, counter, friendlies = await bizhawk.read(
+            ctx.bizhawk_ctx, [
             (self.at.current_map, 8, ram.MAIN_RAM),
             (self.at.story_flag, 4, ram.MAIN_RAM),
             (self.at.milestone_counter, 4, ram.MAIN_RAM),
@@ -217,11 +229,12 @@ class InazumaElevenClient(BizHawkClient):
             (self.at.inventory, ram.INVENTORY_SIZE, ram.MAIN_RAM),
             (self.at.motivation_points, 8, ram.MAIN_RAM),
             (self.at.received_items_counter, 4, ram.MAIN_RAM),
+            (self.at.friendly_matches, ram.FRIENDLY_MATCHES_SIZE, ram.MAIN_RAM),
         ])
         return Snapshot(map_code, int.from_bytes(story_flag, "little"), int.from_bytes(milestones, "little"), chests,
                         inventory, {"Motivation Points": int.from_bytes(points[:4], "little"),
                                     "Friendship Points": int.from_bytes(points[4:], "little")},
-                        int.from_bytes(counter, "little"))
+                        int.from_bytes(counter, "little"), friendlies)
 
     async def game_watcher(self, ctx: BizHawkClientContext) -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:

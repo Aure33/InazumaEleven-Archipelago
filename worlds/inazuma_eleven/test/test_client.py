@@ -38,6 +38,14 @@ class TestReading(unittest.TestCase):
         self.assertEqual(set(), done_locations(snapshot(story_flag=1127), {sumo}))  # lost: 1127
         self.assertEqual({sumo}, done_locations(snapshot(story_flag=1130), {sumo}))
 
+    def test_friendly_matches_follow_the_win_count(self) -> None:
+        occult, wild = LOCATION_NAME_TO_ID["Friendly Match - Occult"], LOCATION_NAME_TO_ID["Friendly Match - Wild"]
+        table = bytearray(ram.FRIENDLY_MATCHES_SIZE)
+        table[2:4] = (44).to_bytes(2, "little")  # Occult (games.dat 34): 1 win, grade 12, as seen in game
+        table[4:6] = (12).to_bytes(2, "little")  # a grade without a win is not a win
+        self.assertEqual({occult}, done_locations(snapshot(friendlies=bytes(table)), {occult, wild}))
+        self.assertEqual(set(), done_locations(snapshot(), {occult}))
+
     def test_goal(self) -> None:
         self.assertFalse(goal_reached(snapshot(story_flag=1140), 2000))
         self.assertTrue(goal_reached(snapshot(story_flag=2000), 2000))

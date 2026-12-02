@@ -60,7 +60,8 @@ def included_techniques(world: InazumaElevenWorld) -> list[str]:
     """Story technique items of this slot: with the option on, those the story teaches up to the goal chapter."""
     if not world.options.story_techniques:
         return []
-    return [technique.item_name for technique in STORY_TECHNIQUES if technique.chapter <= world.options.goal_chapter]
+    return [technique.item_name for technique in STORY_TECHNIQUES
+            if technique.chapter <= world.options.last_chapter()]
 
 
 def create_all_items(world: InazumaElevenWorld, contents: list[str]) -> None:

@@ -6,9 +6,18 @@ The items found in chests are shuffled across the multiworld. Winning story matc
 also send checks. The game itself is not changed: a client reads and writes the game's memory while you play in
 BizHawk.
 
-The whole story is in: the 142 chests, the 26 story matches and 32 story milestones. The **Goal Chapter** option
-sets where the game ends: at 10 (the default) you must win the Football Frontier final and watch the credits; at 1 to
-9 the goal is the end of that chapter, and only the locations up to it are included.
+The whole story is in: the 142 chests, the 26 story matches and 32 story milestones. The **Goal** option sets where
+the game ends:
+- **zeus**: win the Football Frontier final against Zeus and watch the credits (the whole story);
+- **royal_academy**: win the Football Frontier regional final against Royal Academy (the end of chapter 6);
+- **chapter**: the end of the chapter chosen in **Goal Chapter** (10, the default, is the whole story).
+
+Only the locations you can do before the goal are included.
+
+With the **Friendly Matches** option, winning a friendly match against each team of Silvia's first competition route
+sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm and Kirkwood. Talk to Silvia in the
+club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
+order.
 
 ## What items are shuffled?
 

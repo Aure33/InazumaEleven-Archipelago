@@ -65,9 +65,11 @@ class InazumaElevenWorld(World):
 
     def fill_slot_data(self) -> dict[str, Any]:
         return {
-            "goal_chapter": self.options.goal_chapter.value,
+            "goal_chapter": self.options.last_chapter(),
             # The client sends the goal when StoryFlag reaches this value (0: the whole story, milestone 255 instead).
-            "goal_story_flag": locations.goal_story_flag(self.options.goal_chapter.value),
+            "goal_story_flag": locations.goal_story_flag(self.options.last_chapter()),
+            # The PopTracker pack shows the friendly matches only when they are in the slot.
+            "friendly_matches": self.options.friendly_matches.value,
             # The client takes story techniques back until their item is received (techniques.py).
             "story_techniques": self.options.story_techniques.value,
         }
