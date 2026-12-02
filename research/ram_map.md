@@ -229,4 +229,6 @@ qu'avec `ie1_research_en.nds`) :
 | `en_01_premier_controle` | `mr01b04`, « Go to the pitch to practise! », coffre du parking (n° 31) encore fermé | 1020 |
 | `post_local` | après la fin, local du club (`mr01i11`), devant Silvia et Nelly | 10135 |
 | `tr_occulte` | idem, transfert demandé à Nelly (Occulte) | 10135 |
+| `post_bureau` | après la fin, bureau du gouverneur (`mr01i03`), devant Sonny Raimon | 10135 |
+| `top_gagne` | idem, « Matchs au sommet » : Sélection Qualif. A battue | 10135 |
 
