@@ -23,8 +23,7 @@ Nothing appears in the game: the chest gives its original item, which the client
 
 ## Which version of the game?
 
-The European releases, revision 0: French (game code YEEF) and English (YEEP). English support is experimental: its
-memory addresses were deduced from the French release and are not tested in game yet.
+The European releases, revision 0: English (game code YEEP) and French (YEEF).
 
 ## How do I play?
 

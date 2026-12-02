@@ -4,8 +4,7 @@
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 ou plus récent
 - [BizHawk](https://tasvideos.org/BizHawk/ReleaseHistory) 2.11 (cœur melonDS)
-- Votre propre copie d'Inazuma Eleven, version européenne : française (YEEF, révision 0) ou anglaise (YEEP, révision
-  0). La version anglaise est expérimentale : ses adresses ont été déduites de la française et pas encore essayées en jeu.
+- Votre propre copie d'Inazuma Eleven, version européenne : anglaise (YEEP, révision 0) ou française (YEEF, révision 0)
 
 ## Installer le world
 
