@@ -19,7 +19,8 @@ from . import ram
 from .items import GAME_NAME, ITEM_NAME_TO_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import (CHEST_ID_BASE, FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER, MATCH_ID_BASE,
-                        MILESTONE_ID_BASE, STORY_MATCHES)
+                        MILESTONE_ID_BASE, STORY_MATCHES, TOP_MATCH_ID_BASE, TOP_MATCHES)
+from .options import POST_GAME_CHAPTER
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
@@ -52,6 +53,8 @@ MATCH_FLAGS = {MATCH_ID_BASE + index: step.story_flag for index, step in STORY_M
 MILESTONE_IDS = {MILESTONE_ID_BASE + number: number for number, _ in STORY_MILESTONES}
 FRIENDLY_INDEXES = {FRIENDLY_ID_BASE + match.entry: match.entry - 33 for match in FRIENDLY_MATCHES.values()}
 """Friendly match location -> its u16 in the friendly match table."""
+TOP_MATCH_INDEXES = {TOP_MATCH_ID_BASE + node: node for node in TOP_MATCHES.values()}
+"""Top Match location -> its u16 in the Top Matches table."""
 STORY_TECHNIQUE_CODES = {technique.code for technique in STORY_TECHNIQUES}
 
 
@@ -64,6 +67,7 @@ class Snapshot(NamedTuple):
     points: dict[str, int]
     counter: int
     friendlies: bytes = b""
+    top_matches: bytes = b""
 
 
 def release_of(header: bytes) -> ram.Addresses | None:
@@ -100,6 +104,8 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
             reached = snapshot.milestones >= MILESTONE_IDS[location_id]
         elif location_id in FRIENDLY_INDEXES:
             reached = friendly_won(snapshot.friendlies, FRIENDLY_INDEXES[location_id])
+        elif location_id in TOP_MATCH_INDEXES:
+            reached = friendly_won(snapshot.top_matches, TOP_MATCH_INDEXES[location_id])
         elif location_id in MATCH_FLAGS:
             # After the credits StoryFlag goes back to 10135 (before the final); milestone 255 stays (D30).
             reached = (snapshot.story_flag >= MATCH_FLAGS[location_id]
@@ -111,16 +117,21 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
     return done
 
 
-def goal_reached(snapshot: Snapshot, goal_story_flag: int) -> bool:
-    """The end of the goal chapter, or, for the whole story, milestone 255 (stays after the credits, D30)."""
+def goal_reached(snapshot: Snapshot, goal_story_flag: int, goal_top_match: int = 0) -> bool:
+    """The end of the goal chapter, or, for the whole story, milestone 255 (stays after the credits, D30), or after the
+    end a win against the Top Match node `goal_top_match` (Inazuma 08)."""
+    if goal_top_match:
+        return friendly_won(snapshot.top_matches, goal_top_match)
     if goal_story_flag:
         return snapshot.story_flag >= goal_story_flag
     return snapshot.milestones >= ram.LAST_MILESTONE
 
 
-def chapter_of(story_flag: int) -> int:
+def chapter_of(story_flag: int, milestones: int = 0) -> int:
     """Story chapter of a StoryFlag value: chapter n runs from n * 1000 (locations.CHAPTER_START_FLAGS). After the
-    credits StoryFlag goes back to 10135, still chapter 10."""
+    credits StoryFlag goes back to 10135, but milestone 255 stays: POST_GAME_CHAPTER, what comes after the end."""
+    if milestones >= ram.LAST_MILESTONE:
+        return POST_GAME_CHAPTER
     return max(1, min(LAST_CHAPTER, story_flag // 1000))
 
 
@@ -220,7 +231,7 @@ class InazumaElevenClient(BizHawkClient):
         return True
 
     async def read_snapshot(self, ctx: BizHawkClientContext) -> Snapshot:
-        map_code, story_flag, milestones, chests, inventory, points, counter, friendlies = await bizhawk.read(
+        map_code, story_flag, milestones, chests, inventory, points, counter, friendlies, top = await bizhawk.read(
             ctx.bizhawk_ctx, [
             (self.at.current_map, 8, ram.MAIN_RAM),
             (self.at.story_flag, 4, ram.MAIN_RAM),
@@ -230,11 +241,12 @@ class InazumaElevenClient(BizHawkClient):
             (self.at.motivation_points, 8, ram.MAIN_RAM),
             (self.at.received_items_counter, 4, ram.MAIN_RAM),
             (self.at.friendly_matches, ram.FRIENDLY_MATCHES_SIZE, ram.MAIN_RAM),
+            (self.at.top_matches, ram.TOP_MATCHES_SIZE, ram.MAIN_RAM),
         ])
         return Snapshot(map_code, int.from_bytes(story_flag, "little"), int.from_bytes(milestones, "little"), chests,
                         inventory, {"Motivation Points": int.from_bytes(points[:4], "little"),
                                     "Friendship Points": int.from_bytes(points[4:], "little")},
-                        int.from_bytes(counter, "little"), friendlies)
+                        int.from_bytes(counter, "little"), friendlies, top)
 
     async def game_watcher(self, ctx: BizHawkClientContext) -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:
@@ -253,8 +265,9 @@ class InazumaElevenClient(BizHawkClient):
 
             snapshot = await self.take_back_original_items(ctx, snapshot)
 
-            goal_story_flag = (ctx.slot_data or {}).get("goal_story_flag", 0)
-            if not ctx.finished_game and goal_reached(snapshot, goal_story_flag):
+            slot_data = ctx.slot_data or {}
+            goal = (slot_data.get("goal_story_flag", 0), slot_data.get("goal_top_match", 0))
+            if not ctx.finished_game and goal_reached(snapshot, *goal):
                 await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
                 ctx.finished_game = True
 
@@ -282,7 +295,8 @@ class InazumaElevenClient(BizHawkClient):
 
     async def send_to_tracker(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Store the current map and chapter in the server's data storage when they change, for the PopTracker pack."""
-        values = {"map": snapshot.map_code.rstrip(b"\0").decode("ascii"), "chapter": chapter_of(snapshot.story_flag)}
+        values = {"map": snapshot.map_code.rstrip(b"\0").decode("ascii"),
+                  "chapter": chapter_of(snapshot.story_flag, snapshot.milestones)}
         keys = tracker_keys(ctx.team, ctx.slot)
         for name, value in values.items():
             if self.sent_to_tracker.get(keys[name]) != value:

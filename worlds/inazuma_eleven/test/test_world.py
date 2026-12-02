@@ -5,7 +5,7 @@ from BaseClasses import ItemClassification, LocationProgressType
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from ..locations import (CHEST_ID_BASE, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, STORY_MATCHES,
-                         included_milestones)
+                         TOP_MATCHES, included_milestones)
 from . import InazumaElevenTestBase
 
 
@@ -134,7 +134,8 @@ class TestGoalZeus(InazumaElevenTestBase):
 
     def test_whole_story_and_the_friendlies_before_the_final(self) -> None:
         names = location_names(self)
-        self.assertTrue(set(FRIENDLY_MATCHES) <= names)
+        self.assertEqual(set(FRIENDLY_MATCHES) - {"Friendly Match - Fallen Zeus"}, names & set(FRIENDLY_MATCHES))
+        self.assertEqual(set(), names & set(TOP_MATCHES))
         self.assertTrue({data.name for data in CHESTS} <= names)
         self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
         self.assertEqual(1, self.world.fill_slot_data()["friendly_matches"])
@@ -143,3 +144,19 @@ class TestGoalZeus(InazumaElevenTestBase):
 class TestNoFriendliesByDefault(InazumaElevenTestBase):
     def test_no_friendly_match(self) -> None:
         self.assertEqual(set(), location_names(self) & set(FRIENDLY_MATCHES))
+
+
+class TestGoalInazuma08(InazumaElevenTestBase):
+    options = {"goal": "inazuma_08", "friendly_matches": True}
+
+    def test_whole_story_then_the_top_matches_before_inazuma_08(self) -> None:
+        names = location_names(self)
+        milestones = {title for _, title in STORY_MILESTONES}  # 255 included: the goal comes after it
+        self.assertEqual({data.name for data in CHESTS} | set(STORY_MATCHES) | milestones | set(FRIENDLY_MATCHES)
+                         | set(TOP_MATCHES), names)
+
+    def test_goal_is_a_win_against_inazuma_08(self) -> None:
+        slot_data = self.world.fill_slot_data()
+        self.assertEqual(9, slot_data["goal_top_match"])
+        self.assertEqual(11, slot_data["goal_chapter"])
+        self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])

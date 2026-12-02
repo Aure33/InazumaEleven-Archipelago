@@ -6,6 +6,8 @@ ROYAL_ACADEMY_CHAPTER = 6
 """The Football Frontier regional final against Royal Academy ends chapter 6."""
 ZEUS_CHAPTER = 10
 """The Football Frontier final against Zeus ends the story (chapter 10)."""
+POST_GAME_CHAPTER = 11
+"""What comes after the end of the story, counted as an 11th chapter (goal inazuma_08)."""
 
 
 class Goal(Choice):
@@ -13,13 +15,17 @@ class Goal(Choice):
     chapter: the end of the chapter chosen in Goal Chapter wins the game.
     royal_academy: win the Football Frontier regional final against Royal Academy (the end of chapter 6).
     zeus: win the Football Frontier final against Zeus and watch the credits (the whole story).
-    Only the locations you can do before the goal are included (Goal Chapter is not used by royal_academy and zeus).
+    inazuma_08: after the end of the story, beat Inazuma 08 at the end of the governor's Top Matches route (talk to him
+    in his office, 2nd floor of the main building). The eight teams before it on the route are locations; two of them
+    must be beaten with a team of a single element (all Air players, then all Fire players): recruit enough first.
+    Only the locations you can do before the goal are included (Goal Chapter is only used by chapter).
     """
 
     display_name = "Goal"
     option_chapter = 0
     option_royal_academy = 1
     option_zeus = 2
+    option_inazuma_08 = 3
     default = 0
 
 
@@ -62,9 +68,11 @@ class InazumaElevenOptions(PerGameCommonOptions):
     story_techniques: StoryTechniques
 
     def last_chapter(self) -> int:
-        """The chapter whose end is the goal."""
+        """The chapter whose end is the goal (POST_GAME_CHAPTER: after the end of the story)."""
         if self.goal == Goal.option_royal_academy:
             return ROYAL_ACADEMY_CHAPTER
         if self.goal == Goal.option_zeus:
             return ZEUS_CHAPTER
+        if self.goal == Goal.option_inazuma_08:
+            return POST_GAME_CHAPTER
         return self.goal_chapter.value
