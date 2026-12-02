@@ -227,6 +227,7 @@ qu'avec `ie1_research_en.nds`) :
 |---|---|---|
 | `en_00_debut` | début du chapitre 1, local du club (`mr01i11`), fichier « 1 » | 1000 |
 | `en_01_premier_controle` | `mr01b04`, « Go to the pitch to practise! », coffre du parking (n° 31) encore fermé | 1020 |
+| `en_02_apres_fin` | après la fin (sauvegarde FR de `top_gagne` chargée, C60), bureau du gouverneur (`mr01i03`) ; nœud 2 des Matchs au sommet écrit à la main | 10135 |
 | `post_local` | après la fin, local du club (`mr01i11`), devant Silvia et Nelly | 10135 |
 | `tr_occulte` | idem, transfert demandé à Nelly (Occulte) | 10135 |
 | `post_bureau` | après la fin, bureau du gouverneur (`mr01i03`), devant Sonny Raimon | 10135 |
