@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-02
+
+Four goals, friendly matches and story techniques.
+
 ### Added
 - Option **Goal**: `zeus` (the final, the whole story), `royal_academy` (the regional final, end of chapter 6) or
   `chapter` (the end of the chapter set in Goal Chapter, the default), or `inazuma_08`: after the end, beat Inazuma 08
