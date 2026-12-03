@@ -11,6 +11,10 @@ This file lists the notable changes to the world. Versions follow `world_version
   club key: chapter 3, Tennis: 4, Dojo: 5, Gym: 6, Swimming: 7), so a seed could ask for a chest that was not there
   yet. The five chests that only appear after the end of the story (Divine gloves, Divine boots, F-Phoenix, Counter
   Strike, F-Heaven's Gate) are left out until they are checked in game. The PopTracker pack follows.
+- **Shopping Arcade**: people block its entrance until the middle of chapter 6 ("Go to the arcade's noodle
+  restaurant!"); its chests and the rooms behind it are now in logic from chapter 6, not 5.
+- Docs: a lost story match only counts for DeathLink when it ends in a Game Over; some (Street Sally's) can simply be
+  replayed.
 
 ## 0.7.0 - 2026-12-03
 
