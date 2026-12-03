@@ -5,6 +5,13 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Fixed
+- **Chests appear chapter by chapter**: each chest is only there from a chapter written in its map's script, and
+  the logic now knows it. Before, 111 of the 142 chests were in logic too early, some club keys among them (Baseball
+  club key: chapter 3, Tennis: 4, Dojo: 5, Gym: 6, Swimming: 7), so a seed could ask for a chest that was not there
+  yet. The five chests that only appear after the end of the story (Divine gloves, Divine boots, F-Phoenix, Counter
+  Strike, F-Heaven's Gate) are left out until they are checked in game. The PopTracker pack follows.
+
 ## 0.7.0 - 2026-12-03
 
 DeathLink and special recruits.

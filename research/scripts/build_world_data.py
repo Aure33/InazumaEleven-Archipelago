@@ -3,9 +3,10 @@
     research/.venv/bin/python research/scripts/build_world_data.py
 
 Coffres (n°, carte, contenu), noms anglais officiels des objets et des étapes (ROM `YEEP`), clés exigées par les
-portes sur le chemin de chaque coffre. Le chapitre d'un coffre est celui où sa zone s'ouvre (scènes « … a été
-ajouté(e) à la carte ») ou, pour les lieux que l'histoire seule fait visiter, le chapitre de cette visite
-(`STORY_AREAS`, vu en jeu pendant l'issue #9). Les noms de lieux sont des traductions de Claude (pas officiels :
+portes sur le chemin de chaque coffre. Le chapitre d'un coffre est le plus tardif de deux : celui où sa zone s'ouvre
+(scènes « … a été ajouté(e) à la carte ») ou, pour les lieux que l'histoire seule fait visiter, le chapitre de cette
+visite (`STORY_AREAS`, vu en jeu pendant l'issue #9) ; et celui à partir duquel le coffre est là (boîte du script de
+carte, C65). Les noms de lieux sont des traductions de Claude (pas officiels :
 les noms affichés en jeu sont des images).
 """
 from __future__ import annotations
@@ -24,6 +25,7 @@ from extract_rom_data import (
     assign_areas,
     map_exits,
     read_area_unlocks,
+    read_chest_chapters,
     read_items,
     read_map_chests,
     read_map_names,
@@ -40,6 +42,9 @@ from ssd import parse, records
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "worlds" / "inazuma_eleven" / "location_data.py"
 START_MAP = "mr01i11"  # local du club : la partie commence là (état n00)
+LAST_CHAPTER = 10
+"""Un coffre n'est là qu'à partir du chapitre écrit dans sa boîte (C65). Les 5 coffres du « chapitre 11 » ne sont pas
+encore vus en jeu (après la fin, StoryFlag revient à 10135) : laissés hors du world (issue #87)."""
 
 # Zones de la carte générale (gmapbase.dat, FR) → nom anglais officiel (même fichier de la ROM YEEP, même ordre).
 # Lieux que seule l'histoire fait visiter : (zone anglaise, chapitre de la visite, peut-on y revenir ?).
@@ -104,6 +109,7 @@ def build() -> str:
     items_en = {i: item.name for i, item in read_items(get_en("item")).items()}
     chests = read_treasure(get("treasure"))
     chest_maps = read_map_chests(rom)
+    appears = read_chest_chapters(rom)
     exits: dict[str, dict[str, int]] = {}
     for path in _all_names(rom):
         match = MAP_SCRIPTS.fullmatch(path)
@@ -150,6 +156,9 @@ def build() -> str:
         # Un coffre placé sur plusieurs cartes (porte principale de jour / de soir) : la première carte ouverte.
         map_code = min(maps, key=lambda m: (place(m)[2], m))
         area, label, chapter, revisit = place(map_code)
+        if appears[number] > LAST_CHAPTER:
+            continue  # chapitre 11 : pas encore vu en jeu (issue #87)
+        chapter = max(chapter, appears[number])
         need = sorted(keys.get(map_code, frozenset()))
         for item, quantity in content:
             if item in POINTS:
@@ -187,7 +196,8 @@ def build() -> str:
         "    map: str",
         "    area: str",
         "    chapter: int",
-        '    """Story chapter from which the chest can be reached."""',
+        '    """Story chapter from which the chest can be reached: its room is open and the chest is there (each chest',
+        '    appears from a chapter written in the map script, research/decisions.md C65)."""',
         "    revisit: bool",
         '    """False for places only the story visits (one chance): they never hold progression items."""',
         "    item: str",
