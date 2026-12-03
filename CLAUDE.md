@@ -69,6 +69,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-02 : v0.5.0 publiée (4 fins, matchs amicaux, techniques de l'histoire). #75 : tables des amicaux et des Matchs au sommet **vérifiées sur la ROM anglaise** (C60) ; la version anglaise lit les sauvegardes françaises. État EN `en_02_apres_fin`.
 - 2026-12-02 : #23 **Défis contre les clubs** : le jeu ne retient pas les équipes battues, seulement des compteurs (C61) → option `challenge_wins` = paliers de 1 à 50 Défis gagnés (D41, choix de l'utilisateur), compteur `0x020CB160` vérifié aussi en anglais. États `enc_baseball`, `enc_baseball_gagne`.
 - 2026-12-03 : #25 **recrutement compris** (C62) : recherche de Celia = minuteur qui ne baisse qu'en marchant (15 à 75 s), appel, choix payé en points d'amitié, Défi contre le joueur, écran « Ajout de membre » → bit de sa fiche dans l'équipe `0x020CB354`. Recrutement complet de Kim Arite (états `rec_*`). Option `recruits` (D42) : paliers à 1–30 joueurs recrutés hors équipe de l'histoire, lus dans `0x020CB354` (vérifié aussi en anglais).
+- 2026-12-03 : essai réel de `challenge_wins` et `recruits` réussi (ROM anglaise) ; **v0.6.0 publiée**.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
