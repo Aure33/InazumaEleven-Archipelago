@@ -49,6 +49,8 @@ réaliser la condition (ex. envoyer le ballon sur le casier).
 
 Compteurs des **Défis** (mini-matchs, C61), u32 sauvegardés : `0x020CB15C` joués, `0x020CB160` gagnés, `0x020CB164` perdus, `0x020CB168` fuites ; `0x020CB11C` (u16) = dernier adversaire de Défi (fiche `games.dat`). États : `enc_baseball` (rencontre contre « Battes en mousse », avant le coup d'envoi), `enc_baseball_gagne` (après la victoire).
 
+**Recrutement** (C62) : variable 65557 (`0x020DC62C`) = état de la recherche de Celia (0/1 libre, 4 en cours, 2 résultat prêt, 3 joueur à aller chercher) ; 65553 (`0x020DC61C`) = joueur proposé (fiche + 67) ; 65564 / 65565 (`0x020DC648` / `0x020DC64C`) = durées des recherches de Celia / Nelly ; minuteurs du jeu : 4 × (n°, reste) en `0x020D48A4`, actifs si `0x020D48A3` = 1, baissent quand Mark marche ; `0x020D9DB4` = n° du dernier minuteur fini (100 Celia, 200 Nelly). Un joueur recruté n'entre dans l'équipe (`0x020CB354`, bit = fiche) qu'après l'écran « Ajout de membre ». États (après la fin) : `rec_appel` (`mr01b04`, appel de Celia reçu), `rec_local` (local, avant de parler à Celia), `rec_accepte` (Kim Arite choisi, 20 points d'amitié payés), `rec_b02` (`mr01b02`, avant d'aller le voir aux courts de tennis), `rec_kim` (Arite dans l'équipe).
+
 ## Personnages et stylet
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |
