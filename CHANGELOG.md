@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-03
+
+DeathLink and special recruits.
+
 ### Added
 - Option **Special Recruits**: the seven players of the milestones screen who join outside the story (Paul Peabody,
   Shaun Staid, Boe Tyer, Char Shumaker, Jen Quibble, Scout Messenger, Erik Eagle) are locations, each in logic from
