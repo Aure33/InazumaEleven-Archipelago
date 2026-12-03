@@ -2,7 +2,7 @@ import unittest
 
 from .. import ram
 from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, done_locations, given_amount, goal_reached,
-                      in_game, newly_opened, received_writes, release_of, technique_writes, tracker_keys)
+                      in_game, newly_opened, received_writes, recruited, release_of, technique_writes, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
 from ..techniques import TECHNIQUE_ID_BASE
@@ -60,6 +60,16 @@ class TestReading(unittest.TestCase):
         self.assertEqual(set(), done_locations(snapshot(challenge_wins=0), {one, three}))
         self.assertEqual({one}, done_locations(snapshot(challenge_wins=2), {one, three}))
         self.assertEqual({one, three}, done_locations(snapshot(challenge_wins=3), {one, three}))
+
+    def test_recruit_tiers(self) -> None:
+        roster = bytearray(ram.ROSTER_SIZE)
+        for record in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 568, 1025, 1030):  # the story team at the end
+            roster[record // 8] |= 1 << (record % 8)
+        self.assertEqual(0, recruited(bytes(roster)))
+        roster[292 // 8] |= 1 << (292 % 8)  # Kim Arite, recruited in game (C62)
+        self.assertEqual(1, recruited(bytes(roster)))
+        one, two = LOCATION_NAME_TO_ID["Recruit 1 Player"], LOCATION_NAME_TO_ID["Recruit 2 Players"]
+        self.assertEqual({one}, done_locations(snapshot(recruits=recruited(bytes(roster))), {one, two}))
 
     def test_goal(self) -> None:
         self.assertFalse(goal_reached(snapshot(story_flag=1140), 2000))

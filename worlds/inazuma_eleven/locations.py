@@ -23,6 +23,8 @@ TOP_MATCH_ID_BASE = 7_100
 """A Top Match's location ID is TOP_MATCH_ID_BASE + its node on the governor's route."""
 CHALLENGE_ID_BASE = 7_200
 """A challenge tier's location ID is CHALLENGE_ID_BASE + its number of wins."""
+RECRUIT_ID_BASE = 7_300
+"""A recruit tier's location ID is RECRUIT_ID_BASE + its number of players."""
 
 
 class StoryStep(NamedTuple):
@@ -127,6 +129,21 @@ def challenge_name(wins: int) -> str:
 
 CHALLENGES: dict[str, int] = {challenge_name(wins): wins for wins in CHALLENGE_WIN_TIERS}
 
+# Players recruited (research/decisions.md, C62): a recruit sets the bit of his player record in the roster table
+# (ram.ROSTER). The story itself brings these 16 players, and no other one, in the 113 states of the playthrough; the
+# tiers of the option recruits count the others.
+STORY_ROSTER = frozenset({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 568, 1025, 1030})
+RECRUIT_TIERS = (1, 2, 3, 5, 8, 10, 15, 20, 25, 30)
+RECRUIT_CHAPTER = 2
+"""Celia searches for players from StoryFlag 2037 on, in chapter 2 (research/decisions.md, C62)."""
+
+
+def recruit_name(players: int) -> str:
+    return f"Recruit {players} Player{'s' if players > 1 else ''}"
+
+
+RECRUITS: dict[str, int] = {recruit_name(players): players for players in RECRUIT_TIERS}
+
 # StoryFlag at the start of each chapter: reaching the next one clears a chapter (states chNN_01_debut, issue #9).
 CHAPTER_START_FLAGS = {1: 1000, 2: 2000, 3: 3000, 4: 4000, 5: 5000, 6: 6000, 7: 7000, 8: 8000, 9: 9000, 10: 10000}
 LAST_CHAPTER = 10
@@ -145,13 +162,15 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: FRIENDLY_ID_BASE + match.entry for name, match in FRIENDLY_MATCHES.items()},
     **{name: TOP_MATCH_ID_BASE + node for name, node in TOP_MATCHES.items()},
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
+    **{name: RECRUIT_ID_BASE + players for name, players in RECRUITS.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES),
                                             "Milestones": {title for _, title in STORY_MILESTONES},
                                             "Friendly Matches": set(FRIENDLY_MATCHES),
                                             "Top Matches": set(TOP_MATCHES),
-                                            "Challenges": set(CHALLENGES)}
+                                            "Challenges": set(CHALLENGES),
+                                            "Recruits": set(RECRUITS)}
 for _data in CHESTS:
     LOCATION_NAME_GROUPS.setdefault(_data.area, set()).add(_data.name)
 
@@ -196,6 +215,13 @@ def included_challenges(world: InazumaElevenWorld) -> dict[str, int]:
     return dict(list(CHALLENGES.items())[:world.options.challenge_wins.value])
 
 
+def included_recruits(world: InazumaElevenWorld) -> dict[str, int]:
+    """The first `recruits` tiers, when the goal comes after the start of chapter 2."""
+    if world.options.last_chapter() < RECRUIT_CHAPTER:
+        return {}
+    return dict(list(RECRUITS.items())[:world.options.recruits.value])
+
+
 def goal_story_flag(goal_chapter: int) -> int:
     """StoryFlag value that ends the goal chapter (the start of the next one). The whole story ends with milestone 255
     instead (research/decisions.md, D30), sent as goal_milestone."""
@@ -234,6 +260,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     for name in included_challenges(world):
         world.get_region(chapter_region(CHALLENGE_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                           InazumaElevenLocation)
+    for name in included_recruits(world):
+        world.get_region(chapter_region(RECRUIT_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
+                                                                        InazumaElevenLocation)
     world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
 

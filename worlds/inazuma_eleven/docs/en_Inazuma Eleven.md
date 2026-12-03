@@ -28,6 +28,12 @@ With the **Challenge Wins** option, winning challenges sends checks at 1, 3, 5, 
 random while walking around, from chapter 2 on; the game counts every challenge won, story challenges included, and
 keeps the count in your save, so wins made while the client is closed still count.
 
+With the **Recruits** option, recruiting players sends checks at 1, 2, 3, 5, 8, 10, 15, 20, 25 and 30 players (the
+option sets how many of these tiers are in). From chapter 2 on, talk to Celia in the club room and ask her to search for
+a player; her search only moves on while you walk around outside the club room, and she calls you when it is done. Back
+in the club room, choose a player (paid in Friendship Points), find him where Celia says, win his challenge and add him
+on the "Add member" screen. Only players beyond the story team count, and the team is kept in your save.
+
 ## What items are shuffled?
 
 The contents of the chests: drinks and food, equipment (kits, boots, gloves, bracelets, pendants), technique

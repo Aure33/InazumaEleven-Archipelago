@@ -64,6 +64,20 @@ class ChallengeWins(Range):
     default = 0
 
 
+class Recruits(Range):
+    """
+    Recruiting players sends checks at 1, 2, 3, 5, 8, 10, 15, 20, 25 and 30 players recruited. Ask Celia in the club
+    room (from chapter 2 on) to search for a player, walk around until she calls back, choose the player (paid in
+    Friendship Points), then find him and win his challenge. This sets how many of these tiers are locations: 0 for
+    none, 10 for all of them (up to 30 players). Only players beyond the story team count.
+    """
+
+    display_name = "Recruits"
+    range_start = 0
+    range_end = 10
+    default = 0
+
+
 class StoryTechniques(Toggle):
     """
     Experimental. The six techniques the story teaches (Axel Blaze's Fire Tornado, Mark Evans' Majin The Hand...) are
@@ -79,6 +93,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     goal_chapter: GoalChapter
     friendly_matches: FriendlyMatches
     challenge_wins: ChallengeWins
+    recruits: Recruits
     story_techniques: StoryTechniques
 
     def last_chapter(self) -> int:

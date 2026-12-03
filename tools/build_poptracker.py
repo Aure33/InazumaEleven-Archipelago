@@ -40,6 +40,8 @@ from worlds.inazuma_eleven.locations import (
     LAST_CHAPTER,
     LOCATION_NAME_TO_ID,
     MILESTONE_CHAPTERS,
+    RECRUIT_CHAPTER,
+    RECRUITS,
     STORY_MATCHES,
     TOP_MATCHES,
 )
@@ -65,7 +67,7 @@ BOARDS = (("Raimon Outside", ("mr01b",)), ("Raimon Buildings", ("mr01i",)), ("In
           ("Away", ("mr03", "mr04", "mr05", "mr06")))
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 300, 280, 180, 28, 14
 PIN, PIN_STEP, PINS_PER_ROW = 24, 32, 8
-STORY_COLUMNS, STORY_W, STORY_H = 2, 620, 248
+STORY_COLUMNS, STORY_W, STORY_H = 2, 620, 296
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -149,6 +151,8 @@ def story_board() -> Image.Image:
         draw.text((x + 18, y + 148), "Friendlies", font=font(15), fill=WHITE)
         if chapter == CHALLENGE_CHAPTER:
             draw.text((x + 18, y + 196), "Challenges", font=font(15), fill=WHITE)
+        if chapter == RECRUIT_CHAPTER:
+            draw.text((x + 18, y + 244), "Recruits", font=font(15), fill=WHITE)
     return image
 
 
@@ -198,7 +202,7 @@ def build() -> None:
 
     story_board().save(OUT / "images/maps/story.png")
     maps.append({"name": "story", "location_size": 28, "location_border_thickness": 3, "img": "images/maps/story.png"})
-    story: dict[int, list[list[str]]] = defaultdict(lambda: [[], [], [], []])
+    story: dict[int, list[list[str]]] = defaultdict(lambda: [[], [], [], [], []])
     for name, (_, step) in sorted(STORY_MATCHES.items(), key=lambda item: item[1][0]):
         story[step.chapter][0].append(name)
     for number, title in STORY_MILESTONES:
@@ -208,11 +212,12 @@ def build() -> None:
     for name, match in FRIENDLY_MATCHES.items():
         story[match.chapter][2].append(name)
     story[CHALLENGE_CHAPTER][3] += list(CHALLENGES)
+    story[RECRUIT_CHAPTER][4] += list(RECRUITS)
     for chapter, rows in story.items():
         for row, names in enumerate(rows):
             for index, name in enumerate(names):
-                # A challenge tier shows when slot_data includes at least that many tiers.
-                option = "friendly" if row == 2 else f"challenges:{index + 1}" if row == 3 else None
+                # A challenge or recruit tier shows when slot_data includes at least that many tiers.
+                option = {2: "friendly", 3: f"challenges:{index + 1}", 4: f"recruits:{index + 1}"}.get(row)
                 locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
@@ -233,6 +238,8 @@ def build() -> None:
         {"name": "Friendly matches in the slot", "type": "toggle", "codes": "friendly", "img": "images/items/switch.png"},
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
          "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
+        {"name": "Recruit tiers in the slot", "type": "consumable", "codes": "recruits",
+         "img": "images/items/switch.png", "max_quantity": len(RECRUITS), "initial_quantity": 0},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
          "img": "images/items/followmap.png", "initial_active_state": True},
     ]
@@ -305,6 +312,7 @@ function onClear(slot_data)
     local friendly = Tracker:FindObjectForCode("friendly")
     if friendly then friendly.Active = slot_data["friendly_matches"] == 1 end
     set_count("challenges", slot_data["challenge_wins"] or 0)
+    set_count("recruits", slot_data["recruits"] or 0)
     set_count("chapter", 1)
     -- Current map and chapter, stored by the client.
     local suffix = Archipelago.TeamNumber .. "_" .. Archipelago.PlayerNumber

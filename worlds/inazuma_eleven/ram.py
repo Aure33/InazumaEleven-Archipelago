@@ -25,7 +25,10 @@ MOTIVATION_POINTS = 0x0CB100
 FRIENDSHIP_POINTS = 0x0CB104
 """u32, "Friendship" in the menu."""
 ROSTER = 0x0CB354
-"""1 bit per player who joined the team: bit i = player record i (research/decisions.md, C43)."""
+"""1 bit per player who joined the team: bit i = player record i (research/decisions.md, C43). A recruit's bit is set
+once his "Add member" screen is done (C62)."""
+ROSTER_SIZE = 300
+"""2400 bits: one per player record."""
 OPENED_CHESTS = 0x0E0960
 """1 bit per chest: chest n at OPENED_CHESTS + n // 8, bit n % 8 (research/decisions.md, C28)."""
 OPENED_CHESTS_SIZE = 124

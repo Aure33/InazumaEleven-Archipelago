@@ -74,6 +74,8 @@ class InazumaElevenWorld(World):
             "friendly_matches": self.options.friendly_matches.value,
             # The PopTracker pack shows this many challenge tiers (none before the goal chapter 2).
             "challenge_wins": len(locations.included_challenges(self)),
+            # Same for the recruit tiers.
+            "recruits": len(locations.included_recruits(self)),
             # The client takes story techniques back until their item is received (techniques.py).
             "story_techniques": self.options.story_techniques.value,
         }
