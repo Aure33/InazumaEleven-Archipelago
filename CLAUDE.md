@@ -74,6 +74,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-03 : #84 **recrues spéciales** (C64, D45) : Peabody = 27 demandes (ch. 1) ; Staid, Tyer, Shumaker, Quibble, Messenger = recherche de Celia, niveau d'équipe 16 / 21 / 26 ; Erik = hôpital avec Bobby (ch. 10). Option `special_recruits` ; Staid et Peabody recrutés en jeu, essai réel du client réussi.
 - 2026-12-03 : **v0.7.0 publiée** (DeathLink, recrues spéciales). Préparation de la 1re partie à plusieurs avec AotS (#20).
 - 2026-12-03 : #87 coffres chapitre par chapitre (C65). **1re partie à plusieurs terminée** (#20, C66) : Mark (IE) + Goku (AotS) joués par Claude sur le serveur de l'utilisateur, DeathLink croisé vérifié. Trouvé : galerie marchande ouverte seulement au ch. 6 (#90) ; invités et compteur de Défis (#89, ouvert).
+- 2026-12-03 : #89 corrigé (C67, D47) : tous les mini-matchs comptent comme Défis dans le jeu, le client retire les 10 de l'histoire ; invités du rugby hors recrues. #93 : les 5 coffres du « chapitre 11 » sont là après la fin (C68) → lieux de la fin `inazuma_08`. #95 : essai réel complet sur la ROM anglaise (C69) ; outils de recherche `IE1_ROM=en`, `IE1_PLAYER_SLOT` (Mark après la fin).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

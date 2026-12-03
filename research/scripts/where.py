@@ -14,11 +14,13 @@ import sys
 
 from remote import send
 
+SHIFT = 0x560 if os.environ.get("IE1_ROM") == "en" else 0
+"""IE1_ROM=en : ROM anglaise YEEP, toutes les adresses à − 0x560 (C51, table des personnages comprise, C68)."""
 PLAYER_SLOT = int(os.environ.get("IE1_PLAYER_SLOT", "0"))
-"""N° du personnage qu'on déplace : 0 = Mark pendant l'histoire ; après la fin, Mark est plus loin dans le tableau (10
-dans le bureau du gouverneur, C68) : IE1_PLAYER_SLOT=10."""
-POSITION = 0x183988 + 0xD4 * PLAYER_SLOT  # offset Main RAM : X, Y, Z (s32), puis une 2e copie identique
-CURRENT_MAP = 0x0D4808
+"""N° du personnage qu'on déplace : 0 = Mark pendant l'histoire ; après la fin, Mark est plus loin dans le tableau (le
+personnage de fiche n° 10, suivi des fiches 30, 2 et 0 : n° 10 dans la partie FR, 5 dans la partie EN, C68)."""
+POSITION = 0x183988 - SHIFT + 0xD4 * PLAYER_SLOT  # offset Main RAM : X, Y, Z (s32), puis une 2e copie identique
+CURRENT_MAP = 0x0D4808 - SHIFT
 
 
 def _bytes(line: str) -> bytes:
