@@ -3,6 +3,7 @@
     python3 research/scripts/open_chests.py          # tous les coffres de la carte
     python3 research/scripts/open_chests.py list     # coffres de la carte : n° de boîte, position, ouvert ou non
     IE1_PLAYER_SLOT=10 python3 research/scripts/open_chests.py tous   # après la fin : aussi ceux du « chapitre 11 »
+    IE1_ROM=en …                                     # ROM anglaise (adresses à − 0x560)
 
 Pour chaque boîte « coffre » du script de carte (0x4020 suivie de 0x4021 (4, n° dans la carte, 0, chapitre), voir
 map_boxes.py et C65) : se téléporter devant la boîte, regarder vers elle, appuyer sur A, et voir si un nouveau bit de la
@@ -19,10 +20,10 @@ import sys
 
 from map_boxes import _script
 from remote import send
-from where import goto, where
+from where import SHIFT, goto, where
 
-OPENED = 0x0E0960
-STORY_FLAG = 0x0DC5E8
+OPENED = 0x0E0960 - SHIFT
+STORY_FLAG = 0x0DC5E8 - SHIFT
 TABLE_SIZE = 80
 
 
