@@ -13,6 +13,7 @@ import hashlib
 import itertools
 import re
 import struct
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -224,13 +225,10 @@ CHEST_BOX = 4
 """1er paramètre du 0x4021 qui suit la boîte (0x4020) d'un coffre : (4, n° dans la carte, 0, chapitre)."""
 
 
-def read_chest_chapters(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
-    """N° de coffre → chapitre à partir duquel il est là (issue #87, research/decisions.md C65).
-
-    Le n° dans la carte (octet 0 de la fiche de type 3 de mrXXyYYobj.dat) relie la fiche à la boîte du script de carte
-    (0x4020 puis 0x4021 (4, n° dans la carte, 0, chapitre)). Un coffre placé sur plusieurs cartes a partout le même
-    chapitre ; sinon on garde le plus petit."""
-    chapters: dict[int, int] = {}
+def chest_boxes(rom: ndspy.rom.NintendoDSRom) -> Iterator[tuple[int, str, Instruction, Instruction]]:
+    """(n° de coffre, carte, boîte 0x4020 (7, x, y, z, …), 0x4021 (4, n° dans la carte, 0, chapitre)) de chaque coffre
+    posé dans un script de carte (C65). Le n° dans la carte (octet 0 de la fiche de type 3 de mrXXyYYobj.dat) relie la
+    fiche à la boîte."""
     names = set(_all_names(rom))
     for path in sorted(names):
         match = MAP_OBJECTS.fullmatch(path)
@@ -250,8 +248,43 @@ def read_chest_chapters(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
             if box.opcode == 0x4020 and ins.opcode == 0x4021 and ins.args and ins.args[0] == CHEST_BOX:
                 number = in_map.get(ins.args[1])
                 if number is not None:
-                    chapters[number] = min(chapters.get(number, ins.args[3]), ins.args[3])
+                    yield number, match.group(1), box, ins
+
+
+def read_chest_chapters(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
+    """N° de coffre → chapitre à partir duquel il est là (issue #87, research/decisions.md C65). Un coffre placé sur
+    plusieurs cartes a partout le même chapitre ; sinon on garde le plus petit."""
+    chapters: dict[int, int] = {}
+    for number, _, _, ins in chest_boxes(rom):
+        chapters[number] = min(chapters.get(number, ins.args[3]), ins.args[3])
     return chapters
+
+
+def read_chest_positions(rom: ndspy.rom.NintendoDSRom) -> dict[int, dict[str, tuple[int, int]]]:
+    """N° de coffre → {carte : (x, z)} : centre de sa boîte, dans le repère des positions du jeu (where.py)."""
+    positions: dict[int, dict[str, tuple[int, int]]] = {}
+    for number, map_code, box, _ in chest_boxes(rom):
+        positions.setdefault(number, {})[map_code] = (box.args[1], box.args[3])
+    return positions
+
+
+OP_MINIMAP = 0x4037
+"""Mini-carte de l'écran du haut (C70) : (1, texte nom du fichier, texte nom du lieu, décalage X, décalage Z,
+échelle X, échelle Z, ?) ; pixel = décalage + position × échelle / 2^24 (code 0x021092E0 de l'overlay 0)."""
+MAP_EVENTS = range(83000000, 83001000)
+"""Scripts d'arrivée sur une carte (un par carte et par variante, dans l'ordre des cartes) : ils posent la mini-carte."""
+
+
+def read_minimap_frames(eve: dict[int, bytes], evet: dict[int, bytes]) -> dict[int, tuple[str, int, int, int, int]]:
+    """N° du script d'arrivée → (mini-carte, décalage X, décalage Z, échelle X, échelle Z)."""
+    frames = {}
+    for number in sorted(n for n in eve if n in MAP_EVENTS):
+        texts = records(evet.get(number, b"\0\0\0\0"), 4)
+        for ins in parse(eve[number])[0]:
+            if ins.opcode == OP_MINIMAP and texts.get(ins.number):
+                frames.setdefault(number, (texts[ins.number][0].decode("latin-1").removesuffix("_mn"),
+                                           *ins.args[3:7]))
+    return frames
 
 
 def item_operations(code: list[Instruction]) -> list[tuple[str, int]]:

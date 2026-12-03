@@ -76,7 +76,7 @@ The European releases, revision 0: English (game code YEEP) and French (YEEF).
 ## Is there a tracker?
 
 Yes: a PopTracker pack, built from your own ROM (see the README of the world's repository). It shows every room with
-its minimap and a pin per chest, follows the area you are in and the story chapter you have reached.
+its minimap and a pin on each chest, where it stands in the room; it follows the area you are in and the story chapter you have reached.
 
 ## How do I play?
 

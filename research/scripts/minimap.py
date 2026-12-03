@@ -2,6 +2,7 @@
 
     research/.venv/bin/python research/scripts/minimap.py render <dossier> [ROM]  # une image PNG par carte
     research/.venv/bin/python research/scripts/minimap.py calibrate [pas]         # carte en cours, BizHawk de recherche
+    research/.venv/bin/python research/scripts/minimap.py pins [ROM] [--check DOSSIER]  # → tools/poptracker_pins.json
 
 Format (C48) : LZ10, puis u32 nombre de blocs (3) et (début, taille) de chaque bloc : palette de 16 couleurs BGR555,
 grille de 32 × 32 cases u16 (n° de dessin bits 0-9, miroir horizontal bit 10, vertical bit 11), dessins 8 × 8 en
@@ -10,9 +11,15 @@ grille de 32 × 32 cases u16 (n° de dessin bits 0-9, miroir horizontal bit 10, 
 `calibrate` téléporte Mark autour de sa position, repère la flèche rouge sur l'écran du haut et le défilement de la
 mini-carte (comparaison avec l'image décodée), puis affiche les couples (position dans le jeu, pixel de l'image).
 Réservé aux états de Claude.
+
+`pins` place chaque coffre sur la mini-carte de sa carte (C70) : centre de sa boîte dans le script de carte, passé par
+le repère que le script d'arrivée sur la carte donne au jeu (pixel = décalage + position × échelle / 2^24). Écrit des
+nombres seulement (pixels, cadre utile de chaque mini-carte), lus par tools/build_poptracker.py ; `--check` dessine
+chaque mini-carte avec ses points pour les vérifier à l'œil.
 """
 from __future__ import annotations
 
+import json
 import struct
 import sys
 from pathlib import Path
@@ -21,7 +28,7 @@ import ndspy.lz10
 import ndspy.rom
 import numpy as np
 from paths import REMOTE_DIR, ROM_FR
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw
 
 TOP_SCREEN = (256, 192)
 COMPARED_ROWS = range(26, 160)
@@ -104,6 +111,58 @@ def calibrate(step: int) -> None:
     goto(x0, z0, y0)
 
 
+PINS = Path(__file__).resolve().parents[2] / "tools/poptracker_pins.json"
+SHARED_MINIMAPS = {"mr02b13": 83000450}
+"""Cartes sans mini-carte à elles : script d'arrivée qui en pose une autre. Le haut de la tour montre celle de la tour
+(mr02b02) avec un autre repère (script « 鉄塔上 »)."""
+
+
+def content_box(image: Image.Image) -> tuple[int, int, int, int]:
+    """Cadre utile d'une mini-carte : sans la bordure unie (couleur du coin haut gauche)."""
+    rgb = image.convert("RGB")
+    border = Image.new("RGB", rgb.size, rgb.getpixel((0, 0)))
+    return ImageChops.difference(rgb, border).getbbox() or (0, 0, *rgb.size)
+
+
+def pins(rom_path: Path, check: Path | None) -> None:
+    from extract_rom_data import read_chest_positions, read_minimap_frames
+    from ssd import read_pack
+    rom = ndspy.rom.NintendoDSRom(rom_path.read_bytes())
+    images = minimaps(rom)
+    get = rom.getFileByName
+    frames = read_minimap_frames(read_pack(get("data_iz/script/eve.pkh"), get("data_iz/script/eve.pkb")),
+                                 read_pack(get("data_iz/script/fr/evet.pkh"), get("data_iz/script/fr/evet.pkb")))
+    by_minimap: dict[str, tuple] = {}
+    for number in sorted(frames):  # 1er script d'une mini-carte = la carte elle-même (les suivants : variantes)
+        by_minimap.setdefault(frames[number][0], frames[number])
+    maps, chests = {}, {}
+    for number, places in sorted(read_chest_positions(rom).items()):
+        for map_code, (x, z) in sorted(places.items()):
+            frame = frames[SHARED_MINIMAPS[map_code]] if map_code in SHARED_MINIMAPS else by_minimap.get(map_code)
+            if frame is None or frame[0] not in images:
+                print(f"coffre {number} ({map_code}) : pas de mini-carte")
+                continue
+            minimap, ox, oz, sx, sz = frame
+            maps[map_code] = {"minimap": minimap, "crop": list(content_box(images[minimap]))}
+            chests.setdefault(str(number), {})[map_code] = [round(ox + x * sx / 2 ** 24, 1),
+                                                             round(oz + z * sz / 2 ** 24, 1)]
+    PINS.write_text(json.dumps({"maps": dict(sorted(maps.items())), "chests": chests}, indent=1) + "\n",
+                    encoding="utf-8")
+    print(f"{PINS} : {len(chests)} coffres sur {len(maps)} cartes")
+    if check:
+        check.mkdir(parents=True, exist_ok=True)
+        for map_code, info in maps.items():
+            image = images[info["minimap"]].convert("RGB").resize((512, 512), Image.NEAREST)
+            draw = ImageDraw.Draw(image)
+            draw.rectangle([2 * v for v in info["crop"]], outline=(0, 120, 255))
+            for number, places in chests.items():
+                if map_code in places:
+                    px, py = (2 * v for v in places[map_code])
+                    draw.ellipse((px - 7, py - 7, px + 7, py + 7), outline=(255, 0, 0), width=3)
+                    draw.text((px + 9, py - 7), number, fill=(255, 0, 0))
+            image.save(check / f"{map_code}.png")
+
+
 def main(argv: list[str]) -> None:
     if argv[:1] == ["render"] and len(argv) in (2, 3):
         out = Path(argv[1])
@@ -113,6 +172,11 @@ def main(argv: list[str]) -> None:
         for name, image in found.items():
             image.save(out / f"{name}.png")
         print(f"{len(found)} mini-cartes dans {out}")
+    elif argv[:1] == ["pins"]:
+        rest = argv[1:]
+        check = Path(rest.pop(rest.index("--check") + 1)) if "--check" in rest else None
+        rest = [a for a in rest if a != "--check"]
+        pins(Path(rest[0]) if rest else ROM_FR, check)
     elif argv[:1] == ["calibrate"]:
         calibrate(int(argv[1]) if len(argv) > 1 else 8000)
     else:
