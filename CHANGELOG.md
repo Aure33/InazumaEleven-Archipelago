@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-03
+
+Fixes from the first multiworld game, and the chests after the end.
+
 ### Added
 - **Chests after the end**: the five chests that only appear after the end of the story (Divine gloves, Divine boots,
   F-Phoenix, Counter Strike, F-Heaven's Gate; checked in game) are locations with the goal inazuma_08, in the "After
