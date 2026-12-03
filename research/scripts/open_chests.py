@@ -2,6 +2,7 @@
 
     python3 research/scripts/open_chests.py          # tous les coffres de la carte
     python3 research/scripts/open_chests.py list     # coffres de la carte : n° de boîte, position, ouvert ou non
+    IE1_PLAYER_SLOT=10 python3 research/scripts/open_chests.py tous   # après la fin : aussi ceux du « chapitre 11 »
 
 Pour chaque boîte « coffre » du script de carte (0x4020 suivie de 0x4021 (4, n° dans la carte, 0, chapitre), voir
 map_boxes.py et C65) : se téléporter devant la boîte, regarder vers elle, appuyer sur A, et voir si un nouveau bit de la
@@ -60,11 +61,11 @@ def chest_boxes(name: str) -> list[tuple[int, int, int, int, int, int]]:
     return boxes
 
 
-def open_all() -> None:
+def open_all(every_chapter: bool = False) -> None:
     name = where()[0]
     line = next(x for x in send([f"read {STORY_FLAG:06X} 4"]).splitlines() if x.startswith("read"))
     current = int.from_bytes(bytes(int(b, 16) for b in line.split(":", 1)[1].split()), "little") // 1000
-    boxes = [box for box in chest_boxes(name) if box[5] <= current]
+    boxes = [box for box in chest_boxes(name) if every_chapter or box[5] <= current]
     print(name, "chapitre", current, ":", len(boxes), "coffre(s) déjà là")
     for x, y, z, angle, number, chapter in boxes:
         dx, dz, directions = approach(angle)
@@ -87,4 +88,4 @@ if __name__ == "__main__":
         for box in chest_boxes(current):
             print(current, box)
     else:
-        open_all()
+        open_all(sys.argv[1:] == ["tous"])

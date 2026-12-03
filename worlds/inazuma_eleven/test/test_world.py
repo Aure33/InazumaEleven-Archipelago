@@ -13,11 +13,16 @@ def chapter_one() -> list:
     return [data for data in CHESTS if data.chapter == 1]
 
 
+def story_chests() -> list:
+    """The chests of chapters 1-10: the 5 others only appear after the end (research/decisions.md, C68)."""
+    return [data for data in CHESTS if data.chapter <= 10]
+
+
 class TestWholeStory(InazumaElevenTestBase):
     def test_every_chest_match_and_milestone_but_the_last(self) -> None:
         names = {location.name for location in self.multiworld.get_locations(self.player) if location.address}
         milestones = {title for number, title in STORY_MILESTONES if number != 255}
-        self.assertEqual({data.name for data in CHESTS} | set(STORY_MATCHES) | milestones, names)
+        self.assertEqual({data.name for data in story_chests()} | set(STORY_MATCHES) | milestones, names)
 
     def test_goal_is_milestone_255(self) -> None:
         self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
@@ -85,9 +90,9 @@ class TestData(InazumaElevenTestBase):
         chapters = {data.number: data.chapter for data in CHESTS}
         self.assertEqual({441: 6, 442: 6}, {n: chapters[n] for n in (441, 442)})
 
-    def test_chapter_eleven_chests_are_left_out(self) -> None:
-        # Divine gloves (2F of the main building) only appears in "chapter 11", not seen in game yet.
-        self.assertNotIn(94, {data.number for data in CHESTS})
+    def test_five_chests_after_the_end(self) -> None:
+        # "Chapter 11" in their map scripts: opened in game after the end (research/decisions.md, C68).
+        self.assertEqual({94, 395, 425, 444, 481}, {data.number for data in CHESTS if data.chapter == 11})
 
     def test_ids_are_unique(self) -> None:
         self.assertEqual(len(ITEM_NAME_TO_ID), len(set(ITEM_NAME_TO_ID.values())))
@@ -159,7 +164,8 @@ class TestGoalZeus(InazumaElevenTestBase):
         names = location_names(self)
         self.assertEqual(set(FRIENDLY_MATCHES) - {"Friendly Match - Fallen Zeus"}, names & set(FRIENDLY_MATCHES))
         self.assertEqual(set(), names & set(TOP_MATCHES))
-        self.assertTrue({data.name for data in CHESTS} <= names)
+        self.assertTrue({data.name for data in story_chests()} <= names)
+        self.assertFalse({data.name for data in CHESTS if data.chapter == 11} & names)
         self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
         self.assertEqual(1, self.world.fill_slot_data()["friendly_matches"])
 

@@ -42,9 +42,9 @@ from ssd import parse, records
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "worlds" / "inazuma_eleven" / "location_data.py"
 START_MAP = "mr01i11"  # local du club : la partie commence là (état n00)
-LAST_CHAPTER = 10
-"""Un coffre n'est là qu'à partir du chapitre écrit dans sa boîte (C65). Les 5 coffres du « chapitre 11 » ne sont pas
-encore vus en jeu (après la fin, StoryFlag revient à 10135) : laissés hors du world (issue #87)."""
+POST_GAME_CHAPTER = 11
+"""Un coffre n'est là qu'à partir du chapitre écrit dans sa boîte (C65). Les 5 coffres du « chapitre 11 » sont là
+après la fin (vus en jeu, C68) : chapitre 11 = « After the End » du world (options.POST_GAME_CHAPTER)."""
 
 # Zones de la carte générale (gmapbase.dat, FR) → nom anglais officiel (même fichier de la ROM YEEP, même ordre).
 # Lieux que seule l'histoire fait visiter : (zone anglaise, chapitre de la visite, peut-on y revenir ?).
@@ -159,8 +159,6 @@ def build() -> str:
         # Un coffre placé sur plusieurs cartes (porte principale de jour / de soir) : la première carte ouverte.
         map_code = min(maps, key=lambda m: (place(m)[2], m))
         area, label, chapter, revisit = place(map_code)
-        if appears[number] > LAST_CHAPTER:
-            continue  # chapitre 11 : pas encore vu en jeu (issue #87)
         chapter = max(chapter, appears[number])
         need = sorted(keys.get(map_code, frozenset()))
         for item, quantity in content:

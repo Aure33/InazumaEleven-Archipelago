@@ -8,12 +8,16 @@ Réservé aux états de Claude (7, 8, 9…) : écrire la position ne se fait jam
 """
 from __future__ import annotations
 
+import os
 import struct
 import sys
 
 from remote import send
 
-POSITION = 0x183988  # offset Main RAM : X, Y, Z (s32), puis une 2e copie identique
+PLAYER_SLOT = int(os.environ.get("IE1_PLAYER_SLOT", "0"))
+"""N° du personnage qu'on déplace : 0 = Mark pendant l'histoire ; après la fin, Mark est plus loin dans le tableau (10
+dans le bureau du gouverneur, C68) : IE1_PLAYER_SLOT=10."""
+POSITION = 0x183988 + 0xD4 * PLAYER_SLOT  # offset Main RAM : X, Y, Z (s32), puis une 2e copie identique
 CURRENT_MAP = 0x0D4808
 
 
