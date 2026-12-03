@@ -21,7 +21,8 @@ from .items import GAME_NAME, ITEM_NAME_TO_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER,
                         MATCH_ID_BASE, MILESTONE_ID_BASE, RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS,
-                        SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER, TOP_MATCH_ID_BASE, TOP_MATCHES)
+                        SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER, TOP_MATCH_ID_BASE, TOP_MATCHES,
+                        story_challenges)
 from .options import POST_GAME_CHAPTER
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
@@ -119,6 +120,11 @@ def recruited(roster: bytes) -> int:
     """Players in the roster table who are not of the story team."""
     return sum(1 for record in range(len(roster) * 8)
                if roster[record // 8] >> (record % 8) & 1 and record not in STORY_ROSTER)
+
+
+def club_challenges(counter: int, story_flag: int) -> int:
+    """Challenges won outside the story: the game's counter less the story mini-matches already played."""
+    return max(0, counter - story_challenges(story_flag))
 
 
 def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int]:
@@ -282,11 +288,12 @@ class InazumaElevenClient(BizHawkClient):
         ])
         (map_code, story_flag, milestones, chests, inventory, points, counter, friendlies, top, challenges,
          roster) = values
-        return Snapshot(map_code, int.from_bytes(story_flag, "little"), int.from_bytes(milestones, "little"), chests,
+        flag = int.from_bytes(story_flag, "little")
+        return Snapshot(map_code, flag, int.from_bytes(milestones, "little"), chests,
                         inventory, {"Motivation Points": int.from_bytes(points[:4], "little"),
                                     "Friendship Points": int.from_bytes(points[4:], "little")},
-                        int.from_bytes(counter, "little"), friendlies, top, int.from_bytes(challenges, "little"),
-                        recruited(roster), roster)
+                        int.from_bytes(counter, "little"), friendlies, top,
+                        club_challenges(int.from_bytes(challenges, "little"), flag), recruited(roster), roster)
 
     async def game_watcher(self, ctx: BizHawkClientContext) -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:

@@ -26,14 +26,16 @@ order. With the goal inazuma_08, Fallen Zeus, who joins the route after the end,
 
 With the **Challenge Wins** option, winning challenges sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins
 (the option sets how many of these tiers are in). Challenges are the mini-matches against club teams that you meet at
-random while walking around, from chapter 2 on; the game counts every challenge won, story challenges included, and
-keeps the count in your save, so wins made while the client is closed still count.
+random while walking around, from chapter 2 on. The game keeps the count in your save, so wins made while the client
+is closed still count. Story mini-matches do not count: the client takes them away once the story has reached them, as
+if each was won (one the story lets you skip after a loss, such as the Love Allers one, then costs one challenge more).
 
 With the **Recruits** option, recruiting players sends checks at 1, 2, 3, 5, 8, 10, 15, 20, 25 and 30 players (the
 option sets how many of these tiers are in). From chapter 2 on, talk to Celia in the club room and ask her to search for
 a player; her search only moves on while you walk around outside the club room, and she calls you when it is done. Back
 in the club room, choose a player (paid in Friendship Points), find him where Celia says, win his challenge and add him
-on the "Add member" screen. Only players beyond the story team count, and the team is kept in your save.
+on the "Add member" screen. Only players beyond the story team count (the two guests of the first rugby mini-match do
+not), and the team is kept in your save.
 
 With the **Special Recruits** option, the seven players of the milestones screen who join outside the story are
 locations:

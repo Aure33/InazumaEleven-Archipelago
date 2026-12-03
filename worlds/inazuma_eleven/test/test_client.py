@@ -1,7 +1,7 @@
 import unittest
 
 from .. import ram
-from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, done_locations, given_amount, goal_reached,
+from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, club_challenges, done_locations, given_amount, goal_reached,
                       in_game, newly_opened, received_writes, recruited, release_of, technique_writes, tracker_keys)
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
@@ -61,10 +61,24 @@ class TestReading(unittest.TestCase):
         self.assertEqual({one}, done_locations(snapshot(challenge_wins=2), {one, three}))
         self.assertEqual({one, three}, done_locations(snapshot(challenge_wins=3), {one, three}))
 
+    def test_story_mini_matches_are_not_challenges(self) -> None:
+        # First multiworld (#89): the rugby mini-match of the prologue set the counter to 1 at StoryFlag 1024.
+        self.assertEqual(0, club_challenges(1, 1024))
+        # Black Suit Mystery won in chapter 6 (6160): nine story mini-matches up to it.
+        self.assertEqual(0, club_challenges(9, 6160))
+        self.assertEqual(3, club_challenges(12, 6160))
+        # After the end StoryFlag goes back to 10135 (C42): all ten are behind.
+        self.assertEqual(5, club_challenges(15, 10135))
+        # Until a story mini-match is won the count is one short, never one too many.
+        self.assertEqual(0, club_challenges(0, 1020))
+
     def test_recruit_tiers(self) -> None:
         roster = bytearray(ram.ROSTER_SIZE)
         for record in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 568, 1025, 1030):  # the story team at the end
             roster[record // 8] |= 1 << (record % 8)
+        self.assertEqual(0, recruited(bytes(roster)))
+        for guest in (657, 683):  # guests of the rugby mini-match of the prologue, who stay (#89)
+            roster[guest // 8] |= 1 << (guest % 8)
         self.assertEqual(0, recruited(bytes(roster)))
         roster[292 // 8] |= 1 << (292 % 8)  # Kim Arite, recruited in game (C62)
         self.assertEqual(1, recruited(bytes(roster)))
