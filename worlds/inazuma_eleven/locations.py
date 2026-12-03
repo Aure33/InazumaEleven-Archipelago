@@ -6,7 +6,7 @@ from BaseClasses import Location, LocationProgressType
 
 from .items import GAME_NAME, InazumaElevenItem
 from .options import POST_GAME_CHAPTER
-from .location_data import CHESTS, STORY_MILESTONES, ChestData
+from .location_data import CHESTS, RECRUIT_MILESTONES, STORY_MILESTONES, ChestData
 from .regions import chapter_region
 
 if TYPE_CHECKING:
@@ -144,6 +144,21 @@ def recruit_name(players: int) -> str:
 
 RECRUITS: dict[str, int] = {recruit_name(players): players for players in RECRUIT_TIERS}
 
+RECRUIT_TO_RECORD = 67
+"""A recruit milestone's number - 67 = the player's record, his bit in the roster table (C43)."""
+SPECIAL_RECRUIT_CHAPTERS = {
+    # Chapter from which each special recruit is in logic (research/decisions.md, C64, D45).
+    1093: 1,  # Paul Peabody: from StoryFlag 1080, ask him 27 times (main building, sport clubs, tennis courts)
+    977: 6,  # Shaun Staid: Celia's search, scout level 31 (team level 16)
+    738: 8,  # Boe Tyer: scout level 41 (team level 21)
+    761: 8,  # Char Shumaker: scout level 41
+    818: 10,  # Jen Quibble: scout level 51 (team level 26)
+    924: 10,  # Scout Messenger: scout level 51
+    1091: 10,  # Erik Eagle: hospital hall with Bobby Shearer in the party, from StoryFlag 10130
+}
+SPECIAL_RECRUITS: dict[str, int] = {title: number for number, title in RECRUIT_MILESTONES}
+"""Location name (the milestone's title) -> milestone number; its location ID is MILESTONE_ID_BASE + that number."""
+
 # StoryFlag at the start of each chapter: reaching the next one clears a chapter (states chNN_01_debut, issue #9).
 CHAPTER_START_FLAGS = {1: 1000, 2: 2000, 3: 3000, 4: 4000, 5: 5000, 6: 6000, 7: 7000, 8: 8000, 9: 9000, 10: 10000}
 LAST_CHAPTER = 10
@@ -163,6 +178,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: TOP_MATCH_ID_BASE + node for name, node in TOP_MATCHES.items()},
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
     **{name: RECRUIT_ID_BASE + players for name, players in RECRUITS.items()},
+    **{name: MILESTONE_ID_BASE + number for name, number in SPECIAL_RECRUITS.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES),
@@ -170,7 +186,8 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES)
                                             "Friendly Matches": set(FRIENDLY_MATCHES),
                                             "Top Matches": set(TOP_MATCHES),
                                             "Challenges": set(CHALLENGES),
-                                            "Recruits": set(RECRUITS)}
+                                            "Recruits": set(RECRUITS),
+                                            "Special Recruits": set(SPECIAL_RECRUITS)}
 for _data in CHESTS:
     LOCATION_NAME_GROUPS.setdefault(_data.area, set()).add(_data.name)
 
@@ -222,6 +239,14 @@ def included_recruits(world: InazumaElevenWorld) -> dict[str, int]:
     return dict(list(RECRUITS.items())[:world.options.recruits.value])
 
 
+def included_special_recruits(world: InazumaElevenWorld) -> dict[str, int]:
+    """Option special_recruits: name -> chapter, for those doable before the goal."""
+    if not world.options.special_recruits:
+        return {}
+    return {name: SPECIAL_RECRUIT_CHAPTERS[number] for name, number in SPECIAL_RECRUITS.items()
+            if SPECIAL_RECRUIT_CHAPTERS[number] <= world.options.last_chapter()}
+
+
 def goal_story_flag(goal_chapter: int) -> int:
     """StoryFlag value that ends the goal chapter (the start of the next one). The whole story ends with milestone 255
     instead (research/decisions.md, D30), sent as goal_milestone."""
@@ -263,6 +288,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     for name in included_recruits(world):
         world.get_region(chapter_region(RECRUIT_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                         InazumaElevenLocation)
+    for name, chapter in included_special_recruits(world).items():
+        world.get_region(chapter_region(chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
+                                                                InazumaElevenLocation)
     world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
 

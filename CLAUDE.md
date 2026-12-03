@@ -71,6 +71,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-03 : #25 **recrutement compris** (C62) : recherche de Celia = minuteur qui ne baisse qu'en marchant (15 à 75 s), appel, choix payé en points d'amitié, Défi contre le joueur, écran « Ajout de membre » → bit de sa fiche dans l'équipe `0x020CB354`. Recrutement complet de Kim Arite (états `rec_*`). Option `recruits` (D42) : paliers à 1–30 joueurs recrutés hors équipe de l'histoire, lus dans `0x020CB354` (vérifié aussi en anglais).
 - 2026-12-03 : essai réel de `challenge_wins` et `recruits` réussi (ROM anglaise) ; **v0.6.0 publiée**.
 - 2026-12-03 : licence MIT (#21, D43). #26 **DeathLink** (C63, D44) : match perdu = mort (fin de partie de l'histoire, amical, Match au sommet) ; mort reçue = match perdu ou retour à l'écran titre (dernière sauvegarde) ; essais réels FR et EN réussis (`tools/friend.py`). Outil `research/scripts/rom_find.py` (textes, scripts, code ARM).
+- 2026-12-03 : #84 **recrues spéciales** (C64, D45) : Peabody = 27 demandes (ch. 1) ; Staid, Tyer, Shumaker, Quibble, Messenger = recherche de Celia, niveau d'équipe 16 / 21 / 26 ; Erik = hôpital avec Bobby (ch. 10). Option `special_recruits` ; Staid et Peabody recrutés en jeu, essai réel du client réussi.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

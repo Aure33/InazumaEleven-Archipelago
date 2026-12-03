@@ -76,6 +76,8 @@ class InazumaElevenWorld(World):
             "challenge_wins": len(locations.included_challenges(self)),
             # Same for the recruit tiers.
             "recruits": len(locations.included_recruits(self)),
+            # The PopTracker pack shows the special recruits only when they are in the slot.
+            "special_recruits": self.options.special_recruits.value,
             # The client takes story techniques back until their item is received (techniques.py).
             "story_techniques": self.options.story_techniques.value,
             # DeathLink: a lost match is a death; a received death loses the match or goes back to the last save.

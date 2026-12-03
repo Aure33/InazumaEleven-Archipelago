@@ -5,7 +5,7 @@ from BaseClasses import ItemClassification, LocationProgressType
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, RECRUITS,
-                         STORY_MATCHES, TOP_MATCHES, included_milestones)
+                         SPECIAL_RECRUITS, STORY_MATCHES, TOP_MATCHES, included_milestones)
 from . import InazumaElevenTestBase
 
 
@@ -197,3 +197,23 @@ class TestNoRecruitsBeforeChapter2(InazumaElevenTestBase):
     def test_none(self) -> None:
         self.assertFalse(location_names(self) & set(RECRUITS))
         self.assertEqual(0, self.world.fill_slot_data()["recruits"])
+
+
+class TestSpecialRecruits(InazumaElevenTestBase):
+    options = {"special_recruits": True}
+
+    def test_all_seven_in_their_chapter(self) -> None:
+        self.assertEqual(set(SPECIAL_RECRUITS), location_names(self) & set(SPECIAL_RECRUITS))
+        self.assertEqual("Chapter 1", self.multiworld.get_location("Paul Peabody became a friend!",
+                                                                   self.player).parent_region.name)
+        self.assertEqual("Chapter 10", self.multiworld.get_location("Erik Eagle became a friend!",
+                                                                    self.player).parent_region.name)
+        self.assertEqual(1, self.world.fill_slot_data()["special_recruits"])
+
+
+class TestSpecialRecruitsBeforeTheGoal(InazumaElevenTestBase):
+    options = {"special_recruits": True, "goal": "royal_academy"}
+
+    def test_only_those_before_chapter_6(self) -> None:
+        self.assertEqual({"Paul Peabody became a friend!", "Shaun Staid became a friend!"},
+                         location_names(self) & set(SPECIAL_RECRUITS))

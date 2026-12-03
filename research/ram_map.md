@@ -53,6 +53,8 @@ Compteurs des **Défis** (mini-matchs, C61), u32 sauvegardés : `0x020CB15C` jou
 
 **Match en cours et retour au titre** (C63) : `0x020CB159` = 0 hors match, 1 en match ou en Défi, 2 sur l'écran de fin ; les buts qui décident du résultat sont `0x020CACC6` / `0x020CACC7` (nous / eux) ; `0x020CBE7A` = fiche du match amical (ou du Match au sommet) choisi, `0x020CBE7C` = nœud du Match au sommet. Écrire 1 en `0x020E0924` puis 5 en `0x020E0950` ramène à l'écran titre (comme une fin de partie). États : `dl_match_wild` (match contre Wild commencé), `dl_fin_match` (écran de fin, perdu 0-3), `dl_amical` (match amical contre Occulte commencé, après la fin) ; anglais : `en_dl_top` (Match au sommet contre FF Regional Pick B, écran de composition).
 
+**Recrues spéciales** (C64) : `0x020DC638` = nombre de demandes à Paul Peabody (variable 65560). États : `sp_staid_trouve` (appel de Celia, Staid trouvé), `sp_staid_paye` (Staid choisi), `sp_staid_recrute` (Staid dans l'équipe), `sp_peabody` (ch. 2, Peabody dans l'équipe).
+
 ## Personnages et stylet
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |

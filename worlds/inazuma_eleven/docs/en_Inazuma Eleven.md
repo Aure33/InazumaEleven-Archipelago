@@ -34,6 +34,15 @@ a player; her search only moves on while you walk around outside the club room, 
 in the club room, choose a player (paid in Friendship Points), find him where Celia says, win his challenge and add him
 on the "Add member" screen. Only players beyond the story team count, and the team is kept in your save.
 
+With the **Special Recruits** option, the seven players of the milestones screen who join outside the story are
+locations:
+- Paul Peabody, from chapter 1: ask him 27 times to join (he waits in the main building, then near the sport clubs,
+  then by the tennis courts);
+- Shaun Staid, Boe Tyer, Char Shumaker, Jen Quibble and Scout Messenger: ask Celia to search for them by name. They
+  only accept a team of level 16 (Staid), 21 (Tyer, Shumaker) or 26 (Quibble, Messenger): in logic from chapter 6, 8 and
+  10;
+- Erik Eagle, late in chapter 10 or after the end: go to the hospital hall with Bobby Shearer in your party.
+
 With **DeathLink**, losing a match is a death: a story match lost (it ends in a Game Over), a friendly match or a Top
 Match lost. Matches the story makes you lose (the first half against Royal Academy) and challenges do not count. When
 someone else dies, the match you are playing (or the challenge) is lost at once; anywhere else, the game goes back to the
