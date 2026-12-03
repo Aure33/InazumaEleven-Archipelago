@@ -47,11 +47,9 @@ class TestChapterOne(InazumaElevenTestBase):
         for key in needed:
             self.assertEqual(1, pool[key], key)
 
-    def test_locked_rooms_need_their_keys(self) -> None:
-        locked = next(data for data in chapter_one() if data.keys == ("Baseball club key",))
-        self.assertFalse(self.can_reach_location(locked.name))
-        self.collect_by_name("Baseball club key")
-        self.assertTrue(self.can_reach_location(locked.name))
+    def test_no_locked_room_yet(self) -> None:
+        # The chests behind the club doors only appear from chapter 2 on (research/decisions.md, C65).
+        self.assertEqual([], [data.name for data in chapter_one() if data.keys])
 
     def test_open_chests_need_nothing(self) -> None:
         for data in chapter_one():
@@ -63,8 +61,28 @@ class TestChapterOne(InazumaElevenTestBase):
         self.assertEqual(2000, self.world.fill_slot_data()["goal_story_flag"])
 
 
+class TestChapterThree(InazumaElevenTestBase):
+    options = {"goal_chapter": 3}
+
+    def test_locked_rooms_need_their_keys(self) -> None:
+        locked = next(data for data in CHESTS if data.keys == ("Baseball club key",))
+        self.assertEqual(3, locked.chapter)
+        self.assertFalse(self.can_reach_location(locked.name))
+        self.collect_by_name("Baseball club key")
+        self.assertTrue(self.can_reach_location(locked.name))
+
+
 class TestData(InazumaElevenTestBase):
     run_default_tests = False
+
+    def test_chests_appear_chapter_by_chapter(self) -> None:
+        # Sport Clubs, checked in game (research/decisions.md, C65): each chest is only there from its chapter.
+        chapters = {data.number: data.chapter for data in CHESTS}
+        self.assertEqual({31: 1, 32: 2, 33: 5, 34: 7, 35: 10}, {n: chapters[n] for n in range(31, 36)})
+
+    def test_chapter_eleven_chests_are_left_out(self) -> None:
+        # Divine gloves (2F of the main building) only appears in "chapter 11", not seen in game yet.
+        self.assertNotIn(94, {data.number for data in CHESTS})
 
     def test_ids_are_unique(self) -> None:
         self.assertEqual(len(ITEM_NAME_TO_ID), len(set(ITEM_NAME_TO_ID.values())))

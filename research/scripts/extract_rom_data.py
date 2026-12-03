@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import re
 import struct
 from dataclasses import dataclass
@@ -217,6 +218,40 @@ def read_map_chests(rom: ndspy.rom.NintendoDSRom) -> dict[int, list[str]]:
                 number = struct.unpack_from("<I", data, base + 0x28)[0]
                 chests.setdefault(number, []).append(match.group(1))
     return chests
+
+
+CHEST_BOX = 4
+"""1er paramètre du 0x4021 qui suit la boîte (0x4020) d'un coffre : (4, n° dans la carte, 0, chapitre)."""
+
+
+def read_chest_chapters(rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
+    """N° de coffre → chapitre à partir duquel il est là (issue #87, research/decisions.md C65).
+
+    Le n° dans la carte (octet 0 de la fiche de type 3 de mrXXyYYobj.dat) relie la fiche à la boîte du script de carte
+    (0x4020 puis 0x4021 (4, n° dans la carte, 0, chapitre)). Un coffre placé sur plusieurs cartes a partout le même
+    chapitre ; sinon on garde le plus petit."""
+    chapters: dict[int, int] = {}
+    names = set(_all_names(rom))
+    for path in sorted(names):
+        match = MAP_OBJECTS.fullmatch(path)
+        if not match:
+            continue
+        data = rom.getFileByName(path)
+        in_map = {}
+        for k in range(struct.unpack_from("<I", data, 0)[0]):
+            base = MAP_OBJECT_HEADER + k * MAP_OBJECT_SIZE
+            if data[base + 1] == MAP_OBJECT_CHEST:
+                in_map[data[base]] = struct.unpack_from("<I", data, base + 0x28)[0]
+        script = f"data_iz/script/fr/{match.group(1)}.mbld"
+        if not in_map or script not in names:
+            continue
+        code, _ = parse(rom.getFileByName(script))
+        for box, ins in itertools.pairwise(code):
+            if box.opcode == 0x4020 and ins.opcode == 0x4021 and ins.args and ins.args[0] == CHEST_BOX:
+                number = in_map.get(ins.args[1])
+                if number is not None:
+                    chapters[number] = min(chapters.get(number, ins.args[3]), ins.args[3])
+    return chapters
 
 
 def item_operations(code: list[Instruction]) -> list[tuple[str, int]]:
