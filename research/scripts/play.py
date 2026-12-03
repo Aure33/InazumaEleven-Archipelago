@@ -4,6 +4,7 @@
     python3 research/scripts/play.py state               # carte, StoryFlag, position
     python3 research/scripts/play.py npcs                # personnages de la carte (n°, x, y, z)
     python3 research/scripts/play.py talk <n> [capture]  # se placer devant le personnage n et appuyer sur A
+    python3 research/scripts/play.py talkid <n°>         # parler au personnage de n° donné (« perso n » des scripts)
     python3 research/scripts/play.py flag <valeur>       # écrire StoryFlag (sauter un match, voir research/decisions.md)
     python3 research/scripts/play.py exit <carte> [n]    # aller à la sortie vers <carte> (n-ième si plusieurs) et la prendre
     python3 research/scripts/play.py town <x> <y>        # porte principale → carte de la ville → toucher (x, y)
@@ -140,6 +141,31 @@ def town(x: int, y: int) -> None:
           "press A 10", "wait 200"])
 
 
+CHARACTER_ID = 0x80
+"""u16 à +0x80 d'un personnage : son n° (= « perso n » de story_flow.md, la fiche du joueur pour les joueurs ; Nathan
+Swift = 2)."""
+
+
+def talk_id(person: int) -> None:
+    """Parler au personnage dont le n° est `person` : se placer de chaque côté à sa hauteur, jusqu'à ce que StoryFlag
+    change ou qu'un texte s'ouvre (les 4 côtés sont essayés si rien ne change)."""
+    data = read(CHARACTERS, CHARACTER_SIZE * MAX_CHARACTERS)
+    found = [n for n in range(MAX_CHARACTERS)
+             if struct.unpack_from("<H", data, CHARACTER_SIZE * n + CHARACTER_ID)[0] == person
+             and data[CHARACTER_SIZE * n:CHARACTER_SIZE * n + 12] != bytes(12)]
+    if not found:
+        raise SystemExit(f"personne n° {person} sur cette carte")
+    x, y, z = struct.unpack_from("<3i", data, CHARACTER_SIZE * found[0])
+    before = read(STORY_FLAG, 4)
+    for dx, dz, direction in ((0, 2500, "Up"), (2500, 0, "Left"), (0, -2500, "Down"), (-2500, 0, "Right")):
+        goto(x + dx, z + dz, y + 100)
+        send(["speed 100", "wait 10", f"press {direction} 4", "press A 4", "wait 90"])
+        advance(12, None)
+        if read(STORY_FLAG, 4) != before:
+            break
+    print(f"personnage {found[0]} (n° {person}) : StoryFlag", struct.unpack("<I", read(STORY_FLAG, 4))[0])
+
+
 def talk(n: int, shot: str | None) -> None:
     _, x, y, z = next(c for c in characters() if c[0] == n)
     goto(x, z + 2500, y)
@@ -156,6 +182,8 @@ def main(argv: list[str]) -> None:
         for n, x, y, z in characters():
             print(n, x, y, z)
         return
+    elif command == "talkid":
+        talk_id(int(rest[0]))
     elif command == "talk":
         talk(int(rest[0]), rest[1] if len(rest) > 1 else None)
     elif command == "exit":

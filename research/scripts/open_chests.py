@@ -13,6 +13,7 @@ Réservé à une partie de Claude.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
 
 from map_boxes import _script
@@ -34,6 +35,18 @@ STAND = 2608
 un quart de tour) : sans rotation on se place côté +Z en regardant en haut ; la rotation tourne ce côté (6434 : côté +X
 en regardant à gauche). Trouvé en jeu sur les coffres 31, 32, 33, 34 et 81."""
 QUARTER = 6434
+DIRECTIONS = ((0, -1, "Up"), (1, -1, "Up+Right"), (1, 0, "Right"), (1, 1, "Down+Right"), (0, 1, "Down"),
+              (-1, 1, "Down+Left"), (-1, 0, "Left"), (-1, -1, "Up+Left"))
+"""Croix : (x, z) de chaque direction (haut = −z)."""
+
+
+def approach(angle: int) -> tuple[int, int, list[str]]:
+    """Où se placer par rapport au centre de la boîte (dx, dz) et vers où regarder : côté +Z tourné de l'angle de la
+    boîte ; les deux directions de la croix les plus proches de celle qui va vers la boîte (coffres posés de biais)."""
+    theta = angle / 4096
+    dx, dz = STAND * math.sin(theta), STAND * math.cos(theta)
+    ranked = sorted(DIRECTIONS, key=lambda d: -(d[0] * -dx + d[1] * -dz) / math.hypot(d[0], d[1]))
+    return round(dx), round(dz), [name for _, _, name in ranked[:2]]
 
 
 def chest_boxes(name: str) -> list[tuple[int, int, int, int, int, int]]:
@@ -53,12 +66,11 @@ def open_all() -> None:
     current = int.from_bytes(bytes(int(b, 16) for b in line.split(":", 1)[1].split()), "little") // 1000
     boxes = [box for box in chest_boxes(name) if box[5] <= current]
     print(name, "chapitre", current, ":", len(boxes), "coffre(s) déjà là")
-    for x, _, z, angle, number, chapter in boxes:
-        quarter = round(angle / QUARTER) % 4
-        dx, dz, direction = [(0, STAND, "Up"), (STAND, 0, "Left"), (0, -STAND, "Down"), (-STAND, 0, "Right")][quarter]
+    for x, y, z, angle, number, chapter in boxes:
+        dx, dz, directions = approach(angle)
         before = opened()
-        for _ in range(2):
-            goto(x + dx, z + dz)
+        for direction in directions:
+            goto(x + dx, z + dz, y + 100)  # un peu au-dessus du sol de la boîte : le personnage s'y pose
             send(["wait 20", f"press {direction} 4", "wait 10", "press A 5", "wait 60"])
             if opened() > before:
                 send(["wait 30", "press A 5", "wait 40", "press A 5", "wait 40", "press B 5", "wait 30"])

@@ -80,6 +80,11 @@ class TestData(InazumaElevenTestBase):
         chapters = {data.number: data.chapter for data in CHESTS}
         self.assertEqual({31: 1, 32: 2, 33: 5, 34: 7, 35: 10}, {n: chapters[n] for n in range(31, 36)})
 
+    def test_shopping_arcade_opens_in_chapter_6(self) -> None:
+        # People block its entrance until the middle of chapter 6 (research/decisions.md, C66).
+        chapters = {data.number: data.chapter for data in CHESTS}
+        self.assertEqual({441: 6, 442: 6}, {n: chapters[n] for n in (441, 442)})
+
     def test_chapter_eleven_chests_are_left_out(self) -> None:
         # Divine gloves (2F of the main building) only appears in "chapter 11", not seen in game yet.
         self.assertNotIn(94, {data.number for data in CHESTS})

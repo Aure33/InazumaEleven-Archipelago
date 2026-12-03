@@ -61,6 +61,9 @@ MAP_CHAPTERS = {
     "mr01i20": 3, "mr01i21": 3, "mr01i22": 3, "mr01i23": 3, "mr01i24": 3,
     # mr01i09 : refusée au ch. 1, ouverte au ch. 9 (pas essayé entre les deux) ; mr01i10, à côté, jamais atteinte.
     "mr01i09": 9, "mr01i10": 9,
+    # Galerie marchande : entrée gardée par des passants au ch. 5 et au début du ch. 6 (StoryFlag 5010 à 6025), ouverte
+    # à 6120 (« Aller au restaurant des arcades ! ») ; les pièces qu'on n'atteint que par elle suivent (C66, issue #90).
+    "mr02b09": 6, "mr02b10": 6, "mr02i05": 6, "mr02i06": 6, "mr02i07": 6, "mr02i10": 6,
 }
 
 # Deux pièces ont le même nom officiel (« Gym ») : l'extérieur prend le nom de sa zone dans le réseau des
