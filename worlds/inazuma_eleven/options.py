@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DeathLink, PerGameCommonOptions, Range, Toggle
 
 ROYAL_ACADEMY_CHAPTER = 6
 """The Football Frontier regional final against Royal Academy ends chapter 6."""
@@ -95,6 +95,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     challenge_wins: ChallengeWins
     recruits: Recruits
     story_techniques: StoryTechniques
+    death_link: DeathLink
 
     def last_chapter(self) -> int:
         """The chapter whose end is the goal (POST_GAME_CHAPTER: after the end of the story)."""

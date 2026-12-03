@@ -63,7 +63,25 @@ TOP_MATCHES_SIZE = 2 * 20
 CHALLENGE_WINS = 0x0CB160
 """u32, saved: challenges (mini-matches) won, story challenges included. Played, lost and fled are the u32 at -4, +4
 and +8 (research/decisions.md, C61)."""
-
+MATCH_PHASE = 0x0CB159
+"""u8: 0 outside a match, 1 during a match or a challenge (its kick-off screen included), 2 on the final result screen
+(research/decisions.md, C63)."""
+MATCH_GOALS = 0x0CACC6
+"""2 u8, goals scored by us and by them: the score the match result is decided on (C63)."""
+SCORE_SHOWN = 0x0FA68C
+"""2 u8, the score on the screen (us, them), and a copy 8 bytes later (C33)."""
+SCORE_SHOWN_COPY = SCORE_SHOWN + 8
+MATCH_TIME = 0x0CAC40
+"""2 u32, the match clock of the half being played, in 1/30 s. Past the end of the half, the half ends; past the end
+of a challenge, the challenge is lost (C38, C63)."""
+FRIENDLY_PENDING = 0x0CBE7A
+"""u16, games.dat entry of the friendly match chosen at Silvia's (0 before the first one); the u16 after it is the
+node of the Top Match chosen at the governor's (C57, C59, C63)."""
+SCENE_MODE = 0x0E0924
+"""u32, the scene to go to, read by the scene manager in its step 5 (SCENE_STEP): 1 = back to the title screen, as
+after a Game Over (C63)."""
+SCENE_STEP = 0x0E0950
+"""u32, step of the scene manager. Writing SCENE_MODE 1 then step 5 sends the game back to the title screen (C63)."""
 
 
 class Addresses(NamedTuple):
@@ -81,11 +99,20 @@ class Addresses(NamedTuple):
     friendly_matches: int
     top_matches: int
     challenge_wins: int
+    match_phase: int
+    match_goals: int
+    score_shown: int
+    score_shown_copy: int
+    match_time: int
+    friendly_pending: int
+    scene_mode: int
+    scene_step: int
 
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
                    STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS, FRIENDLY_MATCHES, TOP_MATCHES,
-                   CHALLENGE_WINS)
+                   CHALLENGE_WINS, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
+                   FRIENDLY_PENDING, SCENE_MODE, SCENE_STEP)
 ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""
