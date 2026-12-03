@@ -5,12 +5,16 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- **Chests after the end**: the five chests that only appear after the end of the story (Divine gloves, Divine boots,
+  F-Phoenix, Counter Strike, F-Heaven's Gate; checked in game) are locations with the goal inazuma_08, in the "After
+  the End" region and on the PopTracker pack.
+
 ### Fixed
 - **Chests appear chapter by chapter**: each chest is only there from a chapter written in its map's script, and
   the logic now knows it. Before, 111 of the 142 chests were in logic too early, some club keys among them (Baseball
   club key: chapter 3, Tennis: 4, Dojo: 5, Gym: 6, Swimming: 7), so a seed could ask for a chest that was not there
-  yet. The five chests that only appear after the end of the story (Divine gloves, Divine boots, F-Phoenix, Counter
-  Strike, F-Heaven's Gate) are left out until they are checked in game. The PopTracker pack follows.
+  yet. The PopTracker pack follows.
 - **Shopping Arcade**: people block its entrance until the middle of chapter 6 ("Go to the arcade's noodle
   restaurant!"); its chests and the rooms behind it are now in logic from chapter 6, not 5.
 - **Challenge Wins**: story mini-matches no longer count as challenges. The game counts every mini-match won, the

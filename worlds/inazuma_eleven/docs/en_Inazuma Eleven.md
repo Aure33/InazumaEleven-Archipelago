@@ -7,8 +7,9 @@ also send checks. The game itself is not changed: a client reads and writes the 
 BizHawk.
 
 The whole story is in: 137 chests, the 26 story matches and 32 story milestones. New chests appear as the story
-goes on: each chest is only there from a given chapter, and the logic knows it (five chests that only appear after
-the end of the story are left out for now). The **Goal** option sets where the game ends:
+goes on: each chest is only there from a given chapter, and the logic knows it. Five more chests only appear after the
+end of the story (Divine gloves, Divine boots, F-Phoenix, Counter Strike, F-Heaven's Gate): they are locations with the
+goal inazuma_08. The **Goal** option sets where the game ends:
 - **zeus**: win the Football Frontier final against Zeus and watch the credits (the whole story);
 - **royal_academy**: win the Football Frontier regional final against Royal Academy (the end of chapter 6);
 - **inazuma_08**: after the end of the story, beat Inazuma 08 at the end of the governor's Top Matches route (talk
