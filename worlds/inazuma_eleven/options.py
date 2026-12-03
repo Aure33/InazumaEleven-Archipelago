@@ -78,6 +78,17 @@ class Recruits(Range):
     default = 0
 
 
+class SpecialRecruits(Toggle):
+    """
+    The seven players of the milestones screen who join outside the story are locations: Paul Peabody (ask him 27
+    times, from chapter 1 on), Shaun Staid, Boe Tyer, Char Shumaker, Jen Quibble and Scout Messenger (Celia's search;
+    they need a team level of 16, 21 or 26) and Erik Eagle (late in chapter 10, at the hospital with Bobby Shearer in
+    your party).
+    """
+
+    display_name = "Special Recruits"
+
+
 class StoryTechniques(Toggle):
     """
     Experimental. The six techniques the story teaches (Axel Blaze's Fire Tornado, Mark Evans' Majin The Hand...) are
@@ -94,6 +105,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     friendly_matches: FriendlyMatches
     challenge_wins: ChallengeWins
     recruits: Recruits
+    special_recruits: SpecialRecruits
     story_techniques: StoryTechniques
     death_link: DeathLink
 

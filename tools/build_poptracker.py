@@ -42,6 +42,8 @@ from worlds.inazuma_eleven.locations import (
     MILESTONE_CHAPTERS,
     RECRUIT_CHAPTER,
     RECRUITS,
+    SPECIAL_RECRUIT_CHAPTERS,
+    SPECIAL_RECRUITS,
     STORY_MATCHES,
     TOP_MATCHES,
 )
@@ -213,11 +215,14 @@ def build() -> None:
         story[match.chapter][2].append(name)
     story[CHALLENGE_CHAPTER][3] += list(CHALLENGES)
     story[RECRUIT_CHAPTER][4] += list(RECRUITS)
+    for name, number in SPECIAL_RECRUITS.items():  # with the milestones: they are on the game's milestones screen
+        story[SPECIAL_RECRUIT_CHAPTERS[number]][1].append(name)
     for chapter, rows in story.items():
         for row, names in enumerate(rows):
             for index, name in enumerate(names):
                 # A challenge or recruit tier shows when slot_data includes at least that many tiers.
-                option = {2: "friendly", 3: f"challenges:{index + 1}", 4: f"recruits:{index + 1}"}.get(row)
+                option = ("special" if name in SPECIAL_RECRUITS
+                          else {2: "friendly", 3: f"challenges:{index + 1}", 4: f"recruits:{index + 1}"}.get(row))
                 locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
@@ -238,6 +243,8 @@ def build() -> None:
         {"name": "Friendly matches in the slot", "type": "toggle", "codes": "friendly", "img": "images/items/switch.png"},
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
          "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
+        {"name": "Special recruits in the slot", "type": "toggle", "codes": "special",
+         "img": "images/items/switch.png"},
         {"name": "Recruit tiers in the slot", "type": "consumable", "codes": "recruits",
          "img": "images/items/switch.png", "max_quantity": len(RECRUITS), "initial_quantity": 0},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
@@ -313,6 +320,8 @@ function onClear(slot_data)
     if friendly then friendly.Active = slot_data["friendly_matches"] == 1 end
     set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("recruits", slot_data["recruits"] or 0)
+    local special = Tracker:FindObjectForCode("special")
+    if special then special.Active = slot_data["special_recruits"] == 1 end
     set_count("chapter", 1)
     -- Current map and chapter, stored by the client.
     local suffix = Archipelago.TeamNumber .. "_" .. Archipelago.PlayerNumber

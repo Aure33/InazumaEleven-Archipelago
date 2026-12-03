@@ -20,8 +20,8 @@ from .death import DeathTracker, lose_writes, match_state, reset_writes
 from .items import GAME_NAME, ITEM_NAME_TO_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER,
-                        MATCH_ID_BASE, MILESTONE_ID_BASE, RECRUIT_ID_BASE, RECRUITS, STORY_MATCHES, STORY_ROSTER,
-                        TOP_MATCH_ID_BASE, TOP_MATCHES)
+                        MATCH_ID_BASE, MILESTONE_ID_BASE, RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS,
+                        SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER, TOP_MATCH_ID_BASE, TOP_MATCHES)
 from .options import POST_GAME_CHAPTER
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
@@ -61,6 +61,9 @@ CHALLENGE_IDS = {CHALLENGE_ID_BASE + wins: wins for wins in CHALLENGES.values()}
 """Challenge tier location -> challenges won it needs."""
 RECRUIT_IDS = {RECRUIT_ID_BASE + players: players for players in RECRUITS.values()}
 """Recruit tier location -> players recruited it needs."""
+SPECIAL_RECRUIT_RECORDS = {MILESTONE_ID_BASE + number: number - RECRUIT_TO_RECORD
+                           for number in SPECIAL_RECRUITS.values()}
+"""Special recruit location -> the player's record, his bit in the roster table."""
 STORY_TECHNIQUE_CODES = {technique.code for technique in STORY_TECHNIQUES}
 
 
@@ -76,6 +79,7 @@ class Snapshot(NamedTuple):
     top_matches: bytes = b""
     challenge_wins: int = 0
     recruits: int = 0
+    roster: bytes = b""
 
 
 def release_of(header: bytes) -> ram.Addresses | None:
@@ -94,8 +98,16 @@ def in_game(map_code: bytes) -> bool:
     return MAP_CODE.fullmatch(map_code) is not None
 
 
+def bit_set(table: bytes, number: int) -> bool:
+    return 0 <= number < len(table) * 8 and table[number // 8] >> (number % 8) & 1 == 1
+
+
 def chest_opened(chests: bytes, number: int) -> bool:
-    return 0 <= number < len(chests) * 8 and chests[number // 8] >> (number % 8) & 1 == 1
+    return bit_set(chests, number)
+
+
+def in_roster(roster: bytes, record: int) -> bool:
+    return bit_set(roster, record)
 
 
 def friendly_won(friendlies: bytes, index: int) -> bool:
@@ -111,7 +123,7 @@ def recruited(roster: bytes) -> int:
 
 def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int]:
     """Locations among `location_ids` that the game shows as done: chest opened, milestone counter reached, StoryFlag
-    past the match, friendly match won, enough challenges won, enough players recruited."""
+    past the match, friendly match won, enough challenges won, enough players recruited, special recruit in the team."""
     done: set[int] = set()
     for location_id in location_ids:
         if location_id in MILESTONE_IDS:
@@ -124,6 +136,8 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
             reached = snapshot.challenge_wins >= CHALLENGE_IDS[location_id]
         elif location_id in RECRUIT_IDS:
             reached = snapshot.recruits >= RECRUIT_IDS[location_id]
+        elif location_id in SPECIAL_RECRUIT_RECORDS:
+            reached = in_roster(snapshot.roster, SPECIAL_RECRUIT_RECORDS[location_id])
         elif location_id in MATCH_FLAGS:
             # After the credits StoryFlag goes back to 10135 (before the final); milestone 255 stays (D30).
             reached = (snapshot.story_flag >= MATCH_FLAGS[location_id]
@@ -272,7 +286,7 @@ class InazumaElevenClient(BizHawkClient):
                         inventory, {"Motivation Points": int.from_bytes(points[:4], "little"),
                                     "Friendship Points": int.from_bytes(points[4:], "little")},
                         int.from_bytes(counter, "little"), friendlies, top, int.from_bytes(challenges, "little"),
-                        recruited(roster))
+                        recruited(roster), roster)
 
     async def game_watcher(self, ctx: BizHawkClientContext) -> None:
         if ctx.server is None or ctx.server.socket.closed or ctx.slot is None:

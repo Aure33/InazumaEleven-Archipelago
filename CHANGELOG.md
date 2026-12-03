@@ -6,6 +6,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 ## Unreleased
 
 ### Added
+- Option **Special Recruits**: the seven players of the milestones screen who join outside the story (Paul Peabody,
+  Shaun Staid, Boe Tyer, Char Shumaker, Jen Quibble, Scout Messenger, Erik Eagle) are locations, each in logic from
+  the chapter where it can be done. The PopTracker pack shows them with the milestones.
 - **DeathLink**: losing a match is a death (a story match lost, which ends in a Game Over, or a friendly match or Top
   Match lost; matches the story makes you lose and challenges do not count). A received death makes the match or
   challenge being played lost at once; anywhere else the game goes back to the title screen, as after a Game Over, so

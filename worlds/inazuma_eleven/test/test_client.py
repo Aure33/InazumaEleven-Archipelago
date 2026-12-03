@@ -71,6 +71,14 @@ class TestReading(unittest.TestCase):
         one, two = LOCATION_NAME_TO_ID["Recruit 1 Player"], LOCATION_NAME_TO_ID["Recruit 2 Players"]
         self.assertEqual({one}, done_locations(snapshot(recruits=recruited(bytes(roster))), {one, two}))
 
+    def test_special_recruits_follow_the_roster(self) -> None:
+        peabody = LOCATION_NAME_TO_ID["Paul Peabody became a friend!"]
+        staid = LOCATION_NAME_TO_ID["Shaun Staid became a friend!"]
+        roster = bytearray(ram.ROSTER_SIZE)
+        roster[1026 // 8] |= 1 << (1026 % 8)  # Paul Peabody's record, seen in game (C64)
+        self.assertEqual({peabody}, done_locations(snapshot(roster=bytes(roster)), {peabody, staid}))
+        self.assertEqual(set(), done_locations(snapshot(), {peabody, staid}))
+
     def test_goal(self) -> None:
         self.assertFalse(goal_reached(snapshot(story_flag=1140), 2000))
         self.assertTrue(goal_reached(snapshot(story_flag=2000), 2000))
