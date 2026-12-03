@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.8.1 - 2026-12-04
+
+PopTracker pack: pins on the minimaps.
+
 ### Changed
 - PopTracker pack: each chest pin now sits on its chest on the room's minimap, instead of in a row under it.
 - PopTracker pack: door keys turn on and off with a left click (before, only a right click turned them off).
