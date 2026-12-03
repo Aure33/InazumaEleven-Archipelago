@@ -34,6 +34,11 @@ a player; her search only moves on while you walk around outside the club room, 
 in the club room, choose a player (paid in Friendship Points), find him where Celia says, win his challenge and add him
 on the "Add member" screen. Only players beyond the story team count, and the team is kept in your save.
 
+With **DeathLink**, losing a match is a death: a story match lost (it ends in a Game Over), a friendly match or a Top
+Match lost. Matches the story makes you lose (the first half against Royal Academy) and challenges do not count. When
+someone else dies, the match you are playing (or the challenge) is lost at once; anywhere else, the game goes back to the
+title screen, as after a Game Over: choose Continue to go on from your last save.
+
 ## What items are shuffled?
 
 The contents of the chests: drinks and food, equipment (kits, boots, gloves, bracelets, pendants), technique

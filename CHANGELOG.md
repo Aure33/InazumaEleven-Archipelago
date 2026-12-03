@@ -5,6 +5,12 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- **DeathLink**: losing a match is a death (a story match lost, which ends in a Game Over, or a friendly match or Top
+  Match lost; matches the story makes you lose and challenges do not count). A received death makes the match or
+  challenge being played lost at once; anywhere else the game goes back to the title screen, as after a Game Over, so
+  you go on from your last save.
+
 ## 0.6.0 - 2026-12-03
 
 Challenge wins and recruits.

@@ -16,6 +16,7 @@ import worlds._bizhawk as bizhawk
 from worlds._bizhawk.client import BizHawkClient
 
 from . import ram
+from .death import DeathTracker, lose_writes, match_state, reset_writes
 from .items import GAME_NAME, ITEM_NAME_TO_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER,
@@ -231,6 +232,8 @@ class InazumaElevenClient(BizHawkClient):
         """Chests opened on this map whose original item has not been taken back yet."""
         self.sent_to_tracker: dict[str, str | int] = {}
         """Data storage key -> last value sent (sent again after a return to the title screen)."""
+        self.death = DeathTracker()
+        self.previous_death_link = 0.0
 
     async def validate_rom(self, ctx: BizHawkClientContext) -> bool:
         try:
@@ -241,6 +244,7 @@ class InazumaElevenClient(BizHawkClient):
         if at is None:
             return False
         self.at = at
+        self.death = DeathTracker()  # a new game: nothing seen yet
         ctx.game = self.game
         ctx.items_handling = 0b111  # every item comes from the server, own world included (chests are taken back)
         ctx.want_slot_data = True
@@ -277,6 +281,8 @@ class InazumaElevenClient(BizHawkClient):
             snapshot = await self.read_snapshot(ctx)
             if not in_game(snapshot.map_code):
                 self.previous, self.pending, self.sent_to_tracker = None, [], {}
+                if self.death_link_on(ctx) and self.death.on_title_screen():
+                    await self.send_death(ctx)
                 return
 
             new_checks = done_locations(snapshot, ctx.server_locations) - ctx.locations_checked
@@ -297,9 +303,46 @@ class InazumaElevenClient(BizHawkClient):
             if (ctx.slot_data or {}).get("story_techniques"):
                 await self.sync_story_techniques(ctx, snapshot)
             await self.send_to_tracker(ctx, snapshot)
+            await self.handle_death_link(ctx, snapshot)
             self.previous = snapshot
         except bizhawk.RequestFailedError:
             pass
+
+    def death_link_on(self, ctx: BizHawkClientContext) -> bool:
+        return bool((ctx.slot_data or {}).get("death_link"))
+
+    async def send_death(self, ctx: BizHawkClientContext) -> None:
+        await ctx.send_death(f"{ctx.player_names[ctx.slot]} lost a match.")
+        self.previous_death_link = ctx.last_death_link
+
+    async def handle_death_link(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """Option death_link (death.py): send a death for a lost match, apply a received one."""
+        if not self.death_link_on(ctx):
+            return
+        if "DeathLink" not in ctx.tags:
+            await ctx.update_death_link(True)
+            self.previous_death_link = ctx.last_death_link
+        if self.previous_death_link != ctx.last_death_link:
+            self.previous_death_link = ctx.last_death_link
+            self.death.receive()
+            logger.info("DeathLink: you lose the match being played, or go back to your last save.")
+        at = self.at
+        phase, goals, pending, clock = await bizhawk.read(ctx.bizhawk_ctx, [
+            (at.match_phase, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM),
+            (at.friendly_pending, 4, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM)])
+        state = match_state(phase, goals, pending, clock, snapshot.map_code, snapshot.story_flag)
+        send, action = self.death.in_game(state)
+        if send:
+            await self.send_death(ctx)
+        if action is None:
+            return
+        writes = lose_writes(at, state) if action == "lose" else reset_writes(at)
+        guards = [(at.current_map, snapshot.map_code, ram.MAIN_RAM), (at.match_phase, phase, ram.MAIN_RAM)]
+        if await bizhawk.guarded_write(ctx.bizhawk_ctx, [(address, data, ram.MAIN_RAM) for address, data in writes],
+                                       guards) and action == "reset":
+            await bizhawk.display_message(ctx.bizhawk_ctx, "DeathLink: back to your last save")
+        elif action == "reset":
+            self.death.receive()  # the game moved on before the write: try again at the next pass
 
     async def sync_story_techniques(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Option story_techniques: take a story technique back, or give it once received (technique_writes)."""
