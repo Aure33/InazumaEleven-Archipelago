@@ -1,13 +1,14 @@
 """Build the PopTracker pack of the world from its own data, so the two never diverge (issue #22).
 
-The pack shows every room that holds a chest as a card: the room's minimap from the game (top screen) with one pin
-per chest, and a Story tab with the matches and milestones of each chapter. The minimaps come from the player's own
+The pack shows every room that holds a chest as a card: the room's minimap from the game (top screen) with a pin on
+each chest, where it stands in the room (tools/poptracker_pins.json, made from the ROM by
+`research/scripts/minimap.py pins`), and a Story tab with the matches and milestones of each chapter. The minimaps come from the player's own
 ROM: extract them first (they never go into the repository):
     research/.venv/bin/python research/scripts/minimap.py render build/tracker_assets/minimaps "<ROM>"
 Then run with the Python of the Archipelago clone (it imports the world):
     ~/Coding/ArchipelagoRom/Archipelago/.venv/bin/python tools/build_poptracker.py [--deploy <PopTracker packs folder>]
 Output: build/poptracker/inazuma_eleven/ and build/poptracker/inazuma_eleven.zip. Without the minimaps the cards get
-a grey box instead (the pack still works).
+a grey box of the same size instead, with the pins at the same places (the pack still works).
 
 Logic: the same as rules.py, location by location (door keys), plus the story chapter the player has reached: the
 world never locks a chapter, but a chest of chapter 5 cannot be opened before the story gets there. Autotracking uses
@@ -17,7 +18,9 @@ storage (client.tracker_keys): the pack sets the chapter and opens the tab of th
 """
 from __future__ import annotations
 
+import itertools
 import json
+import math
 import os
 import shutil
 import sys
@@ -28,7 +31,7 @@ REPO = Path(__file__).resolve().parent.parent
 ARCHIPELAGO = Path(os.environ.get("ARCHIPELAGO", Path.home() / "Coding/ArchipelagoRom/Archipelago"))
 sys.path.insert(0, str(ARCHIPELAGO))
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 from worlds.inazuma_eleven.client import tracker_keys
 from worlds.inazuma_eleven.items import DOOR_KEYS, ITEM_NAME_TO_ID
@@ -51,6 +54,8 @@ from worlds.inazuma_eleven.options import POST_GAME_CHAPTER
 
 OUT = REPO / "build/poptracker/inazuma_eleven"
 MINIMAPS = REPO / "build/tracker_assets/minimaps"
+PINS = json.loads((REPO / "tools/poptracker_pins.json").read_text())
+"""Per map: the minimap it shows and its useful frame (pixels); per chest and map: its pixel on that minimap."""
 VERSION = json.loads((REPO / "worlds/inazuma_eleven/archipelago.json").read_text())["world_version"]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 BACKGROUND, GOLD, WHITE = (24, 24, 30), (245, 215, 120), (235, 235, 235)
@@ -67,8 +72,8 @@ assert set(KEYS) == DOOR_KEYS, "every door key of the world needs an icon here"
 # player).
 BOARDS = (("Raimon Outside", ("mr01b",)), ("Raimon Buildings", ("mr01i",)), ("Inazuma Town", ("mr02",)),
           ("Away", ("mr03", "mr04", "mr05", "mr06")))
-COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 300, 280, 180, 28, 14
-PIN, PIN_STEP, PINS_PER_ROW = 24, 32, 8
+COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 360, 340, 260, 28, 14
+PIN = 18
 STORY_COLUMNS, STORY_W, STORY_H = 2, 620, 296
 
 
@@ -83,19 +88,47 @@ def place_of(data: ChestData) -> str:
     return data.name.split(" - ", 1)[0]
 
 
-def thumbnail(map_code: str) -> Image.Image:
-    """The room's minimap without its empty border, scaled to fit the card; a grey box without the extracted images."""
-    path = MINIMAPS / f"{map_code}.png"
-    if not path.exists():
-        image = Image.new("RGB", (THUMB_W, 80), (60, 60, 70))
-        ImageDraw.Draw(image).text((THUMB_W // 2, 40), "(no minimap in the game)", font=font(16), fill=WHITE, anchor="mm")
-        return image
-    image = Image.open(path).convert("RGB")
-    border = Image.new("RGB", image.size, image.getpixel((0, 0)))
-    image = image.crop(ImageChops.difference(image, border).getbbox() or (0, 0, *image.size))
-    scale = min(THUMB_W / image.width, THUMB_H / image.height, 2)
-    return image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))),
-                        Image.NEAREST if scale >= 1 else Image.LANCZOS)
+def thumbnail(map_code: str) -> tuple[Image.Image, tuple[int, int], float]:
+    """The room's minimap cut to its useful frame and scaled to fit the card (a grey box of the same size without the
+    extracted images), with the frame's corner and the scale, to put the pins on it."""
+    info = PINS["maps"][map_code]
+    left, top, right, bottom = info["crop"]
+    scale = min(THUMB_W / (right - left), THUMB_H / (bottom - top), 2)
+    size = (max(1, round((right - left) * scale)), max(1, round((bottom - top) * scale)))
+    path = MINIMAPS / f"{info['minimap']}.png"
+    if path.exists():
+        image = Image.open(path).convert("RGB").crop((left, top, right, bottom))
+        image = image.resize(size, Image.NEAREST if scale >= 1 else Image.LANCZOS)
+    else:
+        image = Image.new("RGB", size, (60, 60, 70))
+        draw = ImageDraw.Draw(image)
+        for i, line in enumerate(("Minimap: build the", "pack from your ROM")):
+            draw.text((size[0] // 2, size[1] // 2 + (i * 2 - 1) * 9), line, font=font(13), fill=WHITE, anchor="mm")
+    return image, (left, top), scale
+
+
+def spread(points: dict[str, tuple[float, float]], bounds: tuple[int, int, int, int]) -> dict[str, tuple[int, int]]:
+    """Push apart the pins of chests that stand side by side, so each one can be clicked; keep them in the card."""
+    spots = {name: [x, y] for name, (x, y) in points.items()}
+    for _ in range(60):
+        moved = False
+        for a, b in itertools.combinations(sorted(spots), 2):
+            (ax, ay), (bx, by) = spots[a], spots[b]
+            dx, dy = bx - ax, by - ay
+            distance = math.hypot(dx, dy)
+            if distance < PIN + 2:
+                if distance < 0.01:
+                    dx, dy, distance = 1.0, 0.0, 1.0
+                push = (PIN + 2 - distance) / 2
+                spots[a] = [ax - dx / distance * push, ay - dy / distance * push]
+                spots[b] = [bx + dx / distance * push, by + dy / distance * push]
+                moved = True
+        for spot in spots.values():
+            spot[0] = min(max(spot[0], bounds[0] + PIN / 2), bounds[2] - PIN / 2)
+            spot[1] = min(max(spot[1], bounds[1] + PIN / 2), bounds[3] - PIN / 2)
+        if not moved:
+            break
+    return {name: (round(x), round(y)) for name, (x, y) in spots.items()}
 
 
 def board_of(map_code: str) -> str:
@@ -110,9 +143,8 @@ def build_board(title: str, rooms: dict[str, list[ChestData]]) -> tuple[Image.Im
     """Cards of the rooms in columns (each card goes to the shortest column), and the pin spot of every chest."""
     cards = []
     for map_code, chests in sorted(rooms.items(), key=lambda item: (min(d.chapter for d in item[1]), item[0])):
-        thumb = thumbnail(map_code)
-        rows = -(-len(chests) // PINS_PER_ROW)
-        cards.append((map_code, chests, thumb, TITLE_H + thumb.height + 8 + rows * PIN_STEP + 6))
+        thumb, corner, scale = thumbnail(map_code)
+        cards.append((map_code, chests, (thumb, corner, scale), TITLE_H + thumb.height + 10))
     heights = [GAP] * COLUMNS
     placed = []
     for card in cards:
@@ -122,7 +154,7 @@ def build_board(title: str, rooms: dict[str, list[ChestData]]) -> tuple[Image.Im
     canvas = Image.new("RGB", (GAP + COLUMNS * (CARD_W + GAP), max(heights)), BACKGROUND)
     draw = ImageDraw.Draw(canvas)
     spots: dict[str, tuple[int, int]] = {}
-    for (map_code, chests, thumb, height), x, y in placed:
+    for (map_code, chests, (thumb, corner, scale), height), x, y in placed:
         draw.rounded_rectangle((x, y, x + CARD_W, y + height), radius=8, outline=(90, 90, 110), width=2)
         chapter = min(d.chapter for d in chests)
         size = 17
@@ -130,11 +162,13 @@ def build_board(title: str, rooms: dict[str, list[ChestData]]) -> tuple[Image.Im
             size -= 1
         draw.text((x + 10, y + 6 + (17 - size) // 2), place_of(chests[0]), font=font(size), fill=GOLD)
         draw.text((x + CARD_W - 10, y + 7), f"Ch. {chapter}", font=font(14), fill=WHITE, anchor="ra")
-        canvas.paste(thumb, (x + (CARD_W - thumb.width) // 2, y + TITLE_H))
-        top = y + TITLE_H + thumb.height + 8
-        for i, data in enumerate(sorted(chests, key=lambda d: d.number)):
-            spots[data.name] = (x + 10 + PIN // 2 + (i % PINS_PER_ROW) * PIN_STEP,
-                                top + PIN // 2 + (i // PINS_PER_ROW) * PIN_STEP)
+        left, top = x + (CARD_W - thumb.width) // 2, y + TITLE_H
+        canvas.paste(thumb, (left, top))
+        points = {}
+        for data in chests:
+            px, py = PINS["chests"][str(data.number)][map_code]
+            points[data.name] = (left + (px - corner[0]) * scale, top + (py - corner[1]) * scale)
+        spots.update(spread(points, (x + 2, top, x + CARD_W - 2, top + thumb.height)))
     return canvas, spots
 
 
@@ -227,13 +261,17 @@ def build() -> None:
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     assert set(mapping) == set(LOCATION_NAME_TO_ID.values()), "every location of the world must be in the pack"
+    assert all(entry["map_locations"] for entry in locations), "every location needs a pin"
 
     for name, (code, colour, label) in KEYS.items():
         item_icon(colour, label).save(OUT / f"images/items/{code}.png")
     item_icon((200, 160, 60), "Ch", 24).save(OUT / "images/items/chapter.png")
     item_icon((90, 90, 100), "Map", 20).save(OUT / "images/items/followmap.png")
     Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(OUT / "images/items/switch.png")
-    items = [{"name": name, "type": "toggle", "codes": code, "img": f"images/items/{code}.png"}
+    # A one-stage progressive item that loops: a left click turns the key on and off (a toggle only turns off with a
+    # right click), and the autotracking still sets it with .Active.
+    items = [{"name": name, "type": "progressive", "codes": code, "allow_disabled": True, "loop": True,
+              "stages": [{"name": name, "codes": code, "img": f"images/items/{code}.png"}]}
              for name, (code, _, _) in KEYS.items()]
     items += [
         {"name": "Story chapter reached", "type": "consumable", "codes": "chapter", "img": "images/items/chapter.png",

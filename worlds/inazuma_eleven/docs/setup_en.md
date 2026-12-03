@@ -32,5 +32,6 @@ Download `inazuma_eleven_poptracker.zip` from the release and put it in the `pac
 "Inazuma Eleven Archipelago" and connect it to the server with the AP button; the BizHawk Client sends it your story
 chapter and the area you are in.
 
-The released pack shows grey boxes in place of the room minimaps, which come from the game. To get them, build the
+The released pack shows grey boxes in place of the room minimaps, which come from the game (the chest pins are at
+the same places). To get them, build the
 pack from your own ROM: see the README of the world's repository.
