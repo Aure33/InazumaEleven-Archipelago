@@ -32,3 +32,8 @@ ARCHIPELAGO=<Archipelago source checkout> <its Python> tools/build_poptracker.py
 Then copy `build/poptracker/inazuma_eleven.zip` into the `packs` folder of PopTracker, load "Inazuma Eleven
 Archipelago" and connect with the AP button (server, slot name). The BizHawk Client must be connected too: it sends
 your chapter and map.
+
+## License
+
+[MIT](LICENSE). The repository holds no game data: the ROM, saves and anything extracted from the game stay on your
+computer.
