@@ -13,6 +13,11 @@ This file lists the notable changes to the world. Versions follow `world_version
   Strike, F-Heaven's Gate) are left out until they are checked in game. The PopTracker pack follows.
 - **Shopping Arcade**: people block its entrance until the middle of chapter 6 ("Go to the arcade's noodle
   restaurant!"); its chests and the rooms behind it are now in logic from chapter 6, not 5.
+- **Challenge Wins**: story mini-matches no longer count as challenges. The game counts every mini-match won, the
+  story's too, so the first tiers were sent by the story alone ("Win 5 Challenges" by the end of chapter 6); the client
+  now takes the story ones away.
+- **Recruits**: the two guests of the rugby mini-match of the prologue (Miles Ryan, Ort Omaton), who stay in the team
+  list, no longer count as recruits ("Recruit 2 Players" was sent in chapter 1).
 - Docs: a lost story match only counts for DeathLink when it ends in a Game Over; some (Street Sally's) can simply be
   replayed.
 

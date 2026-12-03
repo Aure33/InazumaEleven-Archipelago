@@ -55,7 +55,8 @@ class ChallengeWins(Range):
     """
     Winning challenges (the mini-matches against club teams met at random while walking around, from chapter 2 on)
     sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins. This sets how many of these tiers are locations: 0
-    for none, 10 for all of them (up to 50 wins). The game counts every challenge won, story challenges included.
+    for none, 10 for all of them (up to 50 wins). Story mini-matches do not count (if you lose one the story lets you
+    skip, such as the Love Allers one, it costs one challenge more).
     """
 
     display_name = "Challenge Wins"
@@ -69,7 +70,8 @@ class Recruits(Range):
     Recruiting players sends checks at 1, 2, 3, 5, 8, 10, 15, 20, 25 and 30 players recruited. Ask Celia in the club
     room (from chapter 2 on) to search for a player, walk around until she calls back, choose the player (paid in
     Friendship Points), then find him and win his challenge. This sets how many of these tiers are locations: 0 for
-    none, 10 for all of them (up to 30 players). Only players beyond the story team count.
+    none, 10 for all of them (up to 30 players). Only players beyond the story team count (the guests of the
+    first rugby mini-match do not).
     """
 
     display_name = "Recruits"

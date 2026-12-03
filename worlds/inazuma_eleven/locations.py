@@ -129,10 +129,24 @@ def challenge_name(wins: int) -> str:
 
 CHALLENGES: dict[str, int] = {challenge_name(wins): wins for wins in CHALLENGE_WIN_TIERS}
 
+STORY_CHALLENGE_FLAGS = (1020, 1095, 1120, 2035, 3100, 4040, 5150, 6140, 6150, 7130)
+"""The game counts every mini-match won as a challenge won, the story's too (research/decisions.md, C67). A story
+mini-match the story makes you win (or that is won in a normal playthrough) can only be played once StoryFlag reaches
+one of these values: rugby, practice match, sumo, Love Allers, Black Suit Mystery, Slum Lords, Otaku Geeks, Mr. Sweet's
+practice match, Black Suit Mystery again, Shuriken Stars. The scripted shot-stopping ones (sumo, rugby: chapters 7-9)
+end as losses and are not in the list."""
+
+
+def story_challenges(story_flag: int) -> int:
+    """Wins of the story mini-matches that the challenge counter holds once StoryFlag has reached `story_flag` (counted
+    from the kick-off: until the win the count is one short, never one too many)."""
+    return sum(1 for flag in STORY_CHALLENGE_FLAGS if story_flag >= flag)
+
+
 # Players recruited (research/decisions.md, C62): a recruit sets the bit of his player record in the roster table
-# (ram.ROSTER). The story itself brings these 16 players, and no other one, in the 113 states of the playthrough; the
-# tiers of the option recruits count the others.
-STORY_ROSTER = frozenset({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 568, 1025, 1030})
+# (ram.ROSTER). The story itself brings these 16 players, and the two guests of the rugby mini-match of the prologue
+# (657 Miles Ryan, 683 Ort Omaton, who stay in the table, C67); the tiers of the option recruits count the others.
+STORY_ROSTER = frozenset({1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 29, 568, 657, 683, 1025, 1030})
 RECRUIT_TIERS = (1, 2, 3, 5, 8, 10, 15, 20, 25, 30)
 RECRUIT_CHAPTER = 2
 """Celia searches for players from StoryFlag 2037 on, in chapter 2 (research/decisions.md, C62)."""
