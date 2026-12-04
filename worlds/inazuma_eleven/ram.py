@@ -84,8 +84,11 @@ node of the Top Match chosen at the governor's (C57, C59, C63)."""
 SCENE_MODE = 0x0E0924
 """u32, the scene to go to, read by the scene manager in its step 5 (SCENE_STEP): 1 = back to the title screen, as
 after a Game Over (C63)."""
+SCENE_BUSY = 0x0E093C
+"""u32, 1 while the scene manager plays an event scene (dialogue, chest message, cutscene, match)."""
 SCENE_STEP = 0x0E0950
-"""u32, step of the scene manager. Writing SCENE_MODE 1 then step 5 sends the game back to the title screen (C63)."""
+"""u32, step of the scene manager, 0 when no scene runs (research/decisions.md, C71). Writing SCENE_MODE 1 then step 5 sends the game back to the
+title screen (C63)."""
 
 
 class Addresses(NamedTuple):
@@ -113,12 +116,14 @@ class Addresses(NamedTuple):
     scene_step: int
     challenge_losses: int
     challenge_opponent: int
+    scene_busy: int
 
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
                    STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS, FRIENDLY_MATCHES, TOP_MATCHES,
                    CHALLENGE_WINS, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
-                   FRIENDLY_PENDING, SCENE_MODE, SCENE_STEP, CHALLENGE_LOSSES, CHALLENGE_OPPONENT)
+                   FRIENDLY_PENDING, SCENE_MODE, SCENE_STEP, CHALLENGE_LOSSES, CHALLENGE_OPPONENT,
+                   SCENE_BUSY)
 ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""

@@ -349,11 +349,13 @@ class InazumaElevenClient(BizHawkClient):
             self.death.receive()
             logger.info("DeathLink: you lose the match being played, or go back to your last save.")
         at = self.at
-        phase, goals, pending, clock, losses, opponent = await bizhawk.read(ctx.bizhawk_ctx, [
+        phase, goals, pending, clock, losses, opponent, busy, step = await bizhawk.read(ctx.bizhawk_ctx, [
             (at.match_phase, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM),
             (at.friendly_pending, 4, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM),
-            (at.challenge_losses, 4, ram.MAIN_RAM), (at.challenge_opponent, 2, ram.MAIN_RAM)])
-        state = match_state(phase, goals, pending, clock, snapshot.map_code, snapshot.story_flag, losses, opponent)
+            (at.challenge_losses, 4, ram.MAIN_RAM), (at.challenge_opponent, 2, ram.MAIN_RAM),
+            (at.scene_busy, 4, ram.MAIN_RAM), (at.scene_step, 4, ram.MAIN_RAM)])
+        state = match_state(phase, goals, pending, clock, snapshot.map_code, snapshot.story_flag, losses, opponent,
+                            busy + step)
         send, action = self.death.in_game(state)
         if send:
             await self.send_death(ctx)
@@ -361,6 +363,8 @@ class InazumaElevenClient(BizHawkClient):
             return
         writes = lose_writes(at, state) if action == "lose" else reset_writes(at)
         guards = [(at.current_map, snapshot.map_code, ram.MAIN_RAM), (at.match_phase, phase, ram.MAIN_RAM)]
+        if action == "reset":  # a scene may have started since the reading
+            guards += [(at.scene_busy, busy, ram.MAIN_RAM), (at.scene_step, step, ram.MAIN_RAM)]
         if await bizhawk.guarded_write(ctx.bizhawk_ctx, [(address, data, ram.MAIN_RAM) for address, data in writes],
                                        guards) and action == "reset":
             await bizhawk.display_message(ctx.bizhawk_ctx, "DeathLink: back to your last save")
