@@ -69,6 +69,19 @@ class TestReceiveDeath(unittest.TestCase):
         self.assertEqual((False, "reset"), tracker.in_game(state()))
         self.assertEqual((False, None), tracker.in_game(state()))
 
+    def test_waits_for_the_end_of_a_scene(self) -> None:
+        tracker = DeathTracker()
+        tracker.receive()
+        for _ in range(3):  # a dialogue: going back to the title screen now would freeze the game
+            self.assertEqual((False, None), tracker.in_game(state(scene_running=True)))
+        self.assertEqual((False, "reset"), tracker.in_game(state()))
+
+    def test_scene_before_a_match_then_the_match_is_lost(self) -> None:
+        tracker = DeathTracker()
+        tracker.receive()
+        self.assertEqual((False, None), tracker.in_game(state(scene_running=True)))
+        self.assertEqual((False, "lose"), tracker.in_game(state(phase=PLAYING, scene_running=True)))
+
     def test_in_a_match_lose_it_and_send_nothing(self) -> None:
         tracker = DeathTracker()
         tracker.receive()
@@ -111,3 +124,6 @@ class TestWrites(unittest.TestCase):
     def test_match_state(self) -> None:
         read = match_state(b"\x02", b"\x00\x03", b"\x22\x00\x00\x00", b"\x10\x00\x00\x00", b"mr01i11\0", 10135)
         self.assertEqual(MatchState(RESULT, 0, 3, 34, 0, 16, b"mr01i11\0", 10135), read)
+        for scene, running in ((bytes(8), False), (b"\x01\0\0\0\x02\0\0\0", True), (bytes(4) + b"\x01\0\0\0", True)):
+            read = match_state(b"\x00", b"\0\0", bytes(4), bytes(4), scene=scene)
+            self.assertEqual(running, read.scene_running)

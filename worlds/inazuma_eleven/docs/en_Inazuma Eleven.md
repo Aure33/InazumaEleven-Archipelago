@@ -51,7 +51,8 @@ With **DeathLink**, every defeat is a death: a match lost (story, friendly or To
 or a challenge (mini-match) lost. Running away from a challenge does not count, nor do the defeats the story imposes
 (the first half against Royal Academy or Zeus, the shots you cannot stop). When
 someone else dies, the match you are playing (or the challenge) is lost at once (0-40); anywhere else, the game goes back to the
-title screen, as after a Game Over: choose Continue to go on from your last save.
+title screen, as after a Game Over (once the dialogue or cutscene on screen is over): choose Continue to go on from your
+last save.
 
 ## What items are shuffled?
 

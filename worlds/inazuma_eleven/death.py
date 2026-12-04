@@ -10,8 +10,8 @@ A received death:
 - during a match or a challenge, makes it lost at once: the score goes to 0-40 and the clock to the end of the half
   (a story match then ends in its Game Over, so the player goes back to the last save). The game still plays some
   added time: with one goal of difference the player could equalise;
-- elsewhere, sends the game back to the title screen at once, as a Game Over does: the player goes on from the last
-  save;
+- elsewhere, sends the game back to the title screen, as a Game Over does: the player goes on from the last save.
+  It waits for the end of a running scene (dialogue, cutscene): going back in the middle of one freezes the game;
 - on the title screen, is dropped.
 A defeat caused by a received death sends nothing back.
 """
@@ -58,13 +58,17 @@ class MatchState(NamedTuple):
     challenge_losses: int = 0
     opponent: int = 0
     """games.dat entry of the last challenge."""
+    scene_running: bool = False
+    """An event scene is running (ram.SCENE_BUSY or ram.SCENE_STEP)."""
 
 
 def match_state(phase: bytes, goals: bytes, pending: bytes, clock: bytes, map_code: bytes = b"",
-                story_flag: int = 0, challenge_losses: bytes = b"", opponent: bytes = b"") -> MatchState:
+                story_flag: int = 0, challenge_losses: bytes = b"", opponent: bytes = b"",
+                scene: bytes = b"") -> MatchState:
     return MatchState(phase[0], goals[0], goals[1], int.from_bytes(pending[:2], "little"),
                       int.from_bytes(pending[2:4], "little"), int.from_bytes(clock[:4], "little"), map_code,
-                      story_flag, int.from_bytes(challenge_losses, "little"), int.from_bytes(opponent, "little"))
+                      story_flag, int.from_bytes(challenge_losses, "little"), int.from_bytes(opponent, "little"),
+                      any(scene))
 
 
 class DeathTracker:
@@ -116,7 +120,7 @@ class DeathTracker:
         if self.received:
             if state.phase == PLAYING:
                 action, self.forced, self.received = "lose", True, False
-            elif state.phase == OUTSIDE:
+            elif state.phase == OUTSIDE and not state.scene_running:
                 action, self.received = "reset", False
         elif self.forced and state.phase == PLAYING:
             action = "lose"  # keep the match lost until it ends (the clock starts again at each half)
