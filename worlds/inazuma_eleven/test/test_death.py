@@ -94,9 +94,9 @@ class TestWrites(unittest.TestCase):
     def test_lose_writes(self) -> None:
         at = ram.ENGLISH
         writes = dict(lose_writes(at, state(phase=PLAYING, our_goals=2, their_goals=1, clock=900)))
-        self.assertEqual(bytes([2, 3]), writes[at.match_goals])
-        self.assertEqual(bytes([2, 3]), writes[at.score_shown])
-        self.assertEqual(bytes([2, 3]), writes[at.score_shown_copy])
+        self.assertEqual(bytes([0, 40]), writes[at.match_goals])
+        self.assertEqual(bytes([0, 40]), writes[at.score_shown])
+        self.assertEqual(bytes([0, 40]), writes[at.score_shown_copy])
         self.assertEqual(END_OF_HALF.to_bytes(4, "little") * 2, writes[at.match_time])
         self.assertNotIn(at.match_time, dict(lose_writes(at, state(phase=PLAYING, clock=END_OF_HALF + 10))))
 

@@ -49,7 +49,7 @@ locations:
 
 With **DeathLink**, losing a match is a death: a story match lost that ends in a Game Over (a few, like Street
 Sally's, can simply be replayed: they do not count), a friendly match or a Top Match lost. Matches the story makes you lose (the first half against Royal Academy) and challenges do not count. When
-someone else dies, the match you are playing (or the challenge) is lost at once; anywhere else, the game goes back to the
+someone else dies, the match you are playing (or the challenge) is lost at once (0-40); anywhere else, the game goes back to the
 title screen, as after a Game Over: choose Continue to go on from your last save.
 
 ## What items are shuffled?
