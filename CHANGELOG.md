@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-04
+
+One file to start everything.
+
 ### Added
 - **Patch file**: generation writes `AP_..._<name>.apie1` for each Inazuma Eleven player. Opening it starts BizHawk
   with your ROM (English or French, checked first) and the connector script, and opens the BizHawk Client. The game
