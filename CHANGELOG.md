@@ -6,6 +6,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 ## Unreleased
 
 ### Changed
+- **DeathLink**: every defeat now sends a death: matches without a Game Over and challenges too. Running away and
+  the defeats the story imposes do not count.
 - **DeathLink**: a death received during a match now makes it 0-40 (before: one goal behind, which could be equalised
   during the added time).
 

@@ -1,12 +1,9 @@
-"""DeathLink (option death_link, research/decisions.md, C63 and D44).
+"""DeathLink (option death_link, research/decisions.md, C63, D44 and D52).
 
-A death is a lost match:
-- a story match lost ends in a Game Over and the title screen;
-- a friendly match (Silvia) or a Top Match (the governor) lost just ends: no Game Over.
-Some story matches are lost on purpose by the story (the first half against Royal Academy, 0-20): no Game Over follows,
-so they never count. The result screen closes about 9 s before the title screen (Celia's words, "FIN DE LA PARTIE"), so
-a defeat waits for the title screen, unless another match starts, the map changes or the story goes on first.
-Challenges (mini-matches) do not count, and neither does a match lost on penalties (the goals stay equal).
+A death is a defeat: a match lost (final result screen, fewer goals than them) or a challenge (mini-match) lost (the
+game's counter of challenges lost goes up), whether a Game Over follows or not. Running away from a challenge is
+counted apart by the game and sends nothing. Defeats the story imposes send nothing (SCRIPTED_DEFEATS). A match
+lost on penalties does not count (the goals stay equal).
 
 A received death:
 - during a match or a challenge, makes it lost at once: the score goes to 0-40 and the clock to the end of the half
@@ -15,7 +12,7 @@ A received death:
 - elsewhere, sends the game back to the title screen at once, as a Game Over does: the player goes on from the last
   save;
 - on the title screen, is dropped.
-A match lost because of a received death sends nothing back.
+A defeat caused by a received death sends nothing back.
 """
 from __future__ import annotations
 
@@ -32,6 +29,25 @@ LOST_SCORE = bytes([0, 40])
 """Score (us, them) of a match lost because of a received death: too far to come back during the added time."""
 
 
+SCRIPTED_DEFEATS = (
+    (1132, 1135),    # first half against Royal Academy (games.dat 15), lost 0-20
+    (7050, 7059),    # sumo shots of chapter 7, counted lost whatever the player does (C67)
+    (8141, 8149),    # rugby shot of chapter 8
+    (9020, 9029),    # sumo shots of chapter 9
+    (9130, 9149),
+    (10250, 10269),  # first half against Zeus (games.dat 17)
+)
+"""StoryFlag ranges of the defeats the story imposes."""
+SCRIPTED_CHALLENGES = {((7130, 7139), 20)}
+"""(StoryFlag range, games.dat entry): the sumo shot played at the same step as a real challenge."""
+
+
+def imposed_by_story(story_flag: int, opponent: int) -> bool:
+    return (any(first <= story_flag <= last for first, last in SCRIPTED_DEFEATS)
+            or any(first <= story_flag <= last and opponent == entry
+                   for (first, last), entry in SCRIPTED_CHALLENGES))
+
+
 class MatchState(NamedTuple):
     phase: int
     our_goals: int
@@ -43,58 +59,56 @@ class MatchState(NamedTuple):
     clock: int
     map_code: bytes = b""
     story_flag: int = 0
+    challenge_losses: int = 0
+    opponent: int = 0
+    """games.dat entry of the last challenge."""
 
 
 def match_state(phase: bytes, goals: bytes, pending: bytes, clock: bytes, map_code: bytes = b"",
-                story_flag: int = 0) -> MatchState:
+                story_flag: int = 0, challenge_losses: bytes = b"", opponent: bytes = b"") -> MatchState:
     return MatchState(phase[0], goals[0], goals[1], int.from_bytes(pending[:2], "little"),
                       int.from_bytes(pending[2:4], "little"), int.from_bytes(clock[:4], "little"), map_code,
-                      story_flag)
+                      story_flag, int.from_bytes(challenge_losses, "little"), int.from_bytes(opponent, "little"))
 
 
 class DeathTracker:
     """What to do with the match state read at each pass of the client: send a death, make a match lost, reset."""
 
     def __init__(self) -> None:
-        self.lost: MatchState | None = None
-        """State when a match ended lost, until what follows it (Game Over or not) is seen."""
-        self.lost_sent: bool = False
-        self.forced: bool = False
-        """The match being played is lost because of a received death: its defeat sends nothing."""
         self.received: bool = False
         """A death was received and not applied yet."""
+        self.clear()
+
+    def clear(self) -> None:
+        self.playing: bool = False
+        self.counted: bool = False
+        """The defeat of the current match is handled (a challenge may show it twice: result screen, then counter)."""
+        self.forced: bool = False
+        """The match being played is lost because of a received death: its defeat sends nothing."""
+        self.challenge_losses: int | None = None
 
     def receive(self) -> None:
         self.received = True
 
-    def on_title_screen(self) -> bool:
-        """The game is on the title screen. True: send a death (the Game Over of a story match lost by the player)."""
-        send = self.lost is not None and not self.lost_sent and not self.forced
+    def on_title_screen(self) -> None:
+        """Nothing is pending on the title screen: the counters of the save loaded next are not new defeats."""
         self.clear()
         self.received = False
-        return send
-
-    def clear(self) -> None:
-        self.lost, self.lost_sent, self.forced = None, False, False
 
     def in_game(self, state: MatchState) -> tuple[bool, str | None]:
         """(send a death now, action for a received death: "lose" this match, "reset" to the title screen, or None)."""
-        send = False
-        if self.lost is not None and not self.forced and (
-                state.phase == PLAYING or state.map_code != self.lost.map_code
-                or state.story_flag != self.lost.story_flag):
-            # The game went on without a Game Over: a story match lost on purpose by the story, or the friendly
-            # match already counted.
-            self.clear()
         if self.forced and state.phase != PLAYING:
-            # The match lost because of a received death is over (its result screen may pass between two readings):
-            # its defeat is handled, it sends nothing.
-            self.lost, self.lost_sent, self.forced = state, True, False
-        elif state.phase == RESULT and self.lost is None and state.our_goals < state.their_goals:
-            self.lost = state
-            # No Game Over after a friendly match or a Top Match: its defeat is the death.
-            if state.friendly or state.top_match:
-                send, self.lost_sent = True, True
+            self.forced, self.counted = False, True
+        defeat = (self.challenge_losses is not None and state.challenge_losses == self.challenge_losses + 1
+                  or state.phase == RESULT and state.our_goals < state.their_goals)
+        self.challenge_losses = state.challenge_losses
+        send = False
+        if defeat:
+            send = not (self.counted or self.forced or imposed_by_story(state.story_flag, state.opponent))
+            self.counted = True
+        if state.phase == PLAYING and not self.playing:
+            self.counted, self.forced = False, False  # a new match
+        self.playing = state.phase == PLAYING
         action = None
         if self.received:
             if state.phase == PLAYING:
