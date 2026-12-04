@@ -304,8 +304,7 @@ class InazumaElevenClient(BizHawkClient):
             snapshot = await self.read_snapshot(ctx)
             if not in_game(snapshot.map_code):
                 self.previous, self.pending, self.sent_to_tracker = None, [], {}
-                if self.death_link_on(ctx) and self.death.on_title_screen():
-                    await self.send_death(ctx)
+                self.death.on_title_screen()
                 return
 
             new_checks = done_locations(snapshot, ctx.server_locations) - ctx.locations_checked
@@ -350,10 +349,11 @@ class InazumaElevenClient(BizHawkClient):
             self.death.receive()
             logger.info("DeathLink: you lose the match being played, or go back to your last save.")
         at = self.at
-        phase, goals, pending, clock = await bizhawk.read(ctx.bizhawk_ctx, [
+        phase, goals, pending, clock, losses, opponent = await bizhawk.read(ctx.bizhawk_ctx, [
             (at.match_phase, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM),
-            (at.friendly_pending, 4, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM)])
-        state = match_state(phase, goals, pending, clock, snapshot.map_code, snapshot.story_flag)
+            (at.friendly_pending, 4, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM),
+            (at.challenge_losses, 4, ram.MAIN_RAM), (at.challenge_opponent, 2, ram.MAIN_RAM)])
+        state = match_state(phase, goals, pending, clock, snapshot.map_code, snapshot.story_flag, losses, opponent)
         send, action = self.death.in_game(state)
         if send:
             await self.send_death(ctx)
