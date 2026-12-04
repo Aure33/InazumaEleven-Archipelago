@@ -26,8 +26,9 @@ page de la room sur archipelago.gg le propose aussi). Donnez à chacun le sien.
 2. BizHawk démarre avec votre ROM et le script de connexion, et le **BizHawk Client** s'ouvre. Commencez une partie ou
    chargez votre sauvegarde, puis connectez le client au serveur (`/connect <adresse>`) avec votre nom de joueur.
 
-Le fichier ne change rien au jeu : il vérifie votre ROM et la copie à côté de lui, donc chaque partie a sa propre
-sauvegarde dans BizHawk. Sans le fichier, à la main : ouvrez BizHawk et chargez votre ROM ; ouvrez Tools > Lua Console
+Le fichier ne change rien au jeu : il vérifie votre ROM et la copie à côté de lui. BizHawk nomme les sauvegardes
+d'après le jeu, pas d'après le fichier : toutes les copies ont la même sauvegarde, une nouvelle partie remplace la
+précédente. Sans le fichier, à la main : ouvrez BizHawk et chargez votre ROM ; ouvrez Tools > Lua Console
 et chargez `data/lua/connector_bizhawk_generic.lua` du dossier d'Archipelago ; lancez le **BizHawk Client** depuis le
 lanceur d'Archipelago et connectez-vous.
 

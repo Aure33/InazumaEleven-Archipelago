@@ -26,8 +26,8 @@ archipelago.gg offers it too). Give each player their own.
 2. BizHawk starts with your ROM and the connector script, and the **BizHawk Client** opens. Start a new game, or load
    your save, then connect the client to the server (`/connect <address>`) and type your slot name.
 
-The file changes nothing in the game: it only checks your ROM and copies it next to the file, so each game has its own
-save in BizHawk. Without the file, do it by hand: open BizHawk and load your ROM; open Tools > Lua Console and load
+The file changes nothing in the game: it only checks your ROM and copies it next to the file. BizHawk names saves
+after the game, not the file: every copy uses the same save, so a new game overwrites the previous one. Without the file, do it by hand: open BizHawk and load your ROM; open Tools > Lua Console and load
 `data/lua/connector_bizhawk_generic.lua` from your Archipelago folder; start the **BizHawk Client** from the
 Archipelago Launcher and connect.
 
