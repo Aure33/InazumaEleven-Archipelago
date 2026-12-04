@@ -77,6 +77,10 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-03 : #89 corrigé (C67, D47) : tous les mini-matchs comptent comme Défis dans le jeu, le client retire les 10 de l'histoire ; invités du rugby hors recrues. #93 : les 5 coffres du « chapitre 11 » sont là après la fin (C68) → lieux de la fin `inazuma_08`. #95 : essai réel complet sur la ROM anglaise (C69) ; outils de recherche `IE1_ROM=en`, `IE1_PLAYER_SLOT` (Mark après la fin).
 - 2026-12-04 : #98 **repère des mini-cartes lu dans la ROM** (instruction de script `0x4037`, C70) : chaque coffre a son point à sa place sur la mini-carte du pack PopTracker (`tools/poptracker_pins.json`, `minimap.py pins`, D49) ; clés cliquables dans les deux sens.
 - 2026-12-04 : **v0.8.1 publiée** ; 1re vraie partie de l'utilisateur (avec Lethal Company ; mort reçue de l'ami OK). #101 **fichier `.apie1`** : l'ouvrir lance BizHawk + ROM + connecteur + BizHawk Client (D50). Rappel : la version **anglaise** est la principale.
+- 2026-12-04 : **v0.9.1** (retours de la vraie partie) : mort reçue en match = 0-40 (#104, D51) ; **toute défaite envoie
+  une mort**, Défis compris, sauf fuites et défaites imposées (#106, D52, vérifié en jeu : Zeus se joue à StoryFlag
+  10270, tirs reconnus au couple étape + adversaire) ; mort reçue pendant un dialogue : le jeu figeait, le client attend
+  la fin de la scène (#107, C71 : `0x020E093C` / `0x020E0950`, vérifié FR et EN).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

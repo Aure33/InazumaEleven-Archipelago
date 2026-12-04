@@ -5,6 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.9.1 - 2026-12-04
+
+DeathLink: every defeat counts, and a received death no longer freezes a dialogue. Games already generated and their
+saves keep working: only the apworld has to be replaced.
+
 ### Changed
 - **DeathLink**: every defeat now sends a death: matches without a Game Over and challenges too. Running away and
   the defeats the story imposes do not count.
