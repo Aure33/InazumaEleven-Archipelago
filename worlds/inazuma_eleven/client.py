@@ -24,6 +24,7 @@ from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_I
                         SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER, TOP_MATCH_ID_BASE, TOP_MATCHES,
                         story_challenges)
 from .options import POST_GAME_CHAPTER
+from .rom import PATCH_FILE_ENDING
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
@@ -242,6 +243,7 @@ def received_writes(snapshot: Snapshot, received_ids: list[int]) -> tuple[dict[i
 class InazumaElevenClient(BizHawkClient):
     game = GAME_NAME
     system = "NDS"
+    patch_suffix = PATCH_FILE_ENDING
 
     def __init__(self) -> None:
         super().__init__()

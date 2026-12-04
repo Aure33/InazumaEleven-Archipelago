@@ -5,6 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- **Patch file**: generation writes `AP_..._<name>.apie1` for each Inazuma Eleven player. Opening it starts BizHawk
+  with your ROM (English or French, checked first) and the connector script, and opens the BizHawk Client. The game
+  is not changed: the file only copies your ROM.
+
 ## 0.8.1 - 2026-12-04
 
 PopTracker pack: pins on the minimaps.
