@@ -2,8 +2,9 @@
 
 A death is a defeat: a match lost (final result screen, fewer goals than them) or a challenge (mini-match) lost (the
 game's counter of challenges lost goes up), whether a Game Over follows or not. Running away from a challenge is
-counted apart by the game and sends nothing. Defeats the story imposes send nothing (SCRIPTED_DEFEATS). A match
-lost on penalties does not count (the goals stay equal).
+counted apart by the game and sends nothing. Defeats the story imposes send nothing (SCRIPTED_MATCHES,
+SCRIPTED_CHALLENGES). A
+match lost on penalties does not count (the goals stay equal).
 
 A received death:
 - during a match or a challenge, makes it lost at once: the score goes to 0-40 and the clock to the end of the half
@@ -29,23 +30,18 @@ LOST_SCORE = bytes([0, 40])
 """Score (us, them) of a match lost because of a received death: too far to come back during the added time."""
 
 
-SCRIPTED_DEFEATS = (
+SCRIPTED_MATCHES = (
     (1132, 1135),    # first half against Royal Academy (games.dat 15), lost 0-20
-    (7050, 7059),    # sumo shots of chapter 7, counted lost whatever the player does (C67)
-    (8141, 8149),    # rugby shot of chapter 8
-    (9020, 9029),    # sumo shots of chapter 9
-    (9130, 9149),
-    (10250, 10269),  # first half against Zeus (games.dat 17)
+    (10250, 10270),  # first half against Zeus (games.dat 17)
 )
-"""StoryFlag ranges of the defeats the story imposes."""
-SCRIPTED_CHALLENGES = {((7130, 7139), 20)}
-"""(StoryFlag range, games.dat entry): the sumo shot played at the same step as a real challenge."""
-
-
-def imposed_by_story(story_flag: int, opponent: int) -> bool:
-    return (any(first <= story_flag <= last for first, last in SCRIPTED_DEFEATS)
-            or any(first <= story_flag <= last and opponent == entry
-                   for (first, last), entry in SCRIPTED_CHALLENGES))
+"""StoryFlag ranges of the matches the story makes you lose."""
+SCRIPTED_CHALLENGES = frozenset({
+    (7050, 39), (7130, 39),  # sumo shots of chapter 7
+    (8141, 14),              # rugby shot of chapter 8
+    (9030, 9), (9140, 39), (9150, 9),  # sumo shots of chapter 9
+})
+"""(StoryFlag, opponent) of the shots that the game counts as challenges lost whatever the player does (C67), read
+while they are played: the story moves on right after."""
 
 
 class MatchState(NamedTuple):
@@ -86,6 +82,8 @@ class DeathTracker:
         self.forced: bool = False
         """The match being played is lost because of a received death: its defeat sends nothing."""
         self.challenge_losses: int | None = None
+        self.fought: tuple[int, int] | None = None
+        """(StoryFlag, opponent) of the last match or challenge seen being played."""
 
     def receive(self) -> None:
         self.received = True
@@ -99,12 +97,17 @@ class DeathTracker:
         """(send a death now, action for a received death: "lose" this match, "reset" to the title screen, or None)."""
         if self.forced and state.phase != PLAYING:
             self.forced, self.counted = False, True
-        defeat = (self.challenge_losses is not None and state.challenge_losses == self.challenge_losses + 1
-                  or state.phase == RESULT and state.our_goals < state.their_goals)
+        if state.phase == PLAYING:
+            self.fought = state.story_flag, state.opponent
+        story_flag, opponent = self.fought or (state.story_flag, state.opponent)
+        challenge_lost = self.challenge_losses is not None and state.challenge_losses == self.challenge_losses + 1
+        match_lost = state.phase == RESULT and state.our_goals < state.their_goals
         self.challenge_losses = state.challenge_losses
         send = False
-        if defeat:
-            send = not (self.counted or self.forced or imposed_by_story(state.story_flag, state.opponent))
+        if challenge_lost or match_lost:
+            imposed = ((story_flag, opponent) in SCRIPTED_CHALLENGES if challenge_lost
+                       else any(first <= story_flag <= last for first, last in SCRIPTED_MATCHES))
+            send = not (self.counted or self.forced or imposed)
             self.counted = True
         if state.phase == PLAYING and not self.playing:
             self.counted, self.forced = False, False  # a new match

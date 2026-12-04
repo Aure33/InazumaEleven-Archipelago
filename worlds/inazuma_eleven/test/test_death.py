@@ -40,15 +40,21 @@ class TestSendDeath(unittest.TestCase):
         self.assertFalse(tracker.in_game(state(challenge_losses=8))[0])
         self.assertFalse(tracker.in_game(state(challenge_losses=20))[0])  # an emulator savestate
 
-    def test_defeats_imposed_by_the_story(self) -> None:
-        for changes in ({"story_flag": 1134}, {"story_flag": 10250}):
+    def test_matches_imposed_by_the_story(self) -> None:
+        for flag, sent in ((1134, False), (10270, False), (2070, True), (10330, True)):
             tracker = DeathTracker()
-            tracker.in_game(state(phase=PLAYING, **changes))
-            self.assertFalse(tracker.in_game(state(phase=RESULT, their_goals=20, **changes))[0])
-        for flag, opponent, sent in ((9020, 20, False), (7130, 20, False), (7130, 51, True), (1120, 20, True)):
+            tracker.in_game(state(phase=PLAYING, story_flag=flag))
+            self.assertEqual(sent, tracker.in_game(state(phase=RESULT, their_goals=20, story_flag=flag))[0], flag)
+
+    def test_shots_imposed_by_the_story(self) -> None:
+        """Values read in the game while each shot is played; the story moves on right after some of them."""
+        for flag, opponent, sent in ((7050, 39, False), (7130, 39, False), (8141, 14, False), (9030, 9, False),
+                                     (9140, 39, False), (9150, 9, False), (7130, 51, True), (7050, 25, True),
+                                     (1120, 20, True), (9040, 9, True)):
             tracker = DeathTracker()
-            tracker.in_game(state(story_flag=flag))
-            self.assertEqual(sent, tracker.in_game(state(story_flag=flag, opponent=opponent, challenge_losses=1))[0])
+            tracker.in_game(state(phase=PLAYING, story_flag=flag, opponent=opponent))
+            after = state(story_flag=flag + 1, opponent=1, challenge_losses=1)
+            self.assertEqual(sent, tracker.in_game(after)[0], (flag, opponent))
 
     def test_won_match_and_draw_send_nothing(self) -> None:
         tracker = DeathTracker()
