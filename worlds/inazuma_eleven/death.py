@@ -9,8 +9,9 @@ a defeat waits for the title screen, unless another match starts, the map change
 Challenges (mini-matches) do not count, and neither does a match lost on penalties (the goals stay equal).
 
 A received death:
-- during a match or a challenge, makes it lost at once: their goals go above ours and the clock to the end of the half
-  (a story match then ends in its Game Over, so the player goes back to the last save);
+- during a match or a challenge, makes it lost at once: the score goes to 0-40 and the clock to the end of the half
+  (a story match then ends in its Game Over, so the player goes back to the last save). The game still plays some
+  added time: with one goal of difference the player could equalise;
 - elsewhere, sends the game back to the title screen at once, as a Game Over does: the player goes on from the last
   save;
 - on the title screen, is dropped.
@@ -27,6 +28,8 @@ OUTSIDE, PLAYING, RESULT = 0, 1, 2
 END_OF_HALF = 54_000
 """Clock written to end the half being played: the longest half is 30 min (54 000 in 1/30 s); a shorter half or a
 challenge ends too, as soon as the clock is past its end."""
+LOST_SCORE = bytes([0, 40])
+"""Score (us, them) of a match lost because of a received death: too far to come back during the added time."""
 
 
 class MatchState(NamedTuple):
@@ -104,10 +107,8 @@ class DeathTracker:
 
 
 def lose_writes(at: ram.Addresses, state: MatchState) -> list[tuple[int, bytes]]:
-    """Their goals above ours on the result score and on the screen, and the clock past the end of the half."""
-    theirs = max(state.their_goals, state.our_goals + 1)
-    goals = bytes([state.our_goals, theirs])
-    writes = [(at.match_goals, goals), (at.score_shown, goals), (at.score_shown_copy, goals)]
+    """LOST_SCORE on the result score and on the screen, and the clock past the end of the half."""
+    writes = [(at.match_goals, LOST_SCORE), (at.score_shown, LOST_SCORE), (at.score_shown_copy, LOST_SCORE)]
     if state.clock < END_OF_HALF:
         writes.append((at.match_time, END_OF_HALF.to_bytes(4, "little") * 2))
     return writes

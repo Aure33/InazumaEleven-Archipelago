@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Changed
+- **DeathLink**: a death received during a match now makes it 0-40 (before: one goal behind, which could be equalised
+  during the added time).
+
 ## 0.9.0 - 2026-12-04
 
 One file to start everything.
