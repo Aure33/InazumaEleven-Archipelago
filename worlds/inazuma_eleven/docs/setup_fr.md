@@ -16,11 +16,20 @@
 1. Prenez le modèle YAML sur la page des versions (ou dans l'Options Creator du lanceur d'Archipelago).
 2. Mettez votre YAML dans le dossier `Players` et lancez `ArchipelagoGenerate`.
 
+La génération écrit un fichier pour chaque joueur d'Inazuma Eleven, `AP_..._<nom>.apie1`, dans le zip de sortie (la
+page de la room sur archipelago.gg le propose aussi). Donnez à chacun le sien.
+
 ## Jouer
 
-1. Ouvrez BizHawk et chargez votre ROM. Commencez une partie ou chargez votre sauvegarde.
-2. Dans BizHawk, ouvrez Tools > Lua Console et chargez `data/lua/connector_bizhawk_generic.lua` du dossier d'Archipelago.
-3. Lancez le **BizHawk Client** depuis le lanceur d'Archipelago et connectez-vous au serveur avec votre nom de joueur.
+1. Ouvrez votre fichier `.apie1` (double-clic, ou « Open Patch » dans le lanceur d'Archipelago). La première fois,
+   Archipelago demande votre ROM (anglaise ou française) et `EmuHawk.exe`, puis s'en souvient.
+2. BizHawk démarre avec votre ROM et le script de connexion, et le **BizHawk Client** s'ouvre. Commencez une partie ou
+   chargez votre sauvegarde, puis connectez le client au serveur (`/connect <adresse>`) avec votre nom de joueur.
+
+Le fichier ne change rien au jeu : il vérifie votre ROM et la copie à côté de lui, donc chaque partie a sa propre
+sauvegarde dans BizHawk. Sans le fichier, à la main : ouvrez BizHawk et chargez votre ROM ; ouvrez Tools > Lua Console
+et chargez `data/lua/connector_bizhawk_generic.lua` du dossier d'Archipelago ; lancez le **BizHawk Client** depuis le
+lanceur d'Archipelago et connectez-vous.
 
 Des messages (« Found your ... », « Received ... ») s'affichent dans BizHawk. Un coffre montre encore son objet
 d'origine : le client le reprend aussitôt. Un coffre ouvert sans client garde son objet ; il est envoyé à la reconnexion.

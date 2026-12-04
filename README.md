@@ -6,7 +6,19 @@ This is a work in progress: an [Archipelago](https://archipelago.gg) multiworld 
 (Nintendo DS), played in BizHawk with the generic BizHawk Client. The ROM is not modified; a client reads and writes
 the game's memory.
 
-Nothing is playable yet. You need your own copy of the game: this repository contains no ROM and no game data.
+You need your own copy of the game, European release, **English** (game code `YEEP`) or French (`YEEF`), revision 0:
+this repository contains no ROM and no game data.
+
+## How to play (short version)
+
+1. Install `inazuma_eleven.apworld` from the [latest release](https://github.com/Aure33/InazumaEleven-Archipelago/releases/latest)
+   (double-click it). Whoever **generates** the multiworld needs it; the other players do not.
+2. Fill in a YAML (template in the release) and generate the multiworld as usual. Custom worlds are generated
+   locally; the result can then be hosted on archipelago.gg or on your own computer.
+3. Open your `AP_..._<name>.apie1` file: BizHawk starts with your ROM and the connector script, and the BizHawk Client
+   opens. Connect to the server and type your slot name.
+
+The [setup guide](worlds/inazuma_eleven/docs/setup_en.md) has every step.
 
 - [Roadmap](ROADMAP.md): scope of v1.0 and milestones
 - [Project board](https://github.com/users/Aure33/projects/3)
