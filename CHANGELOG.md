@@ -5,6 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.10.0 - 2026-12-05
+
+DeathLink: a death received outside a match now costs points instead of sending you to the title screen. Games already
+generated and their saves keep working: only the apworld has to be replaced.
+
 ### Added
 - Option **Death Link Penalty**: what a death received outside a match does. `points` (default): you lose 20% of your
   Motivation and Friendship Points, said in BizHawk; `title_screen`: back to your last save, as before. Games already

@@ -81,6 +81,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   une mort**, Défis compris, sauf fuites et défaites imposées (#106, D52, vérifié en jeu : Zeus se joue à StoryFlag
   10270, tirs reconnus au couple étape + adversaire) ; mort reçue pendant un dialogue : le jeu figeait, le client attend
   la fin de la scène (#107, C71 : `0x020E093C` / `0x020E0950`, vérifié FR et EN).
+- 2026-12-05 : **v0.10.0** : mort reçue hors match = **20 % des points de motivation et d'amitié** perdus, message
+  BizHawk (option `death_link_penalty`, #111, D54 ; `title_screen` garde l'ancien comportement) ; client relancé pendant
+  un match condamné : plus de mort renvoyée (#112). Essais réels FR.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
