@@ -5,6 +5,11 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- Option **Death Link Penalty**: what a death received outside a match does. `points` (default): you lose 20% of your
+  Motivation and Friendship Points, said in BizHawk; `title_screen`: back to your last save, as before. Games already
+  generated use `points`.
+
 ## 0.9.1 - 2026-12-04
 
 DeathLink: every defeat counts, and a received death no longer freezes a dialogue. Games already generated and their

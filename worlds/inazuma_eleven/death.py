@@ -1,4 +1,4 @@
-"""DeathLink (option death_link, research/decisions.md, C63, D44 and D52).
+"""DeathLink (options death_link and death_link_penalty, research/decisions.md, C63, D44, D52 and D54).
 
 A death is a defeat: a match lost (final result screen, fewer goals than them) or a challenge (mini-match) lost (the
 game's counter of challenges lost goes up), whether a Game Over follows or not. Running away from a challenge is
@@ -10,8 +10,10 @@ A received death:
 - during a match or a challenge, makes it lost at once: the score goes to 0-40 and the clock to the end of the half
   (a story match then ends in its Game Over, so the player goes back to the last save). The game still plays some
   added time: with one goal of difference the player could equalise;
-- elsewhere, sends the game back to the title screen, as a Game Over does: the player goes on from the last save.
-  It waits for the end of a running scene (dialogue, cutscene): going back in the middle of one freezes the game;
+- elsewhere, depends on death_link_penalty:
+  - points (default): 20% of the Motivation and Friendship Points are lost, rounded up (points_left);
+  - title screen: the game goes back to it, as after a Game Over, and the player goes on from the last save. It waits
+    for the end of a running scene (dialogue, cutscene): going back in the middle of one freezes the game;
 - on the title screen, is dropped.
 A defeat caused by a received death sends nothing back.
 """
@@ -42,6 +44,11 @@ SCRIPTED_CHALLENGES = frozenset({
 })
 """(StoryFlag, opponent) of the shots that the game counts as challenges lost whatever the player does (C67), read
 while they are played: the story moves on right after."""
+
+
+def points_left(total: int) -> int:
+    """What remains of `total` points after a death: 20% are lost, rounded up."""
+    return total - (total + 4) // 5
 
 
 class MatchState(NamedTuple):
@@ -97,8 +104,9 @@ class DeathTracker:
         self.clear()
         self.received = False
 
-    def in_game(self, state: MatchState) -> tuple[bool, str | None]:
-        """(send a death now, action for a received death: "lose" this match, "reset" to the title screen, or None)."""
+    def in_game(self, state: MatchState, points_penalty: bool = False) -> tuple[bool, str | None]:
+        """(send a death now, action for a received death: "lose" this match, take "points", "reset" to the title
+        screen, or None)."""
         if self.forced and state.phase != PLAYING:
             self.forced, self.counted = False, True
         if state.phase == PLAYING:
@@ -120,6 +128,8 @@ class DeathTracker:
         if self.received:
             if state.phase == PLAYING:
                 action, self.forced, self.received = "lose", True, False
+            elif state.phase == OUTSIDE and points_penalty:
+                action, self.received = "points", False
             elif state.phase == OUTSIDE and not state.scene_running:
                 action, self.received = "reset", False
         elif self.forced and state.phase == PLAYING:
