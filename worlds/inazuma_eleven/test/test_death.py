@@ -105,6 +105,17 @@ class TestReceiveDeath(unittest.TestCase):
         self.assertEqual((False, None), tracker.in_game(state(phase=RESULT, their_goals=40)))
         self.assertEqual((False, None), tracker.in_game(state(their_goals=40, challenge_losses=1)))
 
+    def test_client_restarted_during_a_forced_loss(self) -> None:
+        tracker = DeathTracker()
+        self.assertEqual((False, "lose"), tracker.in_game(state(phase=PLAYING, their_goals=40, challenge_losses=2)))
+        self.assertEqual((False, None), tracker.in_game(state(phase=RESULT, their_goals=40, challenge_losses=2)))
+        self.assertEqual((False, None), tracker.in_game(state(their_goals=40, challenge_losses=3)))
+        tracker = DeathTracker()  # restarted on the result screen
+        self.assertEqual((False, None), tracker.in_game(state(phase=RESULT, their_goals=40)))
+        # The next match is the player's own: it counts.
+        tracker.in_game(state(phase=PLAYING))
+        self.assertTrue(tracker.in_game(state(phase=RESULT, their_goals=1))[0])
+
     def test_result_screen_missed_after_a_received_death(self) -> None:
         tracker = DeathTracker()
         tracker.receive()
