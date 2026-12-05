@@ -2,7 +2,7 @@ import unittest
 
 from .. import ram
 from ..death import END_OF_HALF, OUTSIDE, PLAYING, RESULT, DeathTracker, MatchState, lose_writes, match_state, \
-    reset_writes
+    points_left, reset_writes
 
 FIELD = MatchState(OUTSIDE, 0, 0, 0, 0, 0, b"mr06b01\0", 3170)
 
@@ -81,6 +81,21 @@ class TestReceiveDeath(unittest.TestCase):
         tracker.receive()
         self.assertEqual((False, None), tracker.in_game(state(scene_running=True)))
         self.assertEqual((False, "lose"), tracker.in_game(state(phase=PLAYING, scene_running=True)))
+
+    def test_points_penalty_outside_a_match_even_during_a_scene(self) -> None:
+        tracker = DeathTracker()
+        tracker.receive()
+        self.assertEqual((False, "points"), tracker.in_game(state(scene_running=True), points_penalty=True))
+        self.assertEqual((False, None), tracker.in_game(state(), points_penalty=True))
+
+    def test_points_penalty_still_loses_a_match(self) -> None:
+        tracker = DeathTracker()
+        tracker.receive()
+        self.assertEqual((False, "lose"), tracker.in_game(state(phase=PLAYING), points_penalty=True))
+
+    def test_points_left(self) -> None:
+        for total, left in ((0, 0), (1, 0), (5, 4), (6, 4), (150, 120), (999_999, 799_999)):
+            self.assertEqual(left, points_left(total), total)
 
     def test_in_a_match_lose_it_and_send_nothing(self) -> None:
         tracker = DeathTracker()

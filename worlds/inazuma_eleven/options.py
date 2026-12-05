@@ -100,6 +100,19 @@ class StoryTechniques(Toggle):
     display_name = "Story Techniques"
 
 
+class DeathLinkPenalty(Choice):
+    """
+    With Death Link, what a death received outside a match does (during a match or a challenge, it is always lost 0-40).
+    points: you lose 20% of your Motivation and Friendship Points.
+    title_screen: the game goes back to the title screen, as after a Game Over: you go on from your last save.
+    """
+
+    display_name = "Death Link Penalty"
+    option_points = 0
+    option_title_screen = 1
+    default = 0
+
+
 @dataclass
 class InazumaElevenOptions(PerGameCommonOptions):
     goal: Goal
@@ -110,6 +123,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     special_recruits: SpecialRecruits
     story_techniques: StoryTechniques
     death_link: DeathLink
+    death_link_penalty: DeathLinkPenalty
 
     def last_chapter(self) -> int:
         """The chapter whose end is the goal (POST_GAME_CHAPTER: after the end of the story)."""

@@ -90,6 +90,7 @@ class InazumaElevenWorld(World):
             "special_recruits": self.options.special_recruits.value,
             # The client takes story techniques back until their item is received (techniques.py).
             "story_techniques": self.options.story_techniques.value,
-            # DeathLink: a lost match is a death; a received death loses the match or goes back to the last save.
+            # DeathLink: a lost match is a death; a received death loses the match, or else applies the penalty.
             "death_link": self.options.death_link.value,
+            "death_link_penalty": self.options.death_link_penalty.value,
         }
