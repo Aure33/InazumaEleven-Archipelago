@@ -15,7 +15,8 @@ A received death:
   - title screen: the game goes back to it, as after a Game Over, and the player goes on from the last save. It waits
     for the end of a running scene (dialogue, cutscene): going back in the middle of one freezes the game;
 - on the title screen, is dropped.
-A defeat caused by a received death sends nothing back.
+A defeat caused by a received death sends nothing back, even if the client is restarted before the match ends: a
+match found already at 0-40 by a new client was lost that way.
 """
 from __future__ import annotations
 
@@ -107,6 +108,9 @@ class DeathTracker:
     def in_game(self, state: MatchState, points_penalty: bool = False) -> tuple[bool, str | None]:
         """(send a death now, action for a received death: "lose" this match, take "points", "reset" to the title
         screen, or None)."""
+        first_reading = self.challenge_losses is None
+        if first_reading and state.phase != OUTSIDE and bytes((state.our_goals, state.their_goals)) == LOST_SCORE:
+            self.forced, self.playing = True, state.phase == PLAYING  # forced before the client was restarted
         if self.forced and state.phase != PLAYING:
             self.forced, self.counted = False, True
         if state.phase == PLAYING:
