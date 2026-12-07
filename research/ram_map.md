@@ -36,6 +36,20 @@ Se téléporter : `python3 research/scripts/where.py goto <x> <z> [y]` (dans la 
 | Fin du jeu vue (variable 65587) | `0x0DC6A4` | `0x020DC6A4` | u32 | 0 → 1 en même temps que l'étape 255 (scène `92104200`) | 🟡 | Script + lecture après la fin | 2026-12-01 |
 | **Joueurs arrivés dans l'équipe** | `0x0CB354` + *i* // 8, bit *i* % 8 | `0x020CB354` | 1 bit, 2400 joueurs | *i* = place du numéro du joueur (fiche `unitbase.dat` + 67) dans la table triée pointée par `0x020E99EC` (2400 cases, nombre à `0x020C4D88`) ; en pratique *i* = fiche. Les 7 recrues des étapes (type 0) : Peabody 1026, Staid 910, Quibble 751, Tyer 671, Shumaker 694, Messenger 857, Eagle 1024 ; aucune n'arrive pendant l'histoire seule (C43). Vus : 1–12 (Raimon), 1025 (Bobby, ch. 3) | 🟡 | Code (`0x02081894`, `0x0207A534`) + 113 états | 2026-12-01 |
 
+### Points d'attente des chapitres (C72, ROM FR)
+
+| Chapitre retenu | Valeur calme | Valeur d'attente | La suite se déclenche |
+|---|---|---|---|
+| 2 | 2010 | 2009 | A devant le tableau du rez-de-chaussée (`mr01i01`, zone 106) |
+| 3 | 3010 | 3009 | arrivée au foyer sportif (`mr01b04`) ou au local |
+| 4 | 4020 | 4019 | arrivée au local (`mr01i11`) |
+| 5 | 5010 | 5009 | arrivée au local |
+| 6 | 6025 | 6024 | zone 43 du foyer sportif |
+| 7 | 7020 | 7019 | arrivée au local |
+| 8 | 8010 | 8009 | arrivée au local |
+| 9 | 9020 | 9019 | zones 44 / 45 de la porte principale (`mr01b52`) |
+| 10 | 10020 | 10019 | zone 49 de la cour de l'hôpital (`mr01b07`) |
+
 ## Matchs
 
 | Élément | Offset | Adresse DS | Taille | Sens / valeurs | Statut | Comment trouvé | Date |
