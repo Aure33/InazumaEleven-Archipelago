@@ -89,7 +89,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   B / A / S selon l'écart de buts (1–2, 3–4, 5 et plus).
 - 2026-12-07 : #117 **option `progressive_chapters`** (activée par défaut) fusionnée, essai réel réussi (C73, D56) : les
   lieux que l'attente peut fermer (amicaux, Défis, recrues, gymnase du ch. 2) ne portent jamais d'objet de progression.
-  Pas encore publiée (prochaine version).
+  Publiée dans la **v0.11.0** (2026-12-08).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

@@ -5,7 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-New games only: games already generated keep working and their story is never held back.
+## 0.11.0 - 2026-12-08
+
+Chapters can now wait for an item. This applies to new games only: games already generated keep working and their
+story is never held back.
 
 ### Added
 - Option **Progressive Chapters**, **on by default**: each new chapter waits for one more Progressive Chapter item
