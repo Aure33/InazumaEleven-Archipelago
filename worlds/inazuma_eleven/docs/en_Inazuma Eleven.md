@@ -27,6 +27,10 @@ go to the objective (leave the place and come back if you are already there). Me
 logic knows which locations each chapter needs. The client holds the story back: stay connected while you play, as a
 chapter started without the client is not held afterwards.
 
+While a chapter waits, the game can close a few things: the gym (start of chapter 3), and Silvia or Celia can be away
+from the club room. So nothing you need to go on is ever placed there: friendly matches, challenge and recruit
+locations, and the gym chests of chapter 2 hold other items (except those that no later chapter wait can follow).
+
 With the **Friendly Matches** option, winning a friendly match against each team of Silvia's first competition route
 sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm and Kirkwood. Talk to Silvia in the
 club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
