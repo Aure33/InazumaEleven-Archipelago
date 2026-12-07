@@ -93,6 +93,24 @@ class TestProgressiveChapters(InazumaElevenTestBase):
             self.assertTrue(self.can_reach_region(f"Chapter {chapter}"), chapter)
 
 
+class TestProgressiveChaptersClosedPlaces(InazumaElevenTestBase):
+    options = {"friendly_matches": True, "challenge_wins": 10, "recruits": 10, "special_recruits": True}
+
+    def test_nothing_needed_where_a_waiting_story_can_close(self) -> None:
+        chapter_item = self.get_item_by_name("Progressive Chapter")
+        filler = self.world.create_item("Mineral water")
+        for name in ("Friendly Match - Occult", "Win 1 Challenge", "Recruit 1 Player", "Gym - Flame kit"):
+            location = self.world.get_location(name)
+            self.assertFalse(location.item_rule(chapter_item), name)
+            self.assertTrue(location.item_rule(filler), name)
+
+    def test_open_where_no_wait_comes_later(self) -> None:
+        # Kirkwood opens in chapter 10, the last one that waits; a gym chest of chapter 6 is reachable from then on.
+        chapter_item = self.get_item_by_name("Progressive Chapter")
+        for name in ("Friendly Match - Kirkwood", "Gym - Blue sky boots"):
+            self.assertTrue(self.world.get_location(name).item_rule(chapter_item), name)
+
+
 class TestProgressiveChaptersUpToTheGoal(InazumaElevenTestBase):
     options = {"goal_chapter": 3}
 

@@ -11,6 +11,13 @@ LAST_LOCKED_CHAPTER = 10
 """Chapters 2 to 10 wait for an item. What comes after the end of the story needs nothing more."""
 QUIET_FLAGS = {2: 2010, 3: 3010, 4: 4020, 5: 5010, 6: 6025, 7: 7020, 8: 8010, 9: 9020, 10: 10020}
 """Chapter -> StoryFlag at its first quiet moment (research/ram_map.md)."""
+GYM_MAPS = ("mr01i19", "mr01i30", "mr01i31")
+"""The gym and its storeroom, closed during the whole of chapter 3 (research/decisions.md, C73)."""
+
+
+def waits_after(chapter: int, last_chapter: int) -> bool:
+    """Can the story be held at the start of a chapter later than `chapter`?"""
+    return chapter < min(last_chapter, LAST_LOCKED_CHAPTER)
 
 
 def items_needed(chapter: int) -> int:

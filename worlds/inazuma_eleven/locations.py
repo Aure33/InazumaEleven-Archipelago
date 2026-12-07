@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from BaseClasses import Location, LocationProgressType
 
+from .chapters import GYM_MAPS, waits_after
 from .items import GAME_NAME, InazumaElevenItem
 from .options import POST_GAME_CHAPTER
 from .location_data import CHESTS, RECRUIT_MILESTONES, STORY_MILESTONES, ChestData
@@ -261,6 +262,21 @@ def included_special_recruits(world: InazumaElevenWorld) -> dict[str, int]:
             if SPECIAL_RECRUIT_CHAPTERS[number] <= world.options.last_chapter()}
 
 
+def closed_while_waiting(world: InazumaElevenWorld) -> list[str]:
+    """Locations that a story held by progressive_chapters can close (research/decisions.md, C73): nothing needed to
+    go on may be there. The game takes Silvia (friendly matches) and Celia (recruits) away from the club room at some
+    of those moments; Challenges are not checked there; the gym is shut at the start of chapter 3."""
+    last_chapter = world.options.last_chapter()
+    side = {name: match.chapter for name, match in included_friendlies(world).items()}
+    side |= dict.fromkeys(included_challenges(world), CHALLENGE_CHAPTER)
+    side |= dict.fromkeys(included_recruits(world), RECRUIT_CHAPTER)
+    side |= included_special_recruits(world)
+    names = [name for name, chapter in side.items() if waits_after(chapter, last_chapter)]
+    if last_chapter >= 3:
+        names += [data.name for data in included_chests(world) if data.map in GYM_MAPS and data.chapter < 3]
+    return names
+
+
 def goal_story_flag(goal_chapter: int) -> int:
     """StoryFlag value that ends the goal chapter (the start of the next one). The whole story ends with milestone 255
     instead (research/decisions.md, D30), sent as goal_milestone."""
@@ -307,4 +323,7 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
                                                                 InazumaElevenLocation)
     world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
+    if world.options.progressive_chapters:
+        for name in closed_while_waiting(world):
+            world.get_location(name).item_rule = lambda item: not item.advancement
 
