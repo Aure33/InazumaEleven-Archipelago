@@ -84,6 +84,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-05 : **v0.10.0** : mort reçue hors match = **20 % des points de motivation et d'amitié** perdus, message
   BizHawk (option `death_link_penalty`, #111, D54 ; `title_screen` garde l'ancien comportement) ; client relancé pendant
   un match condamné : plus de mort renvoyée (#112). Essais réels FR.
+- 2026-12-07 : #116 **points d'attente des chapitres** (C72, D55) : retenir l'histoire au début du chapitre suivant
+  (valeur calme − 1) marche aux 9 passages ; reste à coder `progressive_chapters` (#117). #118 : notes des matchs amicaux
+  B / A / S selon l'écart de buts (1–2, 3–4, 5 et plus).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

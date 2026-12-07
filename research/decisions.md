@@ -227,3 +227,10 @@ Format : numéro — décision ou constat — raison. Les plus récentes en bas.
 | # | Décision / constat | Raison |
 |---|---|---|
 | D54 | Option `death_link_penalty` : hors match, une mort reçue retire **20 % des points de motivation et d'amitié** (arrondi au-dessus), annoncés en surimpression BizHawk ; `title_screen` garde le retour à l'écran titre (D53). Défaut : `points`, aussi pour les seeds générées avant l'option. En match ou Défi : toujours 0-40. Les points s'écrivent même pendant une scène (rien n'est relancé) | Choix de l'utilisateur (2026-12-05) : le retour au titre est trop violent. Une vraie boîte de dialogue du jeu est écartée : recherche et risque de plantage |
+
+## 2026-12-07 — Points d'attente des chapitres (issue #116)
+
+| # | Décision / constat | Raison |
+|---|---|---|
+| C72 | **Chaque chapitre finit par une scène qui pose la première valeur du suivant** (`n × 1000`), propose de sauvegarder, joue l'ouverture, puis rend la main avec un objectif « va à tel endroit ». À ce moment calme, écrire la valeur **moins 1** (qu'aucun script ne lit ni n'écrit) retient l'histoire : à l'endroit prévu rien ne se passe ; réécrire la valeur fait jouer la scène en y revenant. Vérifié pour les 9 passages (table dans `ram_map.md`) ; sauvegarde du jeu, retour au titre et « Continuer » vérifiés au chapitre 3 (valeur retenue conservée) | Scripts d'`eve.pkb` et essais du 2026-12-07, ROM FR |
+| D55 | `progressive_chapters` (#117) retiendra l'histoire à ces valeurs, **au début du chapitre suivant** et non avant le match de fin de chapitre : aucun combat ni scène à interrompre, et toutes les valeurs retenues sont ≥ `n × 1000` (les lieux du chapitre fini restent détectés). Le client n'écrit que si aucune scène ne tourne (`0x020E093C` et `0x020E0950` à 0) | C72 ; C41 (réécrire StoryFlag au milieu d'une suite de scènes peut bloquer des sorties) |
