@@ -5,6 +5,16 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+New games only: games already generated keep working and their story is never held back.
+
+### Added
+- Option **Progressive Chapters**, **on by default**: each new chapter waits for one more Progressive Chapter item
+  (9 for the whole story). The chapter starts and shows its objective, but nothing happens there until the item is
+  received. A YAML file that does not name the option now gets it: set `progressive_chapters: false` to play as before.
+  The PopTracker pack shows how many you have. With the option on, keys and Progressive Chapters are never placed
+  where a waiting story can shut you out: friendly matches, challenge and recruit locations, and the gym chests of
+  chapter 2.
+
 ## 0.10.0 - 2026-12-05
 
 DeathLink: a death received outside a match now costs points instead of sending you to the title screen. Games already

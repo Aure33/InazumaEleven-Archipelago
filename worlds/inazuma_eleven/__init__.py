@@ -59,7 +59,8 @@ class InazumaElevenWorld(World):
         rules.set_all_rules(self)
 
     def create_items(self) -> None:
-        items.create_all_items(self, locations.original_contents(self) + items.included_techniques(self))
+        items.create_all_items(self, locations.original_contents(self) + items.included_techniques(self)
+                               + items.included_chapter_items(self))
 
     def create_item(self, name: str) -> items.InazumaElevenItem:
         return items.create_item(self, name)
@@ -80,6 +81,8 @@ class InazumaElevenWorld(World):
             "goal_story_flag": locations.goal_story_flag(self.options.last_chapter()),
             # After the end: the client sends the goal on a win against this Top Match node (0: no such goal).
             "goal_top_match": locations.INAZUMA_08_NODE if self.options.last_chapter() == POST_GAME_CHAPTER else 0,
+            # The client holds each new chapter until its Progressive Chapter item is received (chapters.py).
+            "progressive_chapters": self.options.progressive_chapters.value,
             # The PopTracker pack shows the friendly matches only when they are in the slot.
             "friendly_matches": self.options.friendly_matches.value,
             # The PopTracker pack shows this many challenge tiers (none before the goal chapter 2).

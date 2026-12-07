@@ -32,6 +32,7 @@ def ie_yaml(name: str, rng: random.Random) -> str:
     return (f"name: {name}\ngame: {GAME}\n{GAME}:\n"
             f"  goal: {rng.choice(['chapter', 'royal_academy', 'zeus', 'inazuma_08'])}\n"
             f"  goal_chapter: {rng.choice([10, rng.randint(1, 9)])}\n"
+            f"  progressive_chapters: {rng.choice(['true', 'true', 'false'])}\n"
             f"  friendly_matches: {rng.choice(['true', 'false'])}\n"
             f"  challenge_wins: {rng.randint(0, 10)}\n"
             f"  recruits: {rng.randint(0, 10)}\n"

@@ -87,6 +87,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-07 : #116 **points d'attente des chapitres** (C72, D55) : retenir l'histoire au début du chapitre suivant
   (valeur calme − 1) marche aux 9 passages ; reste à coder `progressive_chapters` (#117). #118 : notes des matchs amicaux
   B / A / S selon l'écart de buts (1–2, 3–4, 5 et plus).
+- 2026-12-07 : #117 **option `progressive_chapters`** (activée par défaut) fusionnée, essai réel réussi (C73, D56) : les
+  lieux que l'attente peut fermer (amicaux, Défis, recrues, gymnase du ch. 2) ne portent jamais d'objet de progression.
+  Pas encore publiée (prochaine version).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

@@ -67,7 +67,7 @@ class TestChapterOne(InazumaElevenTestBase):
 
 
 class TestChapterThree(InazumaElevenTestBase):
-    options = {"goal_chapter": 3}
+    options = {"goal_chapter": 3, "progressive_chapters": False}
 
     def test_locked_rooms_need_their_keys(self) -> None:
         locked = next(data for data in CHESTS if data.keys == ("Baseball club key",))
@@ -75,6 +75,66 @@ class TestChapterThree(InazumaElevenTestBase):
         self.assertFalse(self.can_reach_location(locked.name))
         self.collect_by_name("Baseball club key")
         self.assertTrue(self.can_reach_location(locked.name))
+
+
+class TestProgressiveChapters(InazumaElevenTestBase):
+    def test_on_by_default_with_one_item_per_later_chapter(self) -> None:
+        pool = [item for item in self.multiworld.itempool if item.name == "Progressive Chapter"]
+        self.assertEqual(9, len(pool))
+        self.assertTrue(all(item.classification == ItemClassification.progression for item in pool))
+        self.assertEqual(1, self.world.fill_slot_data()["progressive_chapters"])
+
+    def test_each_chapter_needs_one_more_item(self) -> None:
+        items = [item for item in self.multiworld.itempool if item.name == "Progressive Chapter"]
+        self.assertTrue(self.can_reach_region("Chapter 1"))
+        for chapter, item in enumerate(items, start=2):
+            self.assertFalse(self.can_reach_region(f"Chapter {chapter}"), chapter)
+            self.collect(item)
+            self.assertTrue(self.can_reach_region(f"Chapter {chapter}"), chapter)
+
+
+class TestProgressiveChaptersClosedPlaces(InazumaElevenTestBase):
+    options = {"friendly_matches": True, "challenge_wins": 10, "recruits": 10, "special_recruits": True}
+
+    def test_nothing_needed_where_a_waiting_story_can_close(self) -> None:
+        chapter_item = self.get_item_by_name("Progressive Chapter")
+        filler = self.world.create_item("Mineral water")
+        for name in ("Friendly Match - Occult", "Win 1 Challenge", "Recruit 1 Player", "Gym - Flame kit"):
+            location = self.world.get_location(name)
+            self.assertFalse(location.item_rule(chapter_item), name)
+            self.assertTrue(location.item_rule(filler), name)
+
+    def test_open_where_no_wait_comes_later(self) -> None:
+        # Kirkwood opens in chapter 10, the last one that waits; a gym chest of chapter 6 is reachable from then on.
+        chapter_item = self.get_item_by_name("Progressive Chapter")
+        for name in ("Friendly Match - Kirkwood", "Gym - Blue sky boots"):
+            self.assertTrue(self.world.get_location(name).item_rule(chapter_item), name)
+
+
+class TestProgressiveChaptersUpToTheGoal(InazumaElevenTestBase):
+    options = {"goal_chapter": 3}
+
+    def test_no_item_for_what_comes_after_the_goal(self) -> None:
+        self.assertEqual(2, sum(item.name == "Progressive Chapter" for item in self.multiworld.itempool))
+
+
+class TestProgressiveChaptersAfterTheEnd(InazumaElevenTestBase):
+    options = {"goal": "inazuma_08"}
+
+    def test_after_the_end_needs_nothing_more(self) -> None:
+        items = [item for item in self.multiworld.itempool if item.name == "Progressive Chapter"]
+        self.assertEqual(9, len(items))
+        self.collect(items)
+        self.assertTrue(self.can_reach_region("After the End"))
+
+
+class TestFreeChapters(InazumaElevenTestBase):
+    options = {"progressive_chapters": False}
+
+    def test_no_item_and_no_lock(self) -> None:
+        self.assertNotIn("Progressive Chapter", {item.name for item in self.multiworld.itempool})
+        self.assertTrue(self.can_reach_region("Chapter 10"))
+        self.assertEqual(0, self.world.fill_slot_data()["progressive_chapters"])
 
 
 class TestData(InazumaElevenTestBase):

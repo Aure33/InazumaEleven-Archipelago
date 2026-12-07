@@ -20,6 +20,17 @@ goal inazuma_08. The **Goal** option sets where the game ends:
 
 Only the locations you can do before the goal are included.
 
+With the **Progressive Chapters** option (on by default), each new chapter waits for one more **Progressive Chapter**
+item: 9 for the whole story, fewer with an earlier goal. You win the last match of a chapter, the next one starts and
+gives you its first objective, but nothing happens there until you have the item. BizHawk says so. Once you receive it,
+go to the objective (leave the place and come back if you are already there). Meanwhile you can walk around, and the
+logic knows which locations each chapter needs. The client holds the story back: stay connected while you play, as a
+chapter started without the client is not held afterwards.
+
+While a chapter waits, the game can close a few things: the gym (start of chapter 3), and Silvia or Celia can be away
+from the club room. So nothing you need to go on is ever placed there: friendly matches, challenge and recruit
+locations, and the gym chests of chapter 2 hold other items (except those that no later chapter wait can follow).
+
 With the **Friendly Matches** option, winning a friendly match against each team of Silvia's first competition route
 sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm and Kirkwood. Talk to Silvia in the
 club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
@@ -59,8 +70,8 @@ back. Anywhere else, what happens depends on the **Death Link Penalty** option:
 ## What items are shuffled?
 
 The contents of the chests: drinks and food, equipment (kits, boots, gloves, bracelets, pendants), technique
-manuals, formations, Motivation and Friendship Points, and the keys of the locked club rooms. The keys are the
-progression items: a locked door checks its key in your bag every time you use it. Some keys are not in chests in the
+manuals, formations, Motivation and Friendship Points, and the keys of the locked club rooms. The keys and the
+Progressive Chapters are the progression items: a locked door checks its key in your bag every time you use it. Some keys are not in chests in the
 original game (people give them, or nothing does): they are added to the pool when a room needs them.
 
 With the experimental **Story Techniques** option, the six techniques the story teaches are items too: Axel Blaze's
