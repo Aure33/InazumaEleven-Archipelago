@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from Options import Choice, DeathLink, PerGameCommonOptions, Range, Toggle
+from Options import Choice, DeathLink, DefaultOnToggle, PerGameCommonOptions, Range, Toggle
 
 ROYAL_ACADEMY_CHAPTER = 6
 """The Football Frontier regional final against Royal Academy ends chapter 6."""
@@ -39,6 +39,17 @@ class GoalChapter(Range):
     range_start = 1
     range_end = 10
     default = 10
+
+
+class ProgressiveChapters(DefaultOnToggle):
+    """
+    Each new chapter waits for one more Progressive Chapter item (9 for the whole story). The chapter opens and gives
+    you its first objective, but nothing happens there until you have the item: then go back to the objective (leave
+    the place first if you are already there). Your locked doors' keys are not the only thing to look for any more.
+    Off: the story is never held back.
+    """
+
+    display_name = "Progressive Chapters"
 
 
 class FriendlyMatches(Toggle):
@@ -117,6 +128,7 @@ class DeathLinkPenalty(Choice):
 class InazumaElevenOptions(PerGameCommonOptions):
     goal: Goal
     goal_chapter: GoalChapter
+    progressive_chapters: ProgressiveChapters
     friendly_matches: FriendlyMatches
     challenge_wins: ChallengeWins
     recruits: Recruits

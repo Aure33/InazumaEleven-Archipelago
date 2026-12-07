@@ -29,7 +29,7 @@ The [setup guide](worlds/inazuma_eleven/docs/setup_en.md) has every step.
 
 A [PopTracker](https://github.com/black-sliver/PopTracker) pack shows every room that holds a chest, with its minimap
 from the game and a pin on each chest, where it stands in the room, and a Story tab with the matches and milestones of each chapter. With the
-Archipelago connection of PopTracker it follows your game: received keys, checked locations, the story chapter you
+Archipelago connection of PopTracker it follows your game: received keys and Progressive Chapters, checked locations, the story chapter you
 have reached (what you can open now) and the area you are in.
 
 Every release has the pack: `inazuma_eleven_poptracker.zip`. Its room cards show grey boxes (with the pins at the
