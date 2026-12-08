@@ -96,6 +96,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   changée en mémoire par le client ; publiée dans la **v0.13.0**.
 - 2026-12-08 : retours du testeur : #131 **parcours du gouverneur complet avec rangs** (fin `inazuma_08`, C78, D59), pas
   encore publié ; #133 message des coffres faisable (C76), #132 boutiques à essayer en jeu (C77) ; #134 après la 1.0.
+- 2026-12-08 : #133 **les coffres annoncent leur vrai objet** (C79, D60, `chest_text.py`), essais réels FR et EN, pas
+  encore publié.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

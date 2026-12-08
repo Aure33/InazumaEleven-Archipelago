@@ -6,6 +6,8 @@ This file lists the notable changes to the world. Versions follow `world_version
 ## Unreleased
 
 ### Added
+- **Chests say what they hold**: opening one shows the Archipelago item (and the player it is for) instead of the
+  game's original item. This is in the client, so it also works in games already generated.
 - Goal `inazuma_08`: with Friendly Matches, the other branch of the governor's route (up to Fallen Zeus) is made of
   checks too, and Friendly Match Grades adds rank checks on both branches. New games only.
 
