@@ -5,7 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
-New games only for the new option.
+## 0.12.0 - 2026-12-08
+
+Rank checks for friendly matches. The new option applies to new games only: games already generated keep working.
 
 ### Added
 - Option **Friendly Match Grades** (off by default, with Friendly Matches): `a` adds a rank A check for each team of
