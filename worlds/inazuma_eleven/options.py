@@ -118,6 +118,20 @@ class SpecialRecruits(Toggle):
     display_name = "Special Recruits"
 
 
+class ShopChecks(Range):
+    """
+    The first purchase of a shop good sends a check, and the shop shows what you will get instead of the good's name:
+    this sets how many goods of each shop are checks, cheapest first (0 for none, 8 at most). Six shops: the school
+    shop, the two sports shops, the two stores and the sweet shop. Prices stay the same; once bought, the good is sold
+    as usual. Nothing needed to go on is placed in a shop.
+    """
+
+    display_name = "Shop Checks"
+    range_start = 0
+    range_end = 8
+    default = 0
+
+
 class ExpMultiplier(Choice):
     """
     Multiplies the experience your players get from matches and challenges: x1 (the game as it is), x1_25, x1_5, x2,
@@ -168,6 +182,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     challenge_wins: ChallengeWins
     recruits: Recruits
     special_recruits: SpecialRecruits
+    shop_checks: ShopChecks
     exp_multiplier: ExpMultiplier
     story_techniques: StoryTechniques
     death_link: DeathLink

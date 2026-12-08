@@ -36,7 +36,7 @@ from PIL import Image, ImageDraw, ImageFont
 from worlds.inazuma_eleven.chapters import LAST_LOCKED_CHAPTER, items_needed
 from worlds.inazuma_eleven.client import tracker_keys
 from worlds.inazuma_eleven.items import DOOR_KEYS, ITEM_NAME_TO_ID, PROGRESSIVE_CHAPTER, PROGRESSIVE_CHAPTER_ID
-from worlds.inazuma_eleven.location_data import CHESTS, STORY_MILESTONES, ChestData
+from worlds.inazuma_eleven.location_data import CHESTS, SHOPS, STORY_MILESTONES, ChestData
 from worlds.inazuma_eleven.locations import (
     CHALLENGE_CHAPTER,
     CHALLENGES,
@@ -47,6 +47,7 @@ from worlds.inazuma_eleven.locations import (
     MILESTONE_CHAPTERS,
     RECRUIT_CHAPTER,
     RECRUITS,
+    SHOP_GOODS,
     SIDE_TOP_MATCHES,
     SPECIAL_RECRUIT_CHAPTERS,
     SPECIAL_RECRUITS,
@@ -79,6 +80,7 @@ BOARDS = (("Raimon Outside", ("mr01b",)), ("Raimon Buildings", ("mr01i",)), ("In
 COLUMNS, CARD_W, THUMB_W, THUMB_H, TITLE_H, GAP = 4, 360, 340, 260, 28, 14
 PIN = 18
 STORY_COLUMNS, STORY_W, STORY_H = 2, 620, 296
+SHOP_W, SHOP_H = 560, 64
 
 
 def font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -208,6 +210,17 @@ def story_spot(chapter: int, row: int, index: int) -> tuple[int, int]:
     return x + 130 + index * 36, y + 60 + row * 48
 
 
+def shop_board() -> Image.Image:
+    """One line per shop: its goods, cheapest first, from left to right."""
+    image = Image.new("RGB", (SHOP_W, len(SHOPS) * SHOP_H), BACKGROUND)
+    draw = ImageDraw.Draw(image)
+    for row, shop in enumerate(SHOPS):
+        y = row * SHOP_H
+        draw.rounded_rectangle((6, y + 6, SHOP_W - 6, y + SHOP_H - 6), radius=10, outline=(200, 160, 60), width=3)
+        draw.text((18, y + SHOP_H // 2), shop.name, font=font(18), fill=GOLD, anchor="lm")
+    return image
+
+
 def item_icon(colour: tuple[int, int, int], label: str, size: int = 26) -> Image.Image:
     image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
@@ -282,6 +295,12 @@ def build() -> None:
         for index, name in enumerate(names):  # the card after the last chapter's: same grid, one cell further
             locations.append(location(name, POST_GAME_CHAPTER, (), "story",
                                       story_spot(POST_GAME_CHAPTER + 1, row, index), option))
+    shop_board().save(OUT / "images/maps/shops.png")
+    maps.append({"name": "shops", "location_size": 28, "location_border_thickness": 3, "img": "images/maps/shops.png"})
+    rows_of_shops = {shop.number: row for row, shop in enumerate(SHOPS)}
+    for name, good in SHOP_GOODS.items():  # a good shows when slot_data includes at least its rank + 1 goods
+        spot = (250 + good.rank * 38, rows_of_shops[good.shop] * SHOP_H + SHOP_H // 2)
+        locations.append(location(name, good.chapter, (), "shops", spot, f"shops:{good.rank + 1}"))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     assert set(mapping) == set(LOCATION_NAME_TO_ID.values()), "every location of the world must be in the pack"
@@ -315,12 +334,16 @@ def build() -> None:
          "img": "images/items/switch.png"},
         {"name": "Recruit tiers in the slot", "type": "consumable", "codes": "recruits",
          "img": "images/items/switch.png", "max_quantity": len(RECRUITS), "initial_quantity": 0},
+        {"name": "Goods per shop in the slot", "type": "consumable", "codes": "shops",
+         "img": "images/items/switch.png", "max_quantity": max(len(shop.goods) for shop in SHOPS),
+         "initial_quantity": 0},
         {"name": "Map (open the tab of the area you are in)", "type": "toggle", "codes": "followmap",
          "img": "images/items/followmap.png", "initial_active_state": True},
     ]
 
     tabs = [{"title": "Story", "content": {"type": "map", "maps": ["story"]}}]
     tabs += [{"title": title, "content": {"type": "map", "maps": [map_id(title)]}} for title, _ in BOARDS]
+    tabs.append({"title": "Shops", "content": {"type": "map", "maps": ["shops"]}})
     grid = [["chapter", "progchapter"] + [code for code, _, _ in KEYS.values()] + ["followmap"]]
     files = {
         "manifest.json": {
@@ -390,6 +413,7 @@ function onClear(slot_data)
     set_count("grades", slot_data["friendly_match_grades"] or 0)
     set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("recruits", slot_data["recruits"] or 0)
+    set_count("shops", slot_data["shop_checks"] or 0)
     local special = Tracker:FindObjectForCode("special")
     if special then special.Active = slot_data["special_recruits"] == 1 end
     set_count("chapter", 1)

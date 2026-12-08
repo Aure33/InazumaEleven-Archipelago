@@ -267,3 +267,10 @@ qu'avec `ie1_research_en.nds`) :
 | `post_bureau` | après la fin, bureau du gouverneur (`mr01i03`), devant Sonny Raimon | 10135 |
 | `top_gagne` | idem, « Matchs au sommet » : Sélection Qualif. A battue | 10135 |
 
+
+## Boutiques (C80)
+
+- `0x020E99BC` (EN − 0x560) : pointeur vers la table des objets (48 octets par objet : nom 32, prix u16 à +36).
+- `0x02198B98` (FR) : pointeur vers la liste affichée (12 octets : n° d'objet, …, prix à +6, quantité à +8), seulement
+  sur l'écran « Acheter ».
+- États de Claude : `shop_comptoir` (devant le grand magasin), `shop_menu`, `shop_liste`.

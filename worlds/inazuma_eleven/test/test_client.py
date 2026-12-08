@@ -8,8 +8,9 @@ from ..chest_text import WORDS, chest_in_reach, message, player_position
 from ..experience import EXP_WORDS, exp_word, needs_patch
 from ..items import ITEM_NAME_TO_ID
 from ..location_data import CHEST_POSITIONS, CHESTS
-from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
+from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE, SHOP_GOODS, shop_location_id
 from ..options import ExpMultiplier
+from ..shops import ORIGINAL_NAMES, PRICES, bought, offer_name
 from ..techniques import TECHNIQUE_ID_BASE
 
 
@@ -277,3 +278,29 @@ class TestStoryTechniques(unittest.TestCase):
 
     def test_unreadable_records_are_skipped(self) -> None:
         self.assertEqual([], technique_writes(record(b"\xe0\x09\x0e\x02", 10, (143,)), set(), 2115))
+
+
+class TestShops(unittest.TestCase):
+    def test_a_purchase_is_points_spent_for_goods_added(self) -> None:
+        self.assertEqual(1, bought(price=250, spent=250, added=1))
+        self.assertEqual(3, bought(price=10, spent=30, added=3))
+        self.assertEqual(1, bought(price=250, spent=250, added=2))  # the other one came from the server
+        self.assertEqual(0, bought(price=250, spent=0, added=1))  # a chest or a received item
+        self.assertEqual(0, bought(price=250, spent=900, added=0))  # something else was bought
+
+    def test_a_good_is_named_after_its_check(self) -> None:
+        self.assertEqual(b"Gym key".ljust(32, b"\0"), offer_name("Gym key", None))
+        self.assertEqual(b"Shield (Friend)".ljust(32, b"\0"), offer_name("Shield", "Friend"))
+        long = offer_name("Progressive Chapter", "A very long player name")
+        self.assertEqual(32, len(long))
+        self.assertEqual(0, long[-1])
+
+    def test_each_good_has_its_name_in_both_releases(self) -> None:
+        for good in SHOP_GOODS.values():
+            self.assertEqual(good.price, PRICES[good.item])
+            for names in ORIGINAL_NAMES.values():
+                self.assertTrue(0 < len(names[good.item]) < ram.ITEM_NAME_SIZE)
+
+    def test_shop_checks_are_not_read_from_the_save(self) -> None:
+        full = Snapshot(b"mr01i01\0", 99999, 255, b"\xff" * 64, b"\0" * 1024, {}, 0)
+        self.assertEqual(set(), done_locations(full, [shop_location_id(good) for good in SHOP_GOODS.values()]))

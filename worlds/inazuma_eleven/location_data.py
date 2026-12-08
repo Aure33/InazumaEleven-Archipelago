@@ -24,6 +24,17 @@ class ChestData(NamedTuple):
     """Key items checked by the locked doors on the way (research/decisions.md, C27)."""
 
 
+class ShopData(NamedTuple):
+    number: int
+    """Number of the shop in shop.dat."""
+    map: str
+    name: str
+    chapter: int
+    """Story chapter from which its room is open."""
+    goods: tuple[tuple[int, int, bytes, bytes], ...]
+    """(item number, price, French name, English name) of its cheapest goods, names as the game stores them."""
+
+
 ITEMS: dict[str, tuple[int, str]] = {
     # name: (item number, which is also its slot in the inventory, kind)
     'Mineral water': (1, 'heal'),
@@ -934,6 +945,69 @@ CHEST_POSITIONS: dict[int, dict[str, tuple[int, int]]] = {
     691: {'mr06b01': (-30720, -8192)},
     692: {'mr06b01': (-23552, -8192)},
 }
+
+SHOPS: tuple[ShopData, ...] = (
+    ShopData(1, 'mr01i01', 'School Shop', 1, (
+        (9, 10, b'Lait', b'Milk'),
+        (16, 10, b'Boulette de riz', b'Rice ball'),
+        (1, 25, b'Eau min\xbarale', b'Mineral water'),
+        (11, 30, b'Barre de c\xbar\xbaales', b'Cookie bar'),
+        (173, 80, b'Crampons r\xbapandus', b'Regular shoes'),
+        (168, 80, b'Crampons de choc', b'Impact shoes'),
+        (246, 100, b'Bracelet sale', b'Dirty bracelet'),
+        (215, 250, b'Gants de jouvence', b'Youth gloves'),
+    )),
+    ShopData(2, 'mr02i02', 'Sports Shop', 4, (
+        (170, 200, b'Crampons ciel bleu', b'Blue sky boots'),
+        (171, 400, b'Crampons de jouvence', b'Youth boots'),
+        (119, 500, b'Maillot disco', b'Techno kit'),
+        (120, 500, b'Maillot de fougue', b'Intense kit'),
+        (122, 500, b'Maillot des ab\xbfmes', b'Abyss kit'),
+        (123, 500, b'Maillot armure', b'Fortified kit'),
+        (172, 900, b'Crampons tendance', b'Smart boots'),
+        (221, 2200, b'Gants de passion', b'Prestige gloves'),
+    )),
+    ShopData(3, 'mr02i07', 'Big Sports Shop', 6, (
+        (178, 300, b'Cram. de v\xbah\xbamence', b'Spirit boots'),
+        (125, 500, b'Maillot de passion', b'Prestige kit'),
+        (128, 500, b'Maillot cr\xbapuscule', b'Sunset kit'),
+        (126, 500, b'Maillot bestial', b'Clawed kit'),
+        (136, 500, b'Maillot de kung-fu', b'Kung fu kit'),
+        (257, 850, b"Bracelet d'espoir", b'Wish bracelet'),
+        (166, 1250, b'Crampons de victoire', b'Victory boots'),
+        (167, 1700, b'Crampons de 7 lieues', b'Falcon shoes'),
+    )),
+    ShopData(5, 'mr02i01', 'Shopping Area Store', 4, (
+        (9, 10, b'Lait', b'Milk'),
+        (16, 10, b'Boulette de riz', b'Rice ball'),
+        (2, 70, b'Boisson de sport', b'Sports drink'),
+        (3, 140, b'Cocktail vitamin\xba', b'Super water'),
+        (12, 150, b'Barre \xbanerg\xbatique', b'Stamina bar'),
+        (13, 300, b'Super tablette', b'Hyper bar'),
+        (242, 300, b'Bracelet robuste', b'Strength bracelet'),
+        (361, 300, b'Tir m\xbat\xbaore', b'Meteor Attack'),
+    )),
+    ShopData(8, 'mr01i18', 'Sweet Shop', 4, (
+        (1, 25, b'Eau min\xbarale', b'Mineral water'),
+        (11, 30, b'Barre de c\xbar\xbaales', b'Cookie bar'),
+        (2, 70, b'Boisson de sport', b'Sports drink'),
+        (12, 150, b'Barre \xbanerg\xbatique', b'Stamina bar'),
+        (331, 150, b'Sumo-secousse', b'Sumo Stomp'),
+        (363, 150, b'Tir h\xbalicopt\xb9re', b'Spinning Shot'),
+        (357, 150, b'Tir grenade', b'Grenade Shot'),
+        (251, 200, b'Bracelet de jouvence', b'Youth bracelet'),
+    )),
+    ShopData(11, 'mr02i13', 'Station Store', 3, (
+        (9, 10, b'Lait', b'Milk'),
+        (16, 10, b'Boulette de riz', b'Rice ball'),
+        (1, 25, b'Eau min\xbarale', b'Mineral water'),
+        (11, 30, b'Barre de c\xbar\xbaales', b'Cookie bar'),
+        (256, 100, b'Bracelet populaire', b'Popular bracelet'),
+        (293, 150, b'Dribble rafale', b'Flurry Dash'),
+        (391, 150, b'Poing ardent', b'Fireball Knuckle'),
+        (323, 150, b'Tacle de la mort', b'Killer Slide'),
+    )),
+)
 
 STORY_MILESTONES: tuple[tuple[int, str], ...] = (
     # (number, title): done when the milestone counter is >= number (research/decisions.md, C43)
