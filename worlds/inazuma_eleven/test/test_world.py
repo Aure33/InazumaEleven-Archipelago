@@ -4,8 +4,9 @@ from BaseClasses import ItemClassification, LocationProgressType
 
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADES, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, RECRUITS,
-                         SPECIAL_RECRUITS, STORY_MATCHES, TOP_MATCHES, included_milestones)
+from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADES, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID,
+                         MILESTONE_CHAPTERS, RECRUITS, SIDE_TOP_MATCHES, SPECIAL_RECRUITS, STORY_MATCHES, TOP_GRADES,
+                         TOP_MATCHES, included_milestones)
 from . import InazumaElevenTestBase
 
 
@@ -256,6 +257,38 @@ class TestFriendlyRanksNeedFriendlies(InazumaElevenTestBase):
         self.assertEqual(0, self.world.fill_slot_data()["friendly_match_grades"])
 
 
+class TestGovernorRoute(InazumaElevenTestBase):
+    options = {"goal": "inazuma_08", "friendly_matches": True, "friendly_match_grades": "a_and_s"}
+
+    def test_both_branches_and_their_ranks(self) -> None:
+        names = location_names(self)
+        self.assertLessEqual(set(TOP_MATCHES) | set(SIDE_TOP_MATCHES) | set(TOP_GRADES), names)
+
+    def test_nothing_needed_off_the_way_to_the_goal(self) -> None:
+        key = self.world.create_item("Gym key")
+        for name in ("Top Match - Fallen Zeus", "Top Match - Fallen Zeus (Rank A)",
+                     "Top Match - The Woods (Rank S)"):
+            self.assertFalse(self.world.get_location(name).item_rule(key), name)
+        for name in ("Top Match - The Woods", "Top Match - The Woods (Rank A)"):
+            self.assertTrue(self.world.get_location(name).item_rule(key), name)
+
+
+class TestGovernorRouteWithoutFriendlies(InazumaElevenTestBase):
+    options = {"goal": "inazuma_08", "friendly_match_grades": "a_and_s"}
+
+    def test_only_the_way_to_the_goal(self) -> None:
+        names = location_names(self)
+        self.assertLessEqual(set(TOP_MATCHES), names)
+        self.assertEqual(set(), names & (set(SIDE_TOP_MATCHES) | set(TOP_GRADES)))
+
+
+class TestNoGovernorRouteBeforeTheEnd(InazumaElevenTestBase):
+    options = {"goal": "zeus", "friendly_matches": True, "friendly_match_grades": "a_and_s"}
+
+    def test_no_top_match(self) -> None:
+        self.assertEqual(set(), location_names(self) & (set(TOP_MATCHES) | set(SIDE_TOP_MATCHES) | set(TOP_GRADES)))
+
+
 class TestNoFriendliesByDefault(InazumaElevenTestBase):
     def test_no_friendly_match(self) -> None:
         self.assertEqual(set(), location_names(self) & set(FRIENDLY_MATCHES))
@@ -264,11 +297,11 @@ class TestNoFriendliesByDefault(InazumaElevenTestBase):
 class TestGoalInazuma08(InazumaElevenTestBase):
     options = {"goal": "inazuma_08", "friendly_matches": True}
 
-    def test_whole_story_then_the_top_matches_before_inazuma_08(self) -> None:
+    def test_whole_story_then_the_governors_route(self) -> None:
         names = location_names(self)
         milestones = {title for _, title in STORY_MILESTONES}  # 255 included: the goal comes after it
         self.assertEqual({data.name for data in CHESTS} | set(STORY_MATCHES) | milestones | set(FRIENDLY_MATCHES)
-                         | set(TOP_MATCHES), names)
+                         | set(TOP_MATCHES) | set(SIDE_TOP_MATCHES), names)
 
     def test_goal_is_a_win_against_inazuma_08(self) -> None:
         slot_data = self.world.fill_slot_data()

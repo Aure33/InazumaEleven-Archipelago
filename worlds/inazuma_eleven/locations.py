@@ -30,6 +30,10 @@ FRIENDLY_A_ID_BASE = 7_400
 """A friendly match's rank A location ID is FRIENDLY_A_ID_BASE + its games.dat entry."""
 FRIENDLY_S_ID_BASE = 7_500
 """Same for rank S."""
+TOP_A_ID_BASE = 7_600
+"""A Top Match's rank A location ID is TOP_A_ID_BASE + its node."""
+TOP_S_ID_BASE = 7_700
+"""Same for rank S."""
 
 
 class StoryStep(NamedTuple):
@@ -134,6 +138,33 @@ TOP_MATCHES: dict[str, int] = {
 }
 INAZUMA_08_NODE = 9
 
+# The other branch, which ends with Fallen Zeus: not on the way to the goal, so only with friendly_matches, and nothing
+# needed is ever placed there. The Windies need a team of Earth players only, The Fires of Wood players only.
+SIDE_TOP_MATCHES: dict[str, int] = {
+    "Top Match - FF Regional Pick B": 11,
+    "Top Match - The Windies": 12,
+    "Top Match - Benchers 2": 13,
+    "Top Match - Baseball All Stars": 14,
+    "Top Match - FF National Pick B": 15,
+    "Top Match - Glasses": 16,
+    "Top Match - The Fires": 17,
+    "Top Match - Strange Guys": 18,
+    "Top Match - Fallen Zeus": 19,
+}
+
+
+class TopGrade(NamedTuple):
+    node: int
+    letter: str
+
+
+# Same ranks as Silvia's matches (research/decisions.md, C78). None for Inazuma 08, which ends the game.
+TOP_GRADE_ID_BASES = {"A": TOP_A_ID_BASE, "S": TOP_S_ID_BASE}
+TOP_GRADES: dict[str, TopGrade] = {
+    f"{name} (Rank {letter})": TopGrade(node, letter)
+    for letter in TOP_GRADE_ID_BASES for name, node in (TOP_MATCHES | SIDE_TOP_MATCHES).items()
+}
+
 # Challenges won (research/decisions.md, C61): the game keeps no record of which club team was beaten, only a saved
 # count of the challenges won (ram.CHALLENGE_WINS). The tiers of the option challenge_wins, in order.
 CHALLENGE_WIN_TIERS = (1, 3, 5, 10, 15, 20, 25, 30, 40, 50)
@@ -208,7 +239,8 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: MATCH_ID_BASE + index for name, (index, _) in STORY_MATCHES.items()},
     **{name: FRIENDLY_ID_BASE + match.entry for name, match in FRIENDLY_MATCHES.items()},
     **{name: FRIENDLY_GRADE_ID_BASES[grade.letter] + grade.entry for name, grade in FRIENDLY_GRADES.items()},
-    **{name: TOP_MATCH_ID_BASE + node for name, node in TOP_MATCHES.items()},
+    **{name: TOP_MATCH_ID_BASE + node for name, node in (TOP_MATCHES | SIDE_TOP_MATCHES).items()},
+    **{name: TOP_GRADE_ID_BASES[grade.letter] + grade.node for name, grade in TOP_GRADES.items()},
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
     **{name: RECRUIT_ID_BASE + players for name, players in RECRUITS.items()},
     **{name: MILESTONE_ID_BASE + number for name, number in SPECIAL_RECRUITS.items()},
@@ -218,7 +250,8 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES)
                                             "Milestones": {title for _, title in STORY_MILESTONES},
                                             "Friendly Matches": set(FRIENDLY_MATCHES),
                                             "Friendly Match Grades": set(FRIENDLY_GRADES),
-                                            "Top Matches": set(TOP_MATCHES),
+                                            "Top Matches": set(TOP_MATCHES) | set(SIDE_TOP_MATCHES),
+                                            "Top Match Grades": set(TOP_GRADES),
                                             "Challenges": set(CHALLENGES),
                                             "Recruits": set(RECRUITS),
                                             "Special Recruits": set(SPECIAL_RECRUITS)}
@@ -263,7 +296,20 @@ def included_friendly_grades(world: InazumaElevenWorld) -> dict[str, FriendlyGra
 
 
 def included_top_matches(world: InazumaElevenWorld) -> dict[str, int]:
-    return TOP_MATCHES if world.options.last_chapter() == POST_GAME_CHAPTER else {}
+    """The governor's route exists only after the story, so only with the goal inazuma_08: the branch to the goal, and
+    with friendly_matches the other one too."""
+    if world.options.last_chapter() != POST_GAME_CHAPTER:
+        return {}
+    return TOP_MATCHES | SIDE_TOP_MATCHES if world.options.friendly_matches else dict(TOP_MATCHES)
+
+
+def included_top_grades(world: InazumaElevenWorld) -> dict[str, TopGrade]:
+    """Options friendly_matches and friendly_match_grades, on the governor's route."""
+    if not world.options.friendly_matches:
+        return {}
+    letters = ("A", "S")[:world.options.friendly_match_grades.value]
+    nodes = set(included_top_matches(world).values())
+    return {name: grade for name, grade in TOP_GRADES.items() if grade.letter in letters and grade.node in nodes}
 
 
 def included_challenges(world: InazumaElevenWorld) -> dict[str, int]:
@@ -339,7 +385,7 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     for name, grade in included_friendly_grades(world).items():
         world.get_region(chapter_region(grade.chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                       InazumaElevenLocation)
-    for name in included_top_matches(world):
+    for name in [*included_top_matches(world), *included_top_grades(world)]:
         world.get_region(chapter_region(POST_GAME_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                           InazumaElevenLocation)
     for name in included_challenges(world):
@@ -355,6 +401,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
     # A rank S takes skill: it is a bonus, nobody waits for it.
     closed = [name for name, grade in included_friendly_grades(world).items() if grade.letter == "S"]
+    closed += [name for name, grade in included_top_grades(world).items()
+               if grade.letter == "S" or grade.node in SIDE_TOP_MATCHES.values()]
+    closed += [name for name in included_top_matches(world) if name in SIDE_TOP_MATCHES]
     if world.options.progressive_chapters:
         closed += closed_while_waiting(world)
     for name in closed:

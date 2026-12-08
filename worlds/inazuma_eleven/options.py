@@ -55,7 +55,8 @@ class ProgressiveChapters(DefaultOnToggle):
 class FriendlyMatches(Toggle):
     """
     Winning a friendly match against each team of Silvia's first competition route sends a check (Occult, Wild,
-    Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood). Talk to Silvia in the club room: a team joins the
+    Brainwashing, Otaku, Royal Academy, Shuriken, Farm, Kirkwood). With the goal inazuma_08, also Fallen Zeus and the
+    teams of the other branch of the governor's route. Talk to Silvia in the club room: a team joins the
     route once the story has beaten it, from chapter 3 on; only those you can play before the goal are included.
     """
 
@@ -64,7 +65,8 @@ class FriendlyMatches(Toggle):
 
 class FriendlyMatchGrades(Choice):
     """
-    Only with Friendly Matches. More checks for winning a friendly match well, against each team: rank A is a win by 3
+    Only with Friendly Matches. More checks for winning a friendly match well, against each team (the governor's route
+    too with the goal inazuma_08): rank A is a win by 3
     goals or more, rank S by 5 goals or more (a rank S sends the rank A check too, and the game keeps your best rank).
     off: no rank checks. a: rank A. a_and_s: rank A and rank S; nothing needed to go on is placed behind a rank S.
     """

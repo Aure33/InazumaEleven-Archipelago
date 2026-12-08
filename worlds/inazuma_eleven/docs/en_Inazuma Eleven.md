@@ -41,6 +41,10 @@ goal difference: B for a win by 1 or 2 goals, A by 3 or 4, S by 5 or more. `a` a
 `a_and_s` adds a rank S check too, where nothing needed to go on is ever placed. A rank S sends the rank A check with
 it, and the game keeps your best rank, so a rematch never takes one away.
 
+With the goal **inazuma_08**, the matches of the governor's route are checks as well (the branch that leads to Inazuma
+08). Friendly Matches adds the other branch, which ends with Fallen Zeus, and Friendly Match Grades adds ranks on both
+(none on Inazuma 08 itself). Nothing needed to go on is placed on the other branch.
+
 With the **Challenge Wins** option, winning challenges sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins
 (the option sets how many of these tiers are in). Challenges are the mini-matches against club teams that you meet at
 random while walking around, from chapter 2 on. The game keeps the count in your save, so wins made while the client
