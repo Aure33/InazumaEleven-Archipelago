@@ -57,6 +57,10 @@ FRIENDLY_MATCHES = 0x0CB644
 """u16 per friendly match, index = games.dat entry - 33: wins = value >> 5, the best grade in the 5 low bits; 0 until
 the first win (research/decisions.md, C57-C58)."""
 FRIENDLY_MATCHES_SIZE = 2 * 34
+FRIENDLY_GRADE_VALUES = {"A": 8, "S": 12}
+FRIENDLY_GRADE_END = 16
+"""Rank in the 5 low bits: 4-7 shows B, 8-11 A, 12-15 S on the route screen, anything else nothing (the game writes 4,
+8 or 12)."""
 TOP_MATCHES = 0x0CB698
 """Same table for the governor's Top Matches route, index = node (research/decisions.md, C59)."""
 TOP_MATCHES_SIZE = 2 * 20

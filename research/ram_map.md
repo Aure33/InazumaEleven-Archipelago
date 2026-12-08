@@ -36,6 +36,11 @@ Se téléporter : `python3 research/scripts/where.py goto <x> <z> [y]` (dans la 
 | Fin du jeu vue (variable 65587) | `0x0DC6A4` | `0x020DC6A4` | u32 | 0 → 1 en même temps que l'étape 255 (scène `92104200`) | 🟡 | Script + lecture après la fin | 2026-12-01 |
 | **Joueurs arrivés dans l'équipe** | `0x0CB354` + *i* // 8, bit *i* % 8 | `0x020CB354` | 1 bit, 2400 joueurs | *i* = place du numéro du joueur (fiche `unitbase.dat` + 67) dans la table triée pointée par `0x020E99EC` (2400 cases, nombre à `0x020C4D88`) ; en pratique *i* = fiche. Les 7 recrues des étapes (type 0) : Peabody 1026, Staid 910, Quibble 751, Tyer 671, Shumaker 694, Messenger 857, Eagle 1024 ; aucune n'arrive pendant l'histoire seule (C43). Vus : 1–12 (Raimon), 1025 (Bobby, ch. 3) | 🟡 | Code (`0x02081894`, `0x0207A534`) + 113 états | 2026-12-01 |
 
+### Matchs amicaux (C57–C58, C74)
+
+u16 par équipe à `0x020CB644` + 2 × *i* (FR ; EN − 0x560), *i* = fiche `games.dat` − 33 : victoires = valeur >> 5,
+meilleure note = 5 bits du bas (4 = B, écart de 1 à 2 buts ; 8 = A, 3 à 4 ; 12 = S, 5 et plus).
+
 ### Points d'attente des chapitres (C72, ROM FR)
 
 | Chapitre retenu | Valeur calme | Valeur d'attente | La suite se déclenche |

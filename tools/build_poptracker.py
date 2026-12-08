@@ -40,6 +40,7 @@ from worlds.inazuma_eleven.location_data import CHESTS, STORY_MILESTONES, ChestD
 from worlds.inazuma_eleven.locations import (
     CHALLENGE_CHAPTER,
     CHALLENGES,
+    FRIENDLY_GRADES,
     FRIENDLY_MATCHES,
     LAST_CHAPTER,
     LOCATION_NAME_TO_ID,
@@ -248,6 +249,8 @@ def build() -> None:
     story[POST_GAME_CHAPTER][0] += list(TOP_MATCHES)
     for name, match in FRIENDLY_MATCHES.items():
         story[match.chapter][2].append(name)
+    for name, grade in FRIENDLY_GRADES.items():  # after the wins, on the same row: rank A pins, then rank S pins
+        story[grade.chapter][2].append(name)
     story[CHALLENGE_CHAPTER][3] += list(CHALLENGES)
     story[RECRUIT_CHAPTER][4] += list(RECRUITS)
     for name, number in SPECIAL_RECRUITS.items():  # with the milestones: they are on the game's milestones screen
@@ -257,6 +260,7 @@ def build() -> None:
             for index, name in enumerate(names):
                 # A challenge or recruit tier shows when slot_data includes at least that many tiers.
                 option = ("special" if name in SPECIAL_RECRUITS
+                          else f"grades:{1 if FRIENDLY_GRADES[name].letter == 'A' else 2}" if name in FRIENDLY_GRADES
                           else {2: "friendly", 3: f"challenges:{index + 1}", 4: f"recruits:{index + 1}"}.get(row))
                 locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
     for entry in locations:
@@ -284,6 +288,8 @@ def build() -> None:
         {"name": "Goal chapter", "type": "consumable", "codes": "goalch", "img": "images/items/switch.png",
          "max_quantity": POST_GAME_CHAPTER, "initial_quantity": LAST_CHAPTER},
         {"name": "Friendly matches in the slot", "type": "toggle", "codes": "friendly", "img": "images/items/switch.png"},
+        {"name": "Friendly match ranks in the slot", "type": "consumable", "codes": "grades",
+         "img": "images/items/switch.png", "max_quantity": 2, "initial_quantity": 0},
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
          "img": "images/items/switch.png", "max_quantity": len(CHALLENGES), "initial_quantity": 0},
         {"name": "Special recruits in the slot", "type": "toggle", "codes": "special",
@@ -362,6 +368,7 @@ function onClear(slot_data)
     if slot_data["goal_chapter"] ~= nil then set_count("goalch", slot_data["goal_chapter"]) end
     local friendly = Tracker:FindObjectForCode("friendly")
     if friendly then friendly.Active = slot_data["friendly_matches"] == 1 end
+    set_count("grades", slot_data["friendly_match_grades"] or 0)
     set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("recruits", slot_data["recruits"] or 0)
     local special = Tracker:FindObjectForCode("special")

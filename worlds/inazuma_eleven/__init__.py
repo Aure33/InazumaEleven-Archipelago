@@ -85,6 +85,8 @@ class InazumaElevenWorld(World):
             "progressive_chapters": self.options.progressive_chapters.value,
             # The PopTracker pack shows the friendly matches only when they are in the slot.
             "friendly_matches": self.options.friendly_matches.value,
+            # Same for their ranks: 0 none, 1 rank A, 2 ranks A and S.
+            "friendly_match_grades": self.options.friendly_match_grades.value if self.options.friendly_matches else 0,
             # The PopTracker pack shows this many challenge tiers (none before the goal chapter 2).
             "challenge_wins": len(locations.included_challenges(self)),
             # Same for the recruit tiers.

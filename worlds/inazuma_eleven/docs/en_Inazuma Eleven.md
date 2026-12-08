@@ -36,6 +36,11 @@ sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, F
 club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
 order. With the goal inazuma_08, Fallen Zeus, who joins the route after the end, is one too.
 
+With **Friendly Match Grades** on top of it, the rank you win with sends checks as well. The rank only depends on the
+goal difference: B for a win by 1 or 2 goals, A by 3 or 4, S by 5 or more. `a` adds one rank A check per team;
+`a_and_s` adds a rank S check too, where nothing needed to go on is ever placed. A rank S sends the rank A check with
+it, and the game keeps your best rank, so a rematch never takes one away.
+
 With the **Challenge Wins** option, winning challenges sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins
 (the option sets how many of these tiers are in). Challenges are the mini-matches against club teams that you meet at
 random while walking around, from chapter 2 on. The game keeps the count in your save, so wins made while the client

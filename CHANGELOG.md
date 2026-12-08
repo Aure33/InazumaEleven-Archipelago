@@ -5,6 +5,13 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+New games only for the new option.
+
+### Added
+- Option **Friendly Match Grades** (off by default, with Friendly Matches): `a` adds a rank A check for each team of
+  Silvia's route (win by 3 goals or more), `a_and_s` also a rank S check (by 5 or more), which never holds a key or a
+  chapter item. The PopTracker pack shows them.
+
 ## 0.11.0 - 2026-12-08
 
 Chapters can now wait for an item. This applies to new games only: games already generated keep working and their

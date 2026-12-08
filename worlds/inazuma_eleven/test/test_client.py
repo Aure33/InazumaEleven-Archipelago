@@ -38,6 +38,16 @@ class TestReading(unittest.TestCase):
         self.assertEqual(set(), done_locations(snapshot(story_flag=1127), {sumo}))  # lost: 1127
         self.assertEqual({sumo}, done_locations(snapshot(story_flag=1130), {sumo}))
 
+    def test_friendly_ranks_follow_the_best_grade(self) -> None:
+        names = ("Friendly Match - Occult", "Friendly Match - Occult (Rank A)", "Friendly Match - Occult (Rank S)")
+        win, rank_a, rank_s = (LOCATION_NAME_TO_ID[name] for name in names)
+        table = bytearray(ram.FRIENDLY_MATCHES_SIZE)
+        # One win, then the rank in the low bits: B, A, S (the values the game writes), and no win at all.
+        for value, expected in ((32 + 4, {win}), (32 + 8, {win, rank_a}), (64 + 12, {win, rank_a, rank_s}),
+                                (32 + 16, {win}), (12, set())):
+            table[2:4] = value.to_bytes(2, "little")
+            self.assertEqual(expected, done_locations(snapshot(friendlies=bytes(table)), {win, rank_a, rank_s}), value)
+
     def test_friendly_matches_follow_the_win_count(self) -> None:
         occult, wild = LOCATION_NAME_TO_ID["Friendly Match - Occult"], LOCATION_NAME_TO_ID["Friendly Match - Wild"]
         table = bytearray(ram.FRIENDLY_MATCHES_SIZE)
