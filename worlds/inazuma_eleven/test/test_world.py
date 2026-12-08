@@ -4,7 +4,7 @@ from BaseClasses import ItemClassification, LocationProgressType
 
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, RECRUITS,
+from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADES, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, MILESTONE_CHAPTERS, RECRUITS,
                          SPECIAL_RECRUITS, STORY_MATCHES, TOP_MATCHES, included_milestones)
 from . import InazumaElevenTestBase
 
@@ -228,6 +228,32 @@ class TestGoalZeus(InazumaElevenTestBase):
         self.assertFalse({data.name for data in CHESTS if data.chapter == 11} & names)
         self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
         self.assertEqual(1, self.world.fill_slot_data()["friendly_matches"])
+
+
+class TestFriendlyRankA(InazumaElevenTestBase):
+    options = {"friendly_matches": True, "friendly_match_grades": "a"}
+
+    def test_one_rank_a_per_team(self) -> None:
+        wins = location_names(self) & set(FRIENDLY_MATCHES)
+        self.assertEqual({f"{name} (Rank A)" for name in wins}, location_names(self) & set(FRIENDLY_GRADES))
+        self.assertEqual(1, self.world.fill_slot_data()["friendly_match_grades"])
+
+
+class TestFriendlyRankS(InazumaElevenTestBase):
+    options = {"friendly_matches": True, "friendly_match_grades": "a_and_s", "progressive_chapters": False}
+
+    def test_nothing_needed_behind_a_rank_s(self) -> None:
+        key = self.world.create_item("Gym key")
+        self.assertTrue(self.world.get_location("Friendly Match - Occult (Rank A)").item_rule(key))
+        self.assertFalse(self.world.get_location("Friendly Match - Occult (Rank S)").item_rule(key))
+
+
+class TestFriendlyRanksNeedFriendlies(InazumaElevenTestBase):
+    options = {"friendly_match_grades": "a_and_s"}
+
+    def test_no_rank_without_friendly_matches(self) -> None:
+        self.assertEqual(set(), location_names(self) & set(FRIENDLY_GRADES))
+        self.assertEqual(0, self.world.fill_slot_data()["friendly_match_grades"])
 
 
 class TestNoFriendliesByDefault(InazumaElevenTestBase):

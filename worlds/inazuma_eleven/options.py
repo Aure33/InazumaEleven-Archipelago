@@ -62,6 +62,20 @@ class FriendlyMatches(Toggle):
     display_name = "Friendly Matches"
 
 
+class FriendlyMatchGrades(Choice):
+    """
+    Only with Friendly Matches. More checks for winning a friendly match well, against each team: rank A is a win by 3
+    goals or more, rank S by 5 goals or more (a rank S sends the rank A check too, and the game keeps your best rank).
+    off: no rank checks. a: rank A. a_and_s: rank A and rank S; nothing needed to go on is placed behind a rank S.
+    """
+
+    display_name = "Friendly Match Grades"
+    option_off = 0
+    option_a = 1
+    option_a_and_s = 2
+    default = 0
+
+
 class ChallengeWins(Range):
     """
     Winning challenges (the mini-matches against club teams met at random while walking around, from chapter 2 on)
@@ -130,6 +144,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     goal_chapter: GoalChapter
     progressive_chapters: ProgressiveChapters
     friendly_matches: FriendlyMatches
+    friendly_match_grades: FriendlyMatchGrades
     challenge_wins: ChallengeWins
     recruits: Recruits
     special_recruits: SpecialRecruits

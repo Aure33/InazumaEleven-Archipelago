@@ -26,6 +26,10 @@ CHALLENGE_ID_BASE = 7_200
 """A challenge tier's location ID is CHALLENGE_ID_BASE + its number of wins."""
 RECRUIT_ID_BASE = 7_300
 """A recruit tier's location ID is RECRUIT_ID_BASE + its number of players."""
+FRIENDLY_A_ID_BASE = 7_400
+"""A friendly match's rank A location ID is FRIENDLY_A_ID_BASE + its games.dat entry."""
+FRIENDLY_S_ID_BASE = 7_500
+"""Same for rank S."""
 
 
 class StoryStep(NamedTuple):
@@ -100,6 +104,19 @@ FRIENDLY_MATCHES: dict[str, FriendlyMatch] = {
     "Friendly Match - Farm": FriendlyMatch(40, 9),
     "Friendly Match - Kirkwood": FriendlyMatch(41, 10),
     "Friendly Match - Fallen Zeus": FriendlyMatch(42, POST_GAME_CHAPTER),
+}
+
+class FriendlyGrade(NamedTuple):
+    entry: int
+    chapter: int
+    letter: str
+
+
+# Option friendly_match_grades (research/decisions.md, C74): rank A = won by 3-4 goals, S = by 5 or more.
+FRIENDLY_GRADE_ID_BASES = {"A": FRIENDLY_A_ID_BASE, "S": FRIENDLY_S_ID_BASE}
+FRIENDLY_GRADES: dict[str, FriendlyGrade] = {
+    f"{name} (Rank {letter})": FriendlyGrade(match.entry, match.chapter, letter)
+    for letter in FRIENDLY_GRADE_ID_BASES for name, match in FRIENDLY_MATCHES.items()
 }
 
 # The governor's Top Matches route after the end of the story (research/decisions.md, C59): node -> its u16 in the
@@ -190,6 +207,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{title: MILESTONE_ID_BASE + number for number, title in STORY_MILESTONES},
     **{name: MATCH_ID_BASE + index for name, (index, _) in STORY_MATCHES.items()},
     **{name: FRIENDLY_ID_BASE + match.entry for name, match in FRIENDLY_MATCHES.items()},
+    **{name: FRIENDLY_GRADE_ID_BASES[grade.letter] + grade.entry for name, grade in FRIENDLY_GRADES.items()},
     **{name: TOP_MATCH_ID_BASE + node for name, node in TOP_MATCHES.items()},
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
     **{name: RECRUIT_ID_BASE + players for name, players in RECRUITS.items()},
@@ -199,6 +217,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES),
                                             "Milestones": {title for _, title in STORY_MILESTONES},
                                             "Friendly Matches": set(FRIENDLY_MATCHES),
+                                            "Friendly Match Grades": set(FRIENDLY_GRADES),
                                             "Top Matches": set(TOP_MATCHES),
                                             "Challenges": set(CHALLENGES),
                                             "Recruits": set(RECRUITS),
@@ -236,6 +255,13 @@ def included_friendlies(world: InazumaElevenWorld) -> dict[str, FriendlyMatch]:
     return {name: match for name, match in FRIENDLY_MATCHES.items() if match.chapter <= world.options.last_chapter()}
 
 
+def included_friendly_grades(world: InazumaElevenWorld) -> dict[str, FriendlyGrade]:
+    """Option friendly_match_grades: the ranks asked for, against the teams that friendly_matches includes."""
+    letters = ("A", "S")[:world.options.friendly_match_grades.value]
+    entries = {match.entry for match in included_friendlies(world).values()}
+    return {name: grade for name, grade in FRIENDLY_GRADES.items() if grade.letter in letters and grade.entry in entries}
+
+
 def included_top_matches(world: InazumaElevenWorld) -> dict[str, int]:
     return TOP_MATCHES if world.options.last_chapter() == POST_GAME_CHAPTER else {}
 
@@ -268,6 +294,7 @@ def closed_while_waiting(world: InazumaElevenWorld) -> list[str]:
     of those moments; Challenges are not checked there; the gym is shut at the start of chapter 3."""
     last_chapter = world.options.last_chapter()
     side = {name: match.chapter for name, match in included_friendlies(world).items()}
+    side |= {name: grade.chapter for name, grade in included_friendly_grades(world).items()}
     side |= dict.fromkeys(included_challenges(world), CHALLENGE_CHAPTER)
     side |= dict.fromkeys(included_recruits(world), RECRUIT_CHAPTER)
     side |= included_special_recruits(world)
@@ -309,6 +336,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     for name, match in included_friendlies(world).items():
         world.get_region(chapter_region(match.chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                       InazumaElevenLocation)
+    for name, grade in included_friendly_grades(world).items():
+        world.get_region(chapter_region(grade.chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
+                                                                      InazumaElevenLocation)
     for name in included_top_matches(world):
         world.get_region(chapter_region(POST_GAME_CHAPTER)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                           InazumaElevenLocation)
@@ -323,7 +353,10 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
                                                                 InazumaElevenLocation)
     world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
+    # A rank S takes skill: it is a bonus, nobody waits for it.
+    closed = [name for name, grade in included_friendly_grades(world).items() if grade.letter == "S"]
     if world.options.progressive_chapters:
-        for name in closed_while_waiting(world):
-            world.get_location(name).item_rule = lambda item: not item.advancement
+        closed += closed_while_waiting(world)
+    for name in closed:
+        world.get_location(name).item_rule = lambda item: not item.advancement
 

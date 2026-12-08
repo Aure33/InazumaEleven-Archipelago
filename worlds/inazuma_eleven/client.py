@@ -20,10 +20,10 @@ from .chapters import reachable_chapter, story_flag_to_write
 from .death import DeathTracker, lose_writes, match_state, points_left, reset_writes
 from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER,
-                        MATCH_ID_BASE, MILESTONE_ID_BASE, RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS,
-                        SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER, TOP_MATCH_ID_BASE, TOP_MATCHES,
-                        story_challenges)
+from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADE_ID_BASES, FRIENDLY_GRADES,
+                        FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER, MATCH_ID_BASE, MILESTONE_ID_BASE,
+                        RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS, SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER,
+                        TOP_MATCH_ID_BASE, TOP_MATCHES, story_challenges)
 from .options import POST_GAME_CHAPTER, DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
@@ -58,6 +58,9 @@ MATCH_FLAGS = {MATCH_ID_BASE + index: step.story_flag for index, step in STORY_M
 MILESTONE_IDS = {MILESTONE_ID_BASE + number: number for number, _ in STORY_MILESTONES}
 FRIENDLY_INDEXES = {FRIENDLY_ID_BASE + match.entry: match.entry - 33 for match in FRIENDLY_MATCHES.values()}
 """Friendly match location -> its u16 in the friendly match table."""
+FRIENDLY_GRADE_INDEXES = {FRIENDLY_GRADE_ID_BASES[grade.letter] + grade.entry: (grade.entry - 33, grade.letter)
+                          for grade in FRIENDLY_GRADES.values()}
+"""Friendly match rank location -> its u16 in the friendly match table, and the rank."""
 TOP_MATCH_INDEXES = {TOP_MATCH_ID_BASE + node: node for node in TOP_MATCHES.values()}
 """Top Match location -> its u16 in the Top Matches table."""
 CHALLENGE_IDS = {CHALLENGE_ID_BASE + wins: wins for wins in CHALLENGES.values()}
@@ -118,6 +121,12 @@ def friendly_won(friendlies: bytes, index: int) -> bool:
     return 2 * index + 2 <= len(friendlies) and int.from_bytes(friendlies[2 * index:2 * index + 2], "little") >> 5 > 0
 
 
+def friendly_ranked(friendlies: bytes, index: int, letter: str) -> bool:
+    """Won with at least this rank: the game keeps the best one in the 5 low bits (ram.FRIENDLY_GRADE_VALUES)."""
+    return (friendly_won(friendlies, index)
+            and ram.FRIENDLY_GRADE_VALUES[letter] <= friendlies[2 * index] & 31 < ram.FRIENDLY_GRADE_END)
+
+
 def recruited(roster: bytes) -> int:
     """Players in the roster table who are not of the story team."""
     return sum(1 for record in range(len(roster) * 8)
@@ -138,6 +147,8 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
             reached = snapshot.milestones >= MILESTONE_IDS[location_id]
         elif location_id in FRIENDLY_INDEXES:
             reached = friendly_won(snapshot.friendlies, FRIENDLY_INDEXES[location_id])
+        elif location_id in FRIENDLY_GRADE_INDEXES:
+            reached = friendly_ranked(snapshot.friendlies, *FRIENDLY_GRADE_INDEXES[location_id])
         elif location_id in TOP_MATCH_INDEXES:
             reached = friendly_won(snapshot.top_matches, TOP_MATCH_INDEXES[location_id])
         elif location_id in CHALLENGE_IDS:

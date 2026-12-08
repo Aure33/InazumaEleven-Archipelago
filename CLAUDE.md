@@ -90,6 +90,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-07 : #117 **option `progressive_chapters`** (activée par défaut) fusionnée, essai réel réussi (C73, D56) : les
   lieux que l'attente peut fermer (amicaux, Défis, recrues, gymnase du ch. 2) ne portent jamais d'objet de progression.
   Publiée dans la **v0.11.0** (2026-12-08).
+- 2026-12-08 : #118 / #123 **option `friendly_match_grades`** (rangs A et S des amicaux, C74, D57), essai réel sur la ROM
+  anglaise ; pas encore publiée. La session d'IE2 utilise le même BizHawk de recherche : fermer le sien **par PID**.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
