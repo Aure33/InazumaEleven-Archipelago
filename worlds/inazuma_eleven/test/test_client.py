@@ -3,8 +3,10 @@ import unittest
 from .. import ram
 from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, club_challenges, done_locations, given_amount, goal_reached,
                       in_game, newly_opened, received_writes, recruited, release_of, technique_writes, tracker_keys)
+from ..experience import EXP_WORDS, exp_word, needs_patch
 from ..items import ITEM_NAME_TO_ID
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
+from ..options import ExpMultiplier
 from ..techniques import TECHNIQUE_ID_BASE
 
 
@@ -18,6 +20,18 @@ def with_chest(number: int) -> bytes:
     chests = bytearray(ram.OPENED_CHESTS_SIZE)
     chests[number // 8] |= 1 << (number % 8)
     return bytes(chests)
+
+
+class TestExperience(unittest.TestCase):
+    def test_every_choice_has_its_instruction(self) -> None:
+        self.assertEqual(set(ExpMultiplier.name_lookup), set(EXP_WORDS))
+
+    def test_only_known_code_is_replaced(self) -> None:
+        self.assertTrue(needs_patch(exp_word(100), 150))
+        self.assertTrue(needs_patch(exp_word(500), 100))  # another seed was played: back to the game's own
+        self.assertFalse(needs_patch(exp_word(150), 150))
+        self.assertFalse(needs_patch(exp_word(100), 100))
+        self.assertFalse(needs_patch(bytes(4), 150))
 
 
 class TestReading(unittest.TestCase):

@@ -61,6 +61,9 @@ FRIENDLY_GRADE_VALUES = {"A": 8, "S": 12}
 FRIENDLY_GRADE_END = 16
 """Rank in the 5 low bits: 4-7 shows B, 8-11 A, 12-15 S on the route screen, anything else nothing (the game writes 4,
 8 or 12)."""
+EXP_GAIN_CODE = (0x07D340, 0x082160)
+"""ARM9 code, same place in the French and English releases (not shifted like the data): the two `mov r5, r2` that take
+the experience gained (research/decisions.md, C75)."""
 TOP_MATCHES = 0x0CB698
 """Same table for the governor's Top Matches route, index = node (research/decisions.md, C59)."""
 TOP_MATCHES_SIZE = 2 * 20

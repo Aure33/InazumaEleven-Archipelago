@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- Option **Experience Multiplier** (`x1` by default, up to `x5`, with `x1_25` and `x1_5`): more experience from matches
+  and challenges, while the client is connected. New games only.
+
 ## 0.12.0 - 2026-12-08
 
 Rank checks for friendly matches. The new option applies to new games only: games already generated keep working.

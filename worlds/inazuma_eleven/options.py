@@ -116,6 +116,24 @@ class SpecialRecruits(Toggle):
     display_name = "Special Recruits"
 
 
+class ExpMultiplier(Choice):
+    """
+    Multiplies the experience your players get from matches and challenges: x1 (the game as it is), x1_25, x1_5, x2,
+    x3, x4 or x5. Parts of a point are lost (x1_25 on 9 points gives 11). The end of match screen may still show the
+    normal amount.
+    """
+
+    display_name = "Experience Multiplier"
+    option_x1 = 100
+    option_x1_25 = 125
+    option_x1_5 = 150
+    option_x2 = 200
+    option_x3 = 300
+    option_x4 = 400
+    option_x5 = 500
+    default = 100
+
+
 class StoryTechniques(Toggle):
     """
     Experimental. The six techniques the story teaches (Axel Blaze's Fire Tornado, Mark Evans' Majin The Hand...) are
@@ -148,6 +166,7 @@ class InazumaElevenOptions(PerGameCommonOptions):
     challenge_wins: ChallengeWins
     recruits: Recruits
     special_recruits: SpecialRecruits
+    exp_multiplier: ExpMultiplier
     story_techniques: StoryTechniques
     death_link: DeathLink
     death_link_penalty: DeathLinkPenalty

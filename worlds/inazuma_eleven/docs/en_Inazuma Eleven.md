@@ -63,6 +63,10 @@ locations:
   10;
 - Erik Eagle, late in chapter 10 or after the end: go to the hospital hall with Bobby Shearer in your party.
 
+With **Experience Multiplier** (`x1_25`, `x1_5`, `x2`, `x3`, `x4` or `x5`; `x1` by default), matches and challenges give
+your players that much more experience, and they level up as usual. It works while the client is connected; parts of a
+point are lost, and the end of match screen may still show the normal amount.
+
 With **DeathLink**, every defeat is a death: a match lost (story, friendly or Top Match, with or without a Game Over)
 or a challenge (mini-match) lost. Running away from a challenge does not count, nor do the defeats the story imposes
 (the first half against Royal Academy or Zeus, the shots you cannot stop). When
