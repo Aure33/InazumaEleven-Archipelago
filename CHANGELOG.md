@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- Goal `inazuma_08`: with Friendly Matches, the other branch of the governor's route (up to Fallen Zeus) is made of
+  checks too, and Friendly Match Grades adds rank checks on both branches. New games only.
+
 ## 0.13.0 - 2026-12-08
 
 An experience multiplier. It applies to new games only: games already generated keep working.

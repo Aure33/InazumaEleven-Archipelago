@@ -23,8 +23,9 @@ from .items import GAME_NAME, ITEM_NAME_TO_ID, PROGRESSIVE_CHAPTER_ID
 from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADE_ID_BASES, FRIENDLY_GRADES,
                         FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER, MATCH_ID_BASE, MILESTONE_ID_BASE,
-                        RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS, SPECIAL_RECRUITS, STORY_MATCHES, STORY_ROSTER,
-                        TOP_MATCH_ID_BASE, TOP_MATCHES, story_challenges)
+                        RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS, SIDE_TOP_MATCHES, SPECIAL_RECRUITS,
+                        STORY_MATCHES, STORY_ROSTER, TOP_GRADE_ID_BASES, TOP_GRADES, TOP_MATCH_ID_BASE, TOP_MATCHES,
+                        story_challenges)
 from .options import POST_GAME_CHAPTER, DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
@@ -62,8 +63,11 @@ FRIENDLY_INDEXES = {FRIENDLY_ID_BASE + match.entry: match.entry - 33 for match i
 FRIENDLY_GRADE_INDEXES = {FRIENDLY_GRADE_ID_BASES[grade.letter] + grade.entry: (grade.entry - 33, grade.letter)
                           for grade in FRIENDLY_GRADES.values()}
 """Friendly match rank location -> its u16 in the friendly match table, and the rank."""
-TOP_MATCH_INDEXES = {TOP_MATCH_ID_BASE + node: node for node in TOP_MATCHES.values()}
+TOP_MATCH_INDEXES = {TOP_MATCH_ID_BASE + node: node for node in (TOP_MATCHES | SIDE_TOP_MATCHES).values()}
 """Top Match location -> its u16 in the Top Matches table."""
+TOP_GRADE_INDEXES = {TOP_GRADE_ID_BASES[grade.letter] + grade.node: (grade.node, grade.letter)
+                     for grade in TOP_GRADES.values()}
+"""Top Match rank location -> its u16 in the Top Matches table, and the rank."""
 CHALLENGE_IDS = {CHALLENGE_ID_BASE + wins: wins for wins in CHALLENGES.values()}
 """Challenge tier location -> challenges won it needs."""
 RECRUIT_IDS = {RECRUIT_ID_BASE + players: players for players in RECRUITS.values()}
@@ -152,6 +156,8 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
             reached = friendly_ranked(snapshot.friendlies, *FRIENDLY_GRADE_INDEXES[location_id])
         elif location_id in TOP_MATCH_INDEXES:
             reached = friendly_won(snapshot.top_matches, TOP_MATCH_INDEXES[location_id])
+        elif location_id in TOP_GRADE_INDEXES:
+            reached = friendly_ranked(snapshot.top_matches, *TOP_GRADE_INDEXES[location_id])
         elif location_id in CHALLENGE_IDS:
             reached = snapshot.challenge_wins >= CHALLENGE_IDS[location_id]
         elif location_id in RECRUIT_IDS:

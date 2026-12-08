@@ -47,9 +47,11 @@ from worlds.inazuma_eleven.locations import (
     MILESTONE_CHAPTERS,
     RECRUIT_CHAPTER,
     RECRUITS,
+    SIDE_TOP_MATCHES,
     SPECIAL_RECRUIT_CHAPTERS,
     SPECIAL_RECRUITS,
     STORY_MATCHES,
+    TOP_GRADES,
     TOP_MATCHES,
 )
 from worlds.inazuma_eleven.options import POST_GAME_CHAPTER
@@ -191,6 +193,13 @@ def story_board() -> Image.Image:
             draw.text((x + 18, y + 196), "Challenges", font=font(15), fill=WHITE)
         if chapter == RECRUIT_CHAPTER:
             draw.text((x + 18, y + 244), "Recruits", font=font(15), fill=WHITE)
+    # The free twelfth card: the governor's route after the end (shown with the goal inazuma_08).
+    x, y = (POST_GAME_CHAPTER % STORY_COLUMNS) * STORY_W, (POST_GAME_CHAPTER // STORY_COLUMNS) * STORY_H
+    draw.rounded_rectangle((x + 6, y + 6, x + STORY_W - 6, y + STORY_H - 6), radius=10, outline=(200, 160, 60),
+                           width=3)
+    draw.text((x + 18, y + 12), "Top Matches", font=font(22), fill=GOLD)
+    for row, label in enumerate(("Other way", "A (to goal)", "A (other)", "S (to goal)", "S (other)")):
+        draw.text((x + 18, y + 52 + row * 48), label, font=font(15), fill=WHITE)
     return image
 
 
@@ -263,6 +272,16 @@ def build() -> None:
                           else f"grades:{1 if FRIENDLY_GRADES[name].letter == 'A' else 2}" if name in FRIENDLY_GRADES
                           else {2: "friendly", 3: f"challenges:{index + 1}", 4: f"recruits:{index + 1}"}.get(row))
                 locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
+    to_goal, other = set(TOP_MATCHES.values()), set(SIDE_TOP_MATCHES.values())
+    rows = [(list(SIDE_TOP_MATCHES), "friendly")]
+    for letter, level in (("A", 1), ("S", 2)):
+        for nodes in (to_goal, other):
+            rows.append(([name for name, grade in TOP_GRADES.items() if grade.letter == letter and grade.node in nodes],
+                         f"grades:{level}"))
+    for row, (names, option) in enumerate(rows):
+        for index, name in enumerate(names):  # the card after the last chapter's: same grid, one cell further
+            locations.append(location(name, POST_GAME_CHAPTER, (), "story",
+                                      story_spot(POST_GAME_CHAPTER + 1, row, index), option))
     for entry in locations:
         mapping[LOCATION_NAME_TO_ID[entry["name"]]] = f"@{entry['name']}/Item"
     assert set(mapping) == set(LOCATION_NAME_TO_ID.values()), "every location of the world must be in the pack"

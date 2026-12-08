@@ -62,6 +62,14 @@ class TestReading(unittest.TestCase):
             table[2:4] = value.to_bytes(2, "little")
             self.assertEqual(expected, done_locations(snapshot(friendlies=bytes(table)), {win, rank_a, rank_s}), value)
 
+    def test_top_match_ranks_follow_the_best_grade(self) -> None:
+        win = LOCATION_NAME_TO_ID["Top Match - Fallen Zeus"]
+        rank_a = LOCATION_NAME_TO_ID["Top Match - Fallen Zeus (Rank A)"]
+        rank_s = LOCATION_NAME_TO_ID["Top Match - Fallen Zeus (Rank S)"]
+        table = bytearray(ram.TOP_MATCHES_SIZE)
+        table[38:40] = (32 + 8).to_bytes(2, "little")  # node 19
+        self.assertEqual({win, rank_a}, done_locations(snapshot(top_matches=bytes(table)), {win, rank_a, rank_s}))
+
     def test_friendly_matches_follow_the_win_count(self) -> None:
         occult, wild = LOCATION_NAME_TO_ID["Friendly Match - Occult"], LOCATION_NAME_TO_ID["Friendly Match - Wild"]
         table = bytearray(ram.FRIENDLY_MATCHES_SIZE)
