@@ -4,7 +4,7 @@ from BaseClasses import ItemClassification, LocationProgressType
 
 from ..items import DOOR_KEYS, ITEM_NAME_TO_ID, TECHNIQUE_ITEMS, classification
 from ..location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
-from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADES, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID,
+from ..locations import (CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADES, FRIENDLY_MATCHES, LOCATION_NAME_TO_ID, SHOP_GOODS,
                          MILESTONE_CHAPTERS, RECRUITS, SIDE_TOP_MATCHES, SPECIAL_RECRUITS, STORY_MATCHES, TOP_GRADES,
                          TOP_MATCHES, included_milestones)
 from . import InazumaElevenTestBase
@@ -365,3 +365,33 @@ class TestSpecialRecruitsBeforeTheGoal(InazumaElevenTestBase):
     def test_only_those_before_chapter_6(self) -> None:
         self.assertEqual({"Paul Peabody became a friend!", "Shaun Staid became a friend!"},
                          location_names(self) & set(SPECIAL_RECRUITS))
+
+
+class TestShopChecks(InazumaElevenTestBase):
+    options = {"shop_checks": 8}
+
+    def test_eight_goods_of_each_of_the_six_shops(self) -> None:
+        names = {location.name for location in self.multiworld.get_locations(self.player)}
+        self.assertEqual(48, len(names & set(SHOP_GOODS)))
+        self.assertIn("School Shop - Buy Milk", names)
+        self.assertEqual(8, self.world.fill_slot_data()["shop_checks"])
+
+    def test_nothing_needed_is_sold(self) -> None:
+        key = self.world.create_item("Gym key")
+        for name in SHOP_GOODS:
+            self.assertFalse(self.multiworld.get_location(name, self.player).item_rule(key), name)
+
+
+class TestShopChecksUpToChapterThree(InazumaElevenTestBase):
+    options = {"shop_checks": 2, "goal_chapter": 3}
+
+    def test_only_shops_open_before_the_goal(self) -> None:
+        shops = {location.name.split(" - ")[0] for location in self.multiworld.get_locations(self.player)
+                 if location.name in SHOP_GOODS}
+        self.assertEqual({"School Shop", "Station Store"}, shops)
+
+
+class TestNoShopChecksByDefault(InazumaElevenTestBase):
+    def test_no_shop_locations(self) -> None:
+        names = {location.name for location in self.multiworld.get_locations(self.player)}
+        self.assertEqual(set(), names & set(SHOP_GOODS))

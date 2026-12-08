@@ -123,6 +123,17 @@ CHEST_TEXTS = {
 }
 
 
+DS_MAIN_RAM = 0x02000000
+"""DS address of offset 0 of Main RAM, to follow a pointer."""
+DS_MAIN_RAM_SIZE = 0x400000
+ITEM_TABLE_POINTER = 0x0E99BC
+"""Address of the table of the items (item.dat as loaded): it moves, this pointer follows it (C80)."""
+ITEM_RECORD_SIZE = 48
+ITEM_NAME_SIZE = 32
+ITEM_PRICE = 36
+"""u16 of a record: its price in a shop."""
+
+
 class Addresses(NamedTuple):
     """The addresses that differ between releases."""
     inventory: int
@@ -150,13 +161,14 @@ class Addresses(NamedTuple):
     challenge_opponent: int
     scene_busy: int
     characters: int
+    item_table_pointer: int
 
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
                    STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS, FRIENDLY_MATCHES, TOP_MATCHES,
                    CHALLENGE_WINS, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
                    FRIENDLY_PENDING, SCENE_MODE, SCENE_STEP, CHALLENGE_LOSSES, CHALLENGE_OPPONENT,
-                   SCENE_BUSY, CHARACTERS)
+                   SCENE_BUSY, CHARACTERS, ITEM_TABLE_POINTER)
 ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""

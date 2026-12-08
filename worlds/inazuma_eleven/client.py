@@ -25,10 +25,11 @@ from .location_data import CHESTS, ITEMS, POINTS, STORY_MILESTONES
 from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_GRADE_ID_BASES, FRIENDLY_GRADES,
                         FRIENDLY_ID_BASE, FRIENDLY_MATCHES, LAST_CHAPTER, MATCH_ID_BASE, MILESTONE_ID_BASE,
                         RECRUIT_ID_BASE, RECRUIT_TO_RECORD, RECRUITS, SIDE_TOP_MATCHES, SPECIAL_RECRUITS,
-                        STORY_MATCHES, STORY_ROSTER, TOP_GRADE_ID_BASES, TOP_GRADES, TOP_MATCH_ID_BASE, TOP_MATCHES,
-                        story_challenges)
+                        SHOP_GOODS, STORY_MATCHES, STORY_ROSTER, TOP_GRADE_ID_BASES, TOP_GRADES, TOP_MATCH_ID_BASE,
+                        TOP_MATCHES, shop_location_id, story_challenges)
 from .options import POST_GAME_CHAPTER, DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
+from .shops import ORIGINAL_NAMES, PRICES, bought, name_field, offer_name
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
@@ -76,6 +77,8 @@ RECRUIT_IDS = {RECRUIT_ID_BASE + players: players for players in RECRUITS.values
 SPECIAL_RECRUIT_RECORDS = {MILESTONE_ID_BASE + number: number - RECRUIT_TO_RECORD
                            for number in SPECIAL_RECRUITS.values()}
 """Special recruit location -> the player's record, his bit in the roster table."""
+SHOP_LOCATIONS = {shop_location_id(good): good for good in SHOP_GOODS.values()}
+"""Shop good location -> the good."""
 STORY_TECHNIQUE_CODES = {technique.code for technique in STORY_TECHNIQUES}
 
 
@@ -149,6 +152,8 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
     past the match, friendly match won, enough challenges won, enough players recruited, special recruit in the team."""
     done: set[int] = set()
     for location_id in location_ids:
+        if location_id in SHOP_LOCATIONS:
+            continue  # nothing in the save says a good was bought: check_shop sees the purchase itself
         if location_id in MILESTONE_IDS:
             reached = snapshot.milestones >= MILESTONE_IDS[location_id]
         elif location_id in FRIENDLY_INDEXES:
@@ -347,7 +352,11 @@ class InazumaElevenClient(BizHawkClient):
                 await self.tell_found_items(ctx, new_checks)
 
             snapshot = await self.take_back_original_items(ctx, snapshot)
+            await self.scout(ctx)
             await self.set_chest_text(ctx, snapshot)
+            if (ctx.slot_data or {}).get("shop_checks"):
+                snapshot = await self.check_shop(ctx, snapshot)
+                await self.set_shop_names(ctx, snapshot)
 
             slot_data = ctx.slot_data or {}
             goal = (slot_data.get("goal_story_flag", 0), slot_data.get("goal_top_match", 0))
@@ -381,14 +390,72 @@ class InazumaElevenClient(BizHawkClient):
                                        [(address, current, ram.MAIN_RAM) for address, current in stale]):
             logger.info(f"Experience from matches and challenges: x{percent / 100:g}.")
 
+    async def scout(self, ctx: BizHawkClientContext) -> None:
+        """Ask once what the chests and shop goods of the slot hold, to name it in the game (no hint is made)."""
+        locations = sorted(location for location in ctx.server_locations
+                           if location - CHEST_ID_BASE in CHEST_CONTENTS or location in SHOP_LOCATIONS)
+        if self.scouted != (ctx.seed_name, ctx.slot) and locations:
+            await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0, "locations": locations}])
+            self.scouted = (ctx.seed_name, ctx.slot)
+
+    def open_goods(self, ctx: BizHawkClientContext, map_code: bytes) -> dict[int, int]:
+        """Item number -> location, for the goods still to check in the shop of this room."""
+        room = map_code[:7].decode()
+        done = ctx.checked_locations | ctx.locations_checked
+        return {good.item: location for location, good in SHOP_LOCATIONS.items()
+                if good.map == room and location in ctx.server_locations and location not in done}
+
+    async def check_shop(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
+        """Send the check of a good bought since the last pass in this room, and take the good back (shops.py)."""
+        before = self.previous
+        if before is None or before.map_code != snapshot.map_code:
+            return snapshot
+        spent = before.points["Motivation Points"] - snapshot.points["Motivation Points"]
+        inventory = bytearray(snapshot.inventory)
+        for item, location in self.open_goods(ctx, snapshot.map_code).items():
+            count = bought(PRICES[item], spent, inventory[item] - before.inventory[item])
+            if not count:
+                continue
+            slot = self.at.inventory + item
+            if not await bizhawk.guarded_write(ctx.bizhawk_ctx,
+                                               [(slot, bytes((inventory[item] - count,)), ram.MAIN_RAM)],
+                                               [(slot, bytes((inventory[item],)), ram.MAIN_RAM)]):
+                continue
+            inventory[item] -= count
+            ctx.locations_checked.add(location)
+            await ctx.check_locations({location})
+            await self.tell_found_items(ctx, {location})
+        return snapshot._replace(inventory=bytes(inventory))
+
+    async def set_shop_names(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
+        """In a shop's room, name each good still to check after what it sends; elsewhere, give back its own name."""
+        table = int.from_bytes((await bizhawk.read(
+            ctx.bizhawk_ctx, [(self.at.item_table_pointer, 4, ram.MAIN_RAM)]))[0], "little") - ram.DS_MAIN_RAM
+        originals = ORIGINAL_NAMES[self.code]
+        if not 0 <= table < ram.DS_MAIN_RAM_SIZE - ram.ITEM_RECORD_SIZE * ram.INVENTORY_SIZE:
+            return
+        records = await bizhawk.read(ctx.bizhawk_ctx, [
+            (table + ram.ITEM_RECORD_SIZE * item, ram.ITEM_RECORD_SIZE, ram.MAIN_RAM) for item in originals])
+        offers = self.open_goods(ctx, snapshot.map_code)
+        writes = []
+        for item, record in zip(originals, records):
+            if int.from_bytes(record[ram.ITEM_PRICE:ram.ITEM_PRICE + 2], "little") != PRICES[item]:
+                return  # not the table we know
+            found = ctx.locations_info.get(offers.get(item, 0))
+            if found is None:
+                name = name_field(originals[item])
+            else:
+                other = None if ctx.slot_concerns_self(found.player) else ctx.player_names[found.player]
+                name = offer_name(ctx.item_names.lookup_in_slot(found.item, found.player), other)
+            if record[:ram.ITEM_NAME_SIZE] != name:
+                writes.append((table + ram.ITEM_RECORD_SIZE * item, name, ram.MAIN_RAM))
+        if writes:
+            await bizhawk.write(ctx.bizhawk_ctx, writes)
+
     async def set_chest_text(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
         """Near a closed chest, the game's reward messages say what the chest really holds (chest_text.py)."""
         chests = {location - CHEST_ID_BASE for location in ctx.server_locations
                   if location - CHEST_ID_BASE in CHEST_CONTENTS}
-        if self.scouted != (ctx.seed_name, ctx.slot) and chests:
-            await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0,
-                                  "locations": sorted(CHEST_ID_BASE + number for number in chests)}])
-            self.scouted = (ctx.seed_name, ctx.slot)
         release = ram.CHEST_TEXTS[self.code]
         characters, pointers = await bizhawk.read(ctx.bizhawk_ctx, [
             (self.at.characters, ram.CHARACTER_SIZE * ram.CHARACTER_COUNT, ram.MAIN_RAM),

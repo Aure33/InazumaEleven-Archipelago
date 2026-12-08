@@ -98,6 +98,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   encore publié ; #133 message des coffres faisable (C76), #132 boutiques à essayer en jeu (C77) ; #134 après la 1.0.
 - 2026-12-08 : #133 **les coffres annoncent leur vrai objet** (C79, D60, `chest_text.py`), essais réels FR et EN, pas
   encore publié.
+- 2026-12-08 : #132 **option `shop_checks`** (articles des 6 boutiques = contrôles, C80, D61, `shops.py`, onglet
+  Shops du pack), six boutiques vues en jeu, essais réels FR (grand magasin) et EN (collège), pas encore publié.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

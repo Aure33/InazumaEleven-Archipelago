@@ -7,7 +7,7 @@ from BaseClasses import Location, LocationProgressType
 from .chapters import GYM_MAPS, waits_after
 from .items import GAME_NAME, InazumaElevenItem
 from .options import POST_GAME_CHAPTER
-from .location_data import CHESTS, RECRUIT_MILESTONES, STORY_MILESTONES, ChestData
+from .location_data import CHESTS, ITEMS, RECRUIT_MILESTONES, SHOPS, STORY_MILESTONES, ChestData
 from .regions import chapter_region
 
 if TYPE_CHECKING:
@@ -34,6 +34,8 @@ TOP_A_ID_BASE = 7_600
 """A Top Match's rank A location ID is TOP_A_ID_BASE + its node."""
 TOP_S_ID_BASE = 7_700
 """Same for rank S."""
+SHOP_ID_BASE = 8_000
+"""A shop good's location ID is SHOP_ID_BASE + 10 * its shop number + its rank, cheapest first."""
 
 
 class StoryStep(NamedTuple):
@@ -226,6 +228,28 @@ SPECIAL_RECRUITS: dict[str, int] = {title: number for number, title in RECRUIT_M
 CHAPTER_START_FLAGS = {1: 1000, 2: 2000, 3: 3000, 4: 4000, 5: 5000, 6: 6000, 7: 7000, 8: 8000, 9: 9000, 10: 10000}
 LAST_CHAPTER = 10
 
+class ShopGood(NamedTuple):
+    shop: int
+    map: str
+    chapter: int
+    rank: int
+    """0 for the cheapest good of its shop: the option shop_checks keeps the ranks below its value."""
+    item: int
+    price: int
+
+
+# Option shop_checks (research/decisions.md, C80): buying a good the first time sends a check.
+_ITEM_BY_NUMBER = {number: name for name, (number, _) in ITEMS.items()}
+SHOP_GOODS: dict[str, ShopGood] = {
+    f"{shop.name} - Buy {_ITEM_BY_NUMBER[item]}": ShopGood(shop.number, shop.map, shop.chapter, rank, item, price)
+    for shop in SHOPS for rank, (item, price, _, _) in enumerate(shop.goods)
+}
+
+
+def shop_location_id(good: ShopGood) -> int:
+    return SHOP_ID_BASE + 10 * good.shop + good.rank
+
+
 MILESTONE_CHAPTERS = {
     # Chapter in which the counter reached each milestone in the research playthrough (113 states, issue #11).
     101: 2, 105: 2, 110: 3, 115: 3, 120: 3, 125: 3, 130: 4, 135: 4, 145: 4, 150: 4, 155: 5, 160: 5, 165: 5, 170: 5,
@@ -244,6 +268,7 @@ LOCATION_NAME_TO_ID: dict[str, int] = {
     **{name: CHALLENGE_ID_BASE + wins for name, wins in CHALLENGES.items()},
     **{name: RECRUIT_ID_BASE + players for name, players in RECRUITS.items()},
     **{name: MILESTONE_ID_BASE + number for name, number in SPECIAL_RECRUITS.items()},
+    **{name: shop_location_id(good) for name, good in SHOP_GOODS.items()},
 }
 
 LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES),
@@ -254,7 +279,8 @@ LOCATION_NAME_GROUPS: dict[str, set[str]] = {"Story Matches": set(STORY_MATCHES)
                                             "Top Match Grades": set(TOP_GRADES),
                                             "Challenges": set(CHALLENGES),
                                             "Recruits": set(RECRUITS),
-                                            "Special Recruits": set(SPECIAL_RECRUITS)}
+                                            "Special Recruits": set(SPECIAL_RECRUITS),
+                                            "Shops": set(SHOP_GOODS)}
 for _data in CHESTS:
     LOCATION_NAME_GROUPS.setdefault(_data.area, set()).add(_data.name)
 
@@ -334,6 +360,12 @@ def included_special_recruits(world: InazumaElevenWorld) -> dict[str, int]:
             if SPECIAL_RECRUIT_CHAPTERS[number] <= world.options.last_chapter()}
 
 
+def included_shop_goods(world: InazumaElevenWorld) -> dict[str, ShopGood]:
+    """Option shop_checks: that many goods of each shop that opens before the goal."""
+    return {name: good for name, good in SHOP_GOODS.items()
+            if good.rank < world.options.shop_checks.value and good.chapter <= world.options.last_chapter()}
+
+
 def closed_while_waiting(world: InazumaElevenWorld) -> list[str]:
     """Locations that a story held by progressive_chapters can close (research/decisions.md, C73): nothing needed to
     go on may be there. The game takes Silvia (friendly matches) and Celia (recruits) away from the club room at some
@@ -397,6 +429,9 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     for name, chapter in included_special_recruits(world).items():
         world.get_region(chapter_region(chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
                                                                 InazumaElevenLocation)
+    for name, good in included_shop_goods(world).items():
+        world.get_region(chapter_region(good.chapter)).add_locations({name: LOCATION_NAME_TO_ID[name]},
+                                                                     InazumaElevenLocation)
     world.get_region(chapter_region(world.options.last_chapter())).add_event(
         GOAL_EVENT, VICTORY, location_type=InazumaElevenLocation, item_type=InazumaElevenItem)
     # A rank S takes skill: it is a bonus, nobody waits for it.
@@ -404,6 +439,7 @@ def create_all_locations(world: InazumaElevenWorld) -> None:
     closed += [name for name, grade in included_top_grades(world).items()
                if grade.letter == "S" or grade.node in SIDE_TOP_MATCHES.values()]
     closed += [name for name in included_top_matches(world) if name in SIDE_TOP_MATCHES]
+    closed += included_shop_goods(world)  # a purchase costs points that have to be earned first
     if world.options.progressive_chapters:
         closed += closed_while_waiting(world)
     for name in closed:

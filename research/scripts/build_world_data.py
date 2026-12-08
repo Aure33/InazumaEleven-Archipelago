@@ -12,6 +12,7 @@ les noms affichés en jeu sont des images).
 from __future__ import annotations
 
 import hashlib
+import struct
 from collections import deque
 from pathlib import Path
 
@@ -65,6 +66,8 @@ MAP_CHAPTERS = {
     # Galerie marchande : entrée gardée par des passants au ch. 5 et au début du ch. 6 (StoryFlag 5010 à 6025), ouverte
     # à 6120 (« Aller au restaurant des arcades ! ») ; les pièces qu'on n'atteint que par elle suivent (C66, issue #90).
     "mr02b09": 6, "mr02b10": 6, "mr02i05": 6, "mr02i06": 6, "mr02i07": 6, "mr02i10": 6,
+    # Confiserie : la pièce est ouverte plus tôt, mais la marchande n'y est qu'à partir du ch. 4 (C80).
+    "mr01i18": 4,
 }
 
 # Deux pièces ont le même nom officiel (« Gym ») : l'extérieur prend le nom de sa zone dans le réseau des
@@ -76,6 +79,29 @@ POINTS = {513: "Motivation Points", 512: "Friendship Points"}  # 0x020CB100 / 0x
 KINDS = {0x00: "points", 0x01: "heal", 0x02: "heal", 0x03: "heal", 0x0B: "document", 0x0C: "key", 0x0E: "formation",
          0x0F: "manual", 0x11: "formation", 0x15: "kit", 0x16: "boots", 0x17: "gloves", 0x18: "bracelet",
          0x19: "pendant"}
+
+
+# Boutiques (C80) : n° de shop.dat -> (carte de la pièce, nom anglais). Le n° est celui de l'instruction 0x4089 du
+# script du vendeur ; « Au manuscrit » (14), ouvert par un script général, est laissé de côté.
+SHOP_ROOMS = {1: ("mr01i01", "School Shop"), 2: ("mr02i02", "Sports Shop"), 3: ("mr02i07", "Big Sports Shop"),
+              5: ("mr02i01", "Shopping Area Store"), 8: ("mr01i18", "Sweet Shop"), 11: ("mr02i13", "Station Store")}
+SHOP_SIZE = 64  # 32 n° d'objet (u16), 0 = fin
+ITEM_RECORD = 48  # item.dat : nom sur 32 octets, prix (u16) à l'octet 36
+SHOP_GOODS = 8  # articles retenus par boutique, les moins chers d'abord (la plus petite liste en a 8)
+SHOP_UNLOCK = 41  # item.dat : 0 = en vente dès le départ, sinon l'article arrive plus tard (collège seulement, C80)
+
+
+def shop_goods(rom: ndspy.rom.NintendoDSRom, rom_en: ndspy.rom.NintendoDSRom, shop: int) -> list[tuple]:
+    """(n° d'objet, prix, nom FR en octets du jeu, nom EN) des articles les moins chers d'une boutique."""
+    ids = struct.unpack_from("<32H", rom.getFileByName("data_iz/logic/fr/shop.dat"), shop * SHOP_SIZE)
+    fr, en = (r.getFileByName(f"data_iz/logic/{lang}/item.dat") for r, lang in ((rom, "fr"), (rom_en, "en")))
+
+    def name(data: bytes, item: int) -> bytes:
+        return bytes(data[item * ITEM_RECORD:item * ITEM_RECORD + 32]).split(b"\0", 1)[0]
+
+    goods = [(item, struct.unpack_from("<H", fr, item * ITEM_RECORD + 36)[0], name(fr, item), name(en, item))
+             for item in ids if item and not fr[item * ITEM_RECORD + SHOP_UNLOCK]]
+    return sorted(goods, key=lambda good: good[1])[:SHOP_GOODS]
 
 
 def sha1_of(path: Path) -> str:
@@ -177,6 +203,12 @@ def build() -> str:
                 f"    ChestData({name!r}, {number}, {map_code!r}, {area!r}, {chapter}, {revisit}, "
                 f"{item_name!r}, {quantity}, {tuple(item_names[k] for k in need)!r}),")
 
+    shop_lines = []
+    for shop, (map_code, title) in SHOP_ROOMS.items():
+        shop_lines.append(f"    ShopData({shop}, {map_code!r}, {title!r}, {place(map_code)[2]}, (")
+        shop_lines += [f"        {good!r}," for good in shop_goods(rom, en, shop)]
+        shop_lines.append("    )),")
+
     titles_en = {number: title for _, number, title in read_milestones(get_en("milestones"))[0]}
     titles = read_milestones(get("milestones"))[0]
     story = [(number, titles_en[number]) for kind, number, _ in titles if kind == 2]
@@ -210,6 +242,17 @@ def build() -> str:
         '    """Key items checked by the locked doors on the way (research/decisions.md, C27)."""',
         "",
         "",
+        "class ShopData(NamedTuple):",
+        "    number: int",
+        '    """Number of the shop in shop.dat."""',
+        "    map: str",
+        "    name: str",
+        "    chapter: int",
+        '    """Story chapter from which its room is open."""',
+        "    goods: tuple[tuple[int, int, bytes, bytes], ...]",
+        '    """(item number, price, French name, English name) of its cheapest goods, names as the game stores them."""',
+        "",
+        "",
         "ITEMS: dict[str, tuple[int, str]] = {",
         '    # name: (item number, which is also its slot in the inventory, kind)',
         *item_lines,
@@ -229,6 +272,10 @@ def build() -> str:
         *[f"    {number}: {dict(sorted(positions[number].items()))!r},"
           for number in sorted(chests) if number in positions],
         "}",
+        "",
+        "SHOPS: tuple[ShopData, ...] = (",
+        *shop_lines,
+        ")",
         "",
         "STORY_MILESTONES: tuple[tuple[int, str], ...] = (",
         '    # (number, title): done when the milestone counter is >= number (research/decisions.md, C43)',

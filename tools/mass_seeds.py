@@ -39,6 +39,7 @@ def ie_yaml(name: str, rng: random.Random) -> str:
             f"  recruits: {rng.randint(0, 10)}\n"
             f"  death_link: {rng.choice(['true', 'false'])}\n"
             f"  special_recruits: {rng.choice(['true', 'false'])}\n"
+            f"  shop_checks: {rng.randint(0, 8)}\n"
             f"  accessibility: {rng.choice(['full', 'minimal'])}\n"
             f"  story_techniques: {rng.choice(['true', 'false'])}\n"
             f"  exp_multiplier: {rng.choice(['x1', 'x1_25', 'x1_5', 'x2', 'x3', 'x4', 'x5'])}\n"
