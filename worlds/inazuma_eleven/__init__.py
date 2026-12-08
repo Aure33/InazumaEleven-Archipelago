@@ -93,6 +93,8 @@ class InazumaElevenWorld(World):
             "recruits": len(locations.included_recruits(self)),
             # The PopTracker pack shows the special recruits only when they are in the slot.
             "special_recruits": self.options.special_recruits.value,
+            # Experience in percent: the client patches the game's gain instruction (experience.py).
+            "exp_multiplier": self.options.exp_multiplier.value,
             # The client takes story techniques back until their item is received (techniques.py).
             "story_techniques": self.options.story_techniques.value,
             # DeathLink: a lost match is a death; a received death loses the match, or else applies the penalty.

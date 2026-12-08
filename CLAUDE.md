@@ -92,6 +92,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   Publiée dans la **v0.11.0** (2026-12-08).
 - 2026-12-08 : #118 / #123 **option `friendly_match_grades`** (rangs A et S des amicaux, C74, D57), essai réel sur la ROM
   anglaise ; publiée dans la **v0.12.0**. La session d'IE2 utilise le même BizHawk de recherche : fermer le sien **par PID**.
+- 2026-12-08 : #126 / #128 **option `exp_multiplier`** (x1 à x5, dont x1,25 et x1,5, C75, D58) : une instruction du jeu
+  changée en mémoire par le client ; pas encore publiée.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
