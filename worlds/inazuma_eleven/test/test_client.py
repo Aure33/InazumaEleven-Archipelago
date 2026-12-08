@@ -1,10 +1,13 @@
+import struct
 import unittest
 
 from .. import ram
 from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, club_challenges, done_locations, given_amount, goal_reached,
                       in_game, newly_opened, received_writes, recruited, release_of, technique_writes, tracker_keys)
+from ..chest_text import WORDS, chest_in_reach, message, player_position
 from ..experience import EXP_WORDS, exp_word, needs_patch
 from ..items import ITEM_NAME_TO_ID
+from ..location_data import CHEST_POSITIONS, CHESTS
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE
 from ..options import ExpMultiplier
 from ..techniques import TECHNIQUE_ID_BASE
@@ -20,6 +23,47 @@ def with_chest(number: int) -> bytes:
     chests = bytearray(ram.OPENED_CHESTS_SIZE)
     chests[number // 8] |= 1 << (number % 8)
     return bytes(chests)
+
+
+def characters(*records: tuple[int, int, int]) -> bytes:
+    """(x, z, number) per character."""
+    table = bytearray(ram.CHARACTER_SIZE * ram.CHARACTER_COUNT)
+    for index, (x, z, number) in enumerate(records):
+        struct.pack_into("<3i", table, index * ram.CHARACTER_SIZE, x, 0, z)
+        struct.pack_into("<H", table, index * ram.CHARACTER_SIZE + ram.CHARACTER_NUMBER, number)
+    return bytes(table)
+
+
+class TestChestText(unittest.TestCase):
+    def test_mark_is_the_first_character_until_the_end(self) -> None:
+        table = characters((5, 6, 1501), (7, 8, ram.MARK_NUMBER))
+        self.assertEqual((5, 6), player_position(table, ended=False))
+        self.assertEqual((7, 8), player_position(table, ended=True))
+
+    def test_the_nearest_closed_chest_of_the_map(self) -> None:
+        chest = CHESTS[0]
+        x, z = CHEST_POSITIONS[chest.number][chest.map]
+        closed = bytes(ram.OPENED_CHESTS_SIZE)
+        wanted = {chest.number}
+        self.assertEqual(chest.number, chest_in_reach(chest.map, (x, z + 3000), closed, 11, wanted))
+        self.assertIsNone(chest_in_reach(chest.map, (x, z + 30_000), closed, 11, wanted))
+        self.assertIsNone(chest_in_reach(chest.map, (x, z), with_chest(chest.number), 11, wanted))
+        self.assertIsNone(chest_in_reach(chest.map, (x, z), closed, chest.chapter - 1, wanted))
+        self.assertIsNone(chest_in_reach("mr99x99", (x, z), closed, 11, wanted))
+
+    def test_the_message_fits_its_room(self) -> None:
+        self.assertEqual(b"Item found:\nGym key!\0", message(WORDS[b"YEEP"], "Gym key", None, 120))
+        self.assertEqual(b"Item found:\nSenzu Bean\nfor Goku!\0", message(WORDS[b"YEEP"], "Senzu Bean", "Goku", 120))
+        self.assertEqual(b"Vous obtenez:\nShield\npour Goku!\0", message(WORDS[b"YEEF"], "Shield", "Goku", 160))
+        long = message(WORDS[b"YEEP"], "A very long item name that goes on and on % é forever " * 3, "Name" * 20, 120)
+        self.assertLessEqual(len(long), 120)
+        self.assertNotIn(b"%", long)
+        self.assertTrue(all(len(line) <= 31 for line in long.rstrip(b"\0").split(b"\n")))
+
+    def test_every_chest_has_a_position_and_every_release_a_message(self) -> None:
+        self.assertEqual([], [data.name for data in CHESTS if data.map not in CHEST_POSITIONS.get(data.number, {})])
+        self.assertEqual(set(ram.RELEASES), set(ram.CHEST_TEXTS))
+        self.assertEqual(set(ram.RELEASES), set(WORDS))
 
 
 class TestExperience(unittest.TestCase):

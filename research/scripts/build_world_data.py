@@ -26,6 +26,7 @@ from extract_rom_data import (
     map_exits,
     read_area_unlocks,
     read_chest_chapters,
+    read_chest_positions,
     read_items,
     read_map_chests,
     read_map_names,
@@ -113,6 +114,7 @@ def build() -> str:
     chests = read_treasure(get("treasure"))
     chest_maps = read_map_chests(rom)
     appears = read_chest_chapters(rom)
+    positions = read_chest_positions(rom)
     exits: dict[str, dict[str, int]] = {}
     for path in _all_names(rom):
         match = MAP_SCRIPTS.fullmatch(path)
@@ -221,6 +223,12 @@ def build() -> str:
         "CHESTS: tuple[ChestData, ...] = (",
         *chest_lines,
         ")",
+        "",
+        "CHEST_POSITIONS: dict[int, dict[str, tuple[int, int]]] = {",
+        "    # chest number: {map: (x, z)}, same frame as the player's position (research/decisions.md, C30, C65)",
+        *[f"    {number}: {dict(sorted(positions[number].items()))!r},"
+          for number in sorted(chests) if number in positions],
+        "}",
         "",
         "STORY_MILESTONES: tuple[tuple[int, str], ...] = (",
         '    # (number, title): done when the milestone counter is >= number (research/decisions.md, C43)',

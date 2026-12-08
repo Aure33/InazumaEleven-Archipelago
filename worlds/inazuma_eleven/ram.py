@@ -98,6 +98,31 @@ SCENE_STEP = 0x0E0950
 title screen (C63)."""
 
 
+CHARACTERS = 0x183988
+"""Characters of the current map: X, Y, Z (s32) at the start of each record (research/decisions.md, C30, C68)."""
+CHARACTER_SIZE = 0xD4
+CHARACTER_COUNT = 16
+CHARACTER_NUMBER = 0x7C
+MARK_NUMBER = 10
+"""u16 of a record: 10 for Mark after the end of the story, when he is no longer record 0 (others may carry 10 before)."""
+
+
+class ChestText(NamedTuple):
+    """The reward messages (research/decisions.md, C76): ARM9 data, whose places differ between releases."""
+    pointers: int
+    """Six pointers in a row: manual, formation card, battle card, motivation points, friendship points, item."""
+    originals: tuple[int, ...]
+    buffer: int
+    """A long Nintendo Wi-Fi Connection error message, reused for our text."""
+    buffer_size: int
+
+
+CHEST_TEXTS = {
+    b"YEEF": ChestText(0x0B46D0, (0x020B2058, 0x020B3240, 0x020B318C, 0x020B2278, 0x020B1F14, 0x020B18DC), 0x0B3F64, 160),
+    b"YEEP": ChestText(0x0B4170, (0x020B1A98, 0x020B2038, 0x020B1E0C, 0x020B1E28, 0x020B1ED8, 0x020B0DA4), 0x0B3AA4, 120),
+}
+
+
 class Addresses(NamedTuple):
     """The addresses that differ between releases."""
     inventory: int
@@ -124,13 +149,14 @@ class Addresses(NamedTuple):
     challenge_losses: int
     challenge_opponent: int
     scene_busy: int
+    characters: int
 
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
                    STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS, FRIENDLY_MATCHES, TOP_MATCHES,
                    CHALLENGE_WINS, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
                    FRIENDLY_PENDING, SCENE_MODE, SCENE_STEP, CHALLENGE_LOSSES, CHALLENGE_OPPONENT,
-                   SCENE_BUSY)
+                   SCENE_BUSY, CHARACTERS)
 ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""
