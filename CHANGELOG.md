@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.13.0 - 2026-12-08
+
+An experience multiplier. It applies to new games only: games already generated keep working.
+
 ### Added
 - Option **Experience Multiplier** (`x1` by default, up to `x5`, with `x1_25` and `x1_5`): more experience from matches
   and challenges, while the client is connected. New games only.
