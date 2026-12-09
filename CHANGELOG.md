@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.15.0 - 2026-12-09
+
+Two new goals on the governor's route. They apply to new games only: games already generated keep working.
+
 ### Added
 - Goal **fallen_zeus** (the governor's other branch, up to Ultra Zeus) and goal **both** (win once Inazuma 08 and Ultra
   Zeus are beaten). New games only.
