@@ -311,7 +311,7 @@ class TestShops(unittest.TestCase):
 
     def test_a_bought_good_is_marked(self) -> None:
         self.assertEqual(b"Milk (bought)".ljust(32, b"\0"), bought_name(b"Milk"))
-        self.assertEqual(b"Crampons de 7 li (bought)".ljust(32, b"\0"), bought_name(b"Crampons de 7 lieues"))
+        self.assertEqual(b"Crampons de 7 (bought)".ljust(32, b"\0"), bought_name(b"Crampons de 7 lieues"))
 
     def test_a_good_is_named_after_its_check(self) -> None:
         self.assertEqual(b"Gym key".ljust(32, b"\0"), offer_name("Gym key", None))
