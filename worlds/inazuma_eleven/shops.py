@@ -10,6 +10,8 @@ from . import ram
 from .chest_text import plain
 from .location_data import SHOPS
 
+LIST_WIDTH = 25
+BOUGHT_MARK = b" (bought)"
 ORIGINAL_NAMES: dict[bytes, dict[int, bytes]] = {
     code: {item: names[index] for shop in SHOPS for item, _, *names in shop.goods}
     for index, code in enumerate((b"YEEF", b"YEEP"))
@@ -26,6 +28,12 @@ def offer_name(item: str, player: str | None) -> bytes:
     """The name a good takes: the item of the check, and its player when it is not for us."""
     text = plain(item) if player is None else f"{plain(item)} ({plain(player)})"
     return name_field(text.encode("ascii"))
+
+
+def bought_name(original: bytes) -> bytes:
+    """The name of a good already bought. Cut so that the mark stays in the 25 characters the list shows (the names
+    of the game have one byte per letter)."""
+    return name_field(original[:LIST_WIDTH - len(BOUGHT_MARK)] + BOUGHT_MARK)
 
 
 def bought(price: int, spent: int, added: int) -> bool:
