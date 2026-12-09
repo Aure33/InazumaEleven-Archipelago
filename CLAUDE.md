@@ -100,8 +100,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   encore publié.
 - 2026-12-08 : #132 **option `shop_checks`** (articles des 6 boutiques = contrôles, C80, D61, `shops.py`, onglet
   Shops du pack), six boutiques vues en jeu, essais réels FR (grand magasin) et EN (collège), pas encore publié.
-- 2026-12-09 : #139 un achat en plusieurs exemplaires n'en reprend qu'un ; #141 « (bought) » sur les articles déjà
-  achetés, vu en jeu avec des objets d'Attack of the Saiyans dans la boutique.
+- 2026-12-09 : #139 un achat en plusieurs exemplaires n'en reprend qu'un ; #143 « (joueur) » sur tout article à acheter, le nôtre compris ;
+  la mention « (bought) » (#141) retirée à la demande de l'utilisateur (#145).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

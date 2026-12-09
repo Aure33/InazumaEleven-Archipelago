@@ -29,7 +29,7 @@ from .locations import (CHALLENGE_ID_BASE, CHALLENGES, CHEST_ID_BASE, FRIENDLY_G
                         TOP_MATCHES, shop_location_id, story_challenges)
 from .options import POST_GAME_CHAPTER, DeathLinkPenalty
 from .rom import PATCH_FILE_ENDING
-from .shops import ORIGINAL_NAMES, PRICES, bought, bought_name, name_field, offer_name
+from .shops import ORIGINAL_NAMES, PRICES, bought, name_field, offer_name
 from .techniques import STORY_TECHNIQUES, TECHNIQUE_ID_BASE
 
 if TYPE_CHECKING:
@@ -398,16 +398,12 @@ class InazumaElevenClient(BizHawkClient):
             await ctx.send_msgs([{"cmd": "LocationScouts", "create_as_hint": 0, "locations": locations}])
             self.scouted = (ctx.seed_name, ctx.slot)
 
-    def room_goods(self, ctx: BizHawkClientContext, map_code: bytes) -> dict[int, int]:
-        """Item number -> location, for the goods that are checks in the shop of this room."""
-        room = map_code[:7].decode()
-        return {good.item: location for location, good in SHOP_LOCATIONS.items()
-                if good.map == room and location in ctx.server_locations}
-
     def open_goods(self, ctx: BizHawkClientContext, map_code: bytes) -> dict[int, int]:
-        """The goods of this room still to check."""
+        """Item number -> location, for the goods still to check in the shop of this room."""
+        room = map_code[:7].decode()
         done = ctx.checked_locations | ctx.locations_checked
-        return {item: location for item, location in self.room_goods(ctx, map_code).items() if location not in done}
+        return {good.item: location for location, good in SHOP_LOCATIONS.items()
+                if good.map == room and location in ctx.server_locations and location not in done}
 
     async def check_shop(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
         """Send the check of a good bought since the last pass in this room, and take one copy back (shops.py)."""
@@ -431,8 +427,7 @@ class InazumaElevenClient(BizHawkClient):
         return snapshot._replace(inventory=bytes(inventory))
 
     async def set_shop_names(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> None:
-        """In a shop's room, name each good still to check after what it sends and mark those already bought;
-        elsewhere, give back its own name."""
+        """In a shop's room, name each good still to check after what it sends; elsewhere, give back its own name."""
         table = int.from_bytes((await bizhawk.read(
             ctx.bizhawk_ctx, [(self.at.item_table_pointer, 4, ram.MAIN_RAM)]))[0], "little") - ram.DS_MAIN_RAM
         originals = ORIGINAL_NAMES[self.code]
@@ -440,15 +435,13 @@ class InazumaElevenClient(BizHawkClient):
             return
         records = await bizhawk.read(ctx.bizhawk_ctx, [
             (table + ram.ITEM_RECORD_SIZE * item, ram.ITEM_RECORD_SIZE, ram.MAIN_RAM) for item in originals])
-        goods, offers = self.room_goods(ctx, snapshot.map_code), self.open_goods(ctx, snapshot.map_code)
+        offers = self.open_goods(ctx, snapshot.map_code)
         writes = []
         for item, record in zip(originals, records):
             if int.from_bytes(record[ram.ITEM_PRICE:ram.ITEM_PRICE + 2], "little") != PRICES[item]:
                 return  # not the table we know
             found = ctx.locations_info.get(offers.get(item, 0))
-            if item in goods and item not in offers:
-                name = bought_name(originals[item])
-            elif found is None:
+            if found is None:
                 name = name_field(originals[item])
             else:
                 name = offer_name(ctx.item_names.lookup_in_slot(found.item, found.player),

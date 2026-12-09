@@ -71,8 +71,8 @@ With **Shop Checks** (1 to 8; 0 by default), the cheapest goods of six shops are
 shops, the two stores and the sweet shop (from chapter 4). While you are in the shop, each of those goods is named after
 the item it holds and the player it is for (you included); the description under the list is still the original good's.
 Buy it once to send the check (you pay the usual price and do not keep that copy; if you buy several at once, you keep
-the others); after that it is sold as usual, with "(bought)" after its name. Buy while the client is connected. Nothing
-needed to go on is ever sold.
+the others); after that it is sold as usual, under its own name. Buy while the client is connected. Nothing needed to go
+on is ever sold.
 
 When you open a chest, the game says what it really holds, and for whom when the item is another player's. This is
 done by the client: the chest has to be opened while it is connected.
