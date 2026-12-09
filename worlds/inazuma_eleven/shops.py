@@ -24,10 +24,10 @@ def name_field(name: bytes) -> bytes:
     return name[:ram.ITEM_NAME_SIZE - 1].ljust(ram.ITEM_NAME_SIZE, b"\0")
 
 
-def offer_name(item: str, player: str | None) -> bytes:
-    """The name a good takes: the item of the check, and its player when it is not for us."""
-    text = plain(item) if player is None else f"{plain(item)} ({plain(player)})"
-    return name_field(text.encode("ascii"))
+def offer_name(item: str, player: str) -> bytes:
+    """The name a good takes: the item of the check and its player, ours too, so that an item of this game does not
+    read like a normal good."""
+    return name_field(f"{plain(item)} ({plain(player)})".encode("ascii"))
 
 
 def bought_name(original: bytes) -> bytes:
