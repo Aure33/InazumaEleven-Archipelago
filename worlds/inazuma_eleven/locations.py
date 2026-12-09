@@ -6,7 +6,7 @@ from BaseClasses import Location, LocationProgressType
 
 from .chapters import GYM_MAPS, waits_after
 from .items import GAME_NAME, InazumaElevenItem
-from .options import POST_GAME_CHAPTER
+from .options import POST_GAME_CHAPTER, Goal
 from .location_data import CHESTS, ITEMS, RECRUIT_MILESTONES, SHOPS, STORY_MILESTONES, ChestData
 from .regions import chapter_region
 
@@ -139,6 +139,7 @@ TOP_MATCHES: dict[str, int] = {
     "Top Match - Inazuma Town": 8,
 }
 INAZUMA_08_NODE = 9
+FALLEN_ZEUS_NODE = 19
 
 # The other branch, which ends with Fallen Zeus: not on the way to the goal, so only with friendly_matches, and nothing
 # needed is ever placed there. The Windies need a team of Earth players only, The Fires of Wood players only.
@@ -321,12 +322,28 @@ def included_friendly_grades(world: InazumaElevenWorld) -> dict[str, FriendlyGra
     return {name: grade for name, grade in FRIENDLY_GRADES.items() if grade.letter in letters and grade.entry in entries}
 
 
+def goal_top_nodes(world: InazumaElevenWorld) -> list[int]:
+    """The Top Match nodes to win for the goal: Inazuma 08 (main branch), Fallen Zeus (other branch) or both. Empty
+    when the goal is not on the governor's route."""
+    goal = world.options.goal
+    if goal == Goal.option_inazuma_08:
+        return [INAZUMA_08_NODE]
+    if goal == Goal.option_fallen_zeus:
+        return [FALLEN_ZEUS_NODE]
+    if goal == Goal.option_both:
+        return [INAZUMA_08_NODE, FALLEN_ZEUS_NODE]
+    return []
+
+
 def included_top_matches(world: InazumaElevenWorld) -> dict[str, int]:
-    """The governor's route exists only after the story, so only with the goal inazuma_08: the branch to the goal, and
-    with friendly_matches the other one too."""
-    if world.options.last_chapter() != POST_GAME_CHAPTER:
+    """The governor's route exists only after the story: the branch(es) to the goal, and with friendly_matches the
+    other one too."""
+    nodes = goal_top_nodes(world)
+    if not nodes:
         return {}
-    return TOP_MATCHES | SIDE_TOP_MATCHES if world.options.friendly_matches else dict(TOP_MATCHES)
+    if world.options.friendly_matches or len(nodes) == 2:
+        return TOP_MATCHES | SIDE_TOP_MATCHES
+    return dict(TOP_MATCHES if nodes == [INAZUMA_08_NODE] else SIDE_TOP_MATCHES)
 
 
 def included_top_grades(world: InazumaElevenWorld) -> dict[str, TopGrade]:

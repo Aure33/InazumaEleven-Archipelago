@@ -306,8 +306,29 @@ class TestGoalInazuma08(InazumaElevenTestBase):
     def test_goal_is_a_win_against_inazuma_08(self) -> None:
         slot_data = self.world.fill_slot_data()
         self.assertEqual(9, slot_data["goal_top_match"])
+        self.assertEqual([9], slot_data["goal_top_matches"])
         self.assertEqual(11, slot_data["goal_chapter"])
         self.assertEqual(0, self.world.fill_slot_data()["goal_story_flag"])
+
+
+class TestGoalFallenZeus(InazumaElevenTestBase):
+    options = {"goal": "fallen_zeus"}
+
+    def test_only_the_other_branch(self) -> None:
+        names = location_names(self)
+        self.assertTrue(set(SIDE_TOP_MATCHES) <= names)
+        self.assertFalse(set(TOP_MATCHES) & names)
+        self.assertEqual([19], self.world.fill_slot_data()["goal_top_matches"])
+        self.assertEqual(11, self.world.fill_slot_data()["goal_chapter"])
+
+
+class TestGoalBoth(InazumaElevenTestBase):
+    options = {"goal": "both"}
+
+    def test_both_branches_without_friendly_matches(self) -> None:
+        names = location_names(self)
+        self.assertTrue(set(SIDE_TOP_MATCHES) | set(TOP_MATCHES) <= names)
+        self.assertEqual([9, 19], self.world.fill_slot_data()["goal_top_matches"])
 
 
 class TestChallengeWins(InazumaElevenTestBase):

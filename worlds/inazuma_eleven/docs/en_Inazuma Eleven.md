@@ -16,6 +16,9 @@ goal inazuma_08. The **Goal** option sets where the game ends:
   to him in his office, on the 2nd floor of the main building). The eight teams before it are locations; The Woods
   must be beaten with a team of Air players only and The Mountains with Fire players only, so recruit enough players
   of those elements first;
+- **fallen_zeus**: the same route's other branch, ending with Ultra Zeus (Fallen Zeus in English). The Windies must be
+  beaten with a team of Earth players only and The Fires with Wood players only;
+- **both**: both branches; the game is won once Inazuma 08 and Ultra Zeus are beaten (all four elements are needed);
 - **chapter**: the end of the chapter chosen in **Goal Chapter** (10, the default, is the whole story).
 
 Only the locations you can do before the goal are included.
@@ -34,15 +37,15 @@ locations, and the gym chests of chapter 2 hold other items (except those that n
 With the **Friendly Matches** option, winning a friendly match against each team of Silvia's first competition route
 sends a check too: Occult, Wild, Brainwashing, Otaku, Royal Academy, Shuriken, Farm and Kirkwood. Talk to Silvia in the
 club room: from chapter 3 on, each team the story has beaten joins her route, and the teams of a branch are played in
-order. With the goal inazuma_08, Fallen Zeus, who joins the route after the end, is one too.
+order. With the post-game goals, Fallen Zeus, who joins the route after the end, is one too.
 
 With **Friendly Match Grades** on top of it, the rank you win with sends checks as well. The rank only depends on the
 goal difference: B for a win by 1 or 2 goals, A by 3 or 4, S by 5 or more. `a` adds one rank A check per team;
 `a_and_s` adds a rank S check too, where nothing needed to go on is ever placed. A rank S sends the rank A check with
 it, and the game keeps your best rank, so a rematch never takes one away.
 
-With the goal **inazuma_08**, the matches of the governor's route are checks as well (the branch that leads to Inazuma
-08). Friendly Matches adds the other branch, which ends with Fallen Zeus, and Friendly Match Grades adds ranks on both
+With the goals **inazuma_08**, **fallen_zeus** and **both**, the matches of the governor's route are checks as well (the
+branch(es) that lead to the goal). Friendly Matches adds the other branch, and Friendly Match Grades adds ranks on both
 (none on Inazuma 08 itself). Nothing needed to go on is placed on the other branch.
 
 With the **Challenge Wins** option, winning challenges sends checks at 1, 3, 5, 10, 15, 20, 25, 30, 40 and 50 wins

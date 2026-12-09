@@ -281,16 +281,17 @@ def build() -> None:
         for row, names in enumerate(rows):
             for index, name in enumerate(names):
                 # A challenge or recruit tier shows when slot_data includes at least that many tiers.
-                option = ("special" if name in SPECIAL_RECRUITS
+                option = ("topmain" if name in TOP_MATCHES
+                          else "special" if name in SPECIAL_RECRUITS
                           else f"grades:{1 if FRIENDLY_GRADES[name].letter == 'A' else 2}" if name in FRIENDLY_GRADES
                           else {2: "friendly", 3: f"challenges:{index + 1}", 4: f"recruits:{index + 1}"}.get(row))
                 locations.append(location(name, chapter, (), "story", story_spot(chapter, row, index), option))
     to_goal, other = set(TOP_MATCHES.values()), set(SIDE_TOP_MATCHES.values())
-    rows = [(list(SIDE_TOP_MATCHES), "friendly")]
+    rows = [(list(SIDE_TOP_MATCHES), "topside")]
     for letter, level in (("A", 1), ("S", 2)):
-        for nodes in (to_goal, other):
+        for nodes, branch in ((to_goal, "topmain"), (other, "topside")):
             rows.append(([name for name, grade in TOP_GRADES.items() if grade.letter == letter and grade.node in nodes],
-                         f"grades:{level}"))
+                         f"grades:{level},{branch}"))
     for row, (names, option) in enumerate(rows):
         for index, name in enumerate(names):  # the card after the last chapter's: same grid, one cell further
             locations.append(location(name, POST_GAME_CHAPTER, (), "story",
@@ -326,6 +327,10 @@ def build() -> None:
         {"name": "Goal chapter", "type": "consumable", "codes": "goalch", "img": "images/items/switch.png",
          "max_quantity": POST_GAME_CHAPTER, "initial_quantity": LAST_CHAPTER},
         {"name": "Friendly matches in the slot", "type": "toggle", "codes": "friendly", "img": "images/items/switch.png"},
+        {"name": "Top Matches: Inazuma 08 branch in the slot", "type": "toggle", "codes": "topmain",
+         "img": "images/items/switch.png"},
+        {"name": "Top Matches: Fallen Zeus branch in the slot", "type": "toggle", "codes": "topside",
+         "img": "images/items/switch.png"},
         {"name": "Friendly match ranks in the slot", "type": "consumable", "codes": "grades",
          "img": "images/items/switch.png", "max_quantity": 2, "initial_quantity": 0},
         {"name": "Challenge tiers in the slot", "type": "consumable", "codes": "challenges",
@@ -410,6 +415,13 @@ function onClear(slot_data)
     if slot_data["goal_chapter"] ~= nil then set_count("goalch", slot_data["goal_chapter"]) end
     local friendly = Tracker:FindObjectForCode("friendly")
     if friendly then friendly.Active = slot_data["friendly_matches"] == 1 end
+    -- The governor's route: each branch is in the slot when it leads to the goal, or with friendly matches.
+    local goal_nodes = {}
+    for _, node in pairs(slot_data["goal_top_matches"] or {}) do goal_nodes[node] = true end
+    local main = Tracker:FindObjectForCode("topmain")
+    if main then main.Active = slot_data["friendly_matches"] == 1 or goal_nodes[9] == true end
+    local side = Tracker:FindObjectForCode("topside")
+    if side then side.Active = slot_data["friendly_matches"] == 1 or goal_nodes[19] == true end
     set_count("grades", slot_data["friendly_match_grades"] or 0)
     set_count("challenges", slot_data["challenge_wins"] or 0)
     set_count("recruits", slot_data["recruits"] or 0)
