@@ -105,6 +105,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-09 : #120 **DeathLink : l'octet pris pour la phase du match était la forme de l'équipe adverse** (C81, D62) :
   défaites par 1–2 buts sans mort, mort envoyée en plein match, mort reçue qui prenait des points ; corrigé
   (`0x020CB131` / `0x020CACBD`), essais réels FR et EN.
+- 2026-12-09 : **v0.14.0 publiée** (boutiques, vrai objet dans les coffres, parcours du gouverneur, correction DeathLink). Fin Ultra Zeus / les deux (#134) à faire avant la 1.0.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
