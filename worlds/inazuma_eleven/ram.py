@@ -74,9 +74,11 @@ CHALLENGE_LOSSES = CHALLENGE_WINS + 4
 """u32, saved: challenges lost. Running away is counted apart (C61)."""
 CHALLENGE_OPPONENT = 0x0CB11C
 """u16, games.dat entry of the last challenge (C61)."""
-MATCH_PHASE = 0x0CB159
-"""u8: 0 outside a match, 1 during a match or a challenge (its kick-off screen included), 2 on the final result screen
-(research/decisions.md, C63)."""
+MATCH_ON = 0x0CB131
+"""u8: 1 from the kick-off screen of a match or a challenge until its last screen is closed, 0 outside (C81)."""
+MATCH_OVER = 0x0CACBD
+"""u8: 1 once the match or challenge is over (final screens); it stays after, until the next one (C81). The byte at
+0x0CB159, used up to 0.13.0, is the form of the opposing team (it follows the goal difference)."""
 MATCH_GOALS = 0x0CACC6
 """2 u8, goals scored by us and by them: the score the match result is decided on (C63)."""
 SCORE_SHOWN = 0x0FA68C
@@ -149,7 +151,8 @@ class Addresses(NamedTuple):
     friendly_matches: int
     top_matches: int
     challenge_wins: int
-    match_phase: int
+    match_on: int
+    match_over: int
     match_goals: int
     score_shown: int
     score_shown_copy: int
@@ -166,7 +169,7 @@ class Addresses(NamedTuple):
 
 FRENCH = Addresses(INVENTORY, MOTIVATION_POINTS, FRIENDSHIP_POINTS, ROSTER, OPENED_CHESTS, RECEIVED_ITEMS_COUNTER,
                    STORY_FLAG, MILESTONE_COUNTER, CURRENT_MAP, PLAYER_RECORDS, FRIENDLY_MATCHES, TOP_MATCHES,
-                   CHALLENGE_WINS, MATCH_PHASE, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
+                   CHALLENGE_WINS, MATCH_ON, MATCH_OVER, MATCH_GOALS, SCORE_SHOWN, SCORE_SHOWN_COPY, MATCH_TIME,
                    FRIENDLY_PENDING, SCENE_MODE, SCENE_STEP, CHALLENGE_LOSSES, CHALLENGE_OPPONENT,
                    SCENE_BUSY, CHARACTERS, ITEM_TABLE_POINTER)
 ENGLISH_SHIFT = -0x560

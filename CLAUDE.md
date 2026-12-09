@@ -102,6 +102,9 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   Shops du pack), six boutiques vues en jeu, essais réels FR (grand magasin) et EN (collège), pas encore publié.
 - 2026-12-09 : #139 un achat en plusieurs exemplaires n'en reprend qu'un ; #143 « (joueur) » sur tout article à acheter, le nôtre compris ;
   la mention « (bought) » (#141) retirée à la demande de l'utilisateur (#145).
+- 2026-12-09 : #120 **DeathLink : l'octet pris pour la phase du match était la forme de l'équipe adverse** (C81, D62) :
+  défaites par 1–2 buts sans mort, mort envoyée en plein match, mort reçue qui prenait des points ; corrigé
+  (`0x020CB131` / `0x020CACBD`), essais réels FR et EN.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
