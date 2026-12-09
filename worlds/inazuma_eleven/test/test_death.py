@@ -12,6 +12,13 @@ def state(**changes) -> MatchState:
 
 
 class TestSendDeath(unittest.TestCase):
+    def test_an_end_flag_left_by_the_last_match_sends_nothing(self) -> None:
+        tracker = DeathTracker()
+        tracker.in_game(state())
+        self.assertEqual((False, None), tracker.in_game(state(phase=RESULT, their_goals=1)))  # never seen playing
+        tracker.in_game(state(phase=PLAYING))
+        self.assertTrue(tracker.in_game(state(phase=RESULT, their_goals=1))[0])
+
     def test_match_lost_sends_once(self) -> None:
         tracker = DeathTracker()
         self.assertEqual((False, None), tracker.in_game(state(phase=PLAYING)))
@@ -147,9 +154,13 @@ class TestWrites(unittest.TestCase):
         self.assertEqual([(0x0E0924 - 0x560, bytes([1, 0, 0, 0])), (0x0E0950 - 0x560, bytes([5, 0, 0, 0]))],
                          reset_writes(ram.ENGLISH))
 
+    def test_where_the_player_is(self) -> None:
+        for on, over, phase in ((0, 0, OUTSIDE), (0, 1, OUTSIDE), (1, 0, PLAYING), (1, 1, RESULT)):
+            self.assertEqual(phase, match_state(bytes((on,)), bytes((over,)), b"\0\0", bytes(4), bytes(4)).phase)
+
     def test_match_state(self) -> None:
-        read = match_state(b"\x02", b"\x00\x03", b"\x22\x00\x00\x00", b"\x10\x00\x00\x00", b"mr01i11\0", 10135)
+        read = match_state(b"\x01", b"\x01", b"\x00\x03", b"\x22\x00\x00\x00", b"\x10\x00\x00\x00", b"mr01i11\0", 10135)
         self.assertEqual(MatchState(RESULT, 0, 3, 34, 0, 16, b"mr01i11\0", 10135), read)
         for scene, running in ((bytes(8), False), (b"\x01\0\0\0\x02\0\0\0", True), (bytes(4) + b"\x01\0\0\0", True)):
-            read = match_state(b"\x00", b"\0\0", bytes(4), bytes(4), scene=scene)
+            read = match_state(b"\x00", b"\x01", b"\0\0", bytes(4), bytes(4), scene=scene)
             self.assertEqual(running, read.scene_running)

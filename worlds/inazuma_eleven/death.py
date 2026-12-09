@@ -1,4 +1,4 @@
-"""DeathLink (options death_link and death_link_penalty, research/decisions.md, C63, D44, D52 and D54).
+"""DeathLink (options death_link and death_link_penalty, research/decisions.md, C63, D44, D52, D54 and D62).
 
 A death is a defeat: a match lost (final result screen, fewer goals than them) or a challenge (mini-match) lost (the
 game's counter of challenges lost goes up), whether a Game Over follows or not. Running away from a challenge is
@@ -25,7 +25,7 @@ from typing import NamedTuple
 from . import ram
 
 OUTSIDE, PLAYING, RESULT = 0, 1, 2
-"""Values of ram.MATCH_PHASE."""
+"""Where the player is, from ram.MATCH_ON and ram.MATCH_OVER (match_state)."""
 END_OF_HALF = 54_000
 """Clock written to end the half being played: the longest half is 30 min (54 000 in 1/30 s); a shorter half or a
 challenge ends too, as soon as the clock is past its end."""
@@ -70,10 +70,11 @@ class MatchState(NamedTuple):
     """An event scene is running (ram.SCENE_BUSY or ram.SCENE_STEP)."""
 
 
-def match_state(phase: bytes, goals: bytes, pending: bytes, clock: bytes, map_code: bytes = b"",
+def match_state(on: bytes, over: bytes, goals: bytes, pending: bytes, clock: bytes, map_code: bytes = b"",
                 story_flag: int = 0, challenge_losses: bytes = b"", opponent: bytes = b"",
                 scene: bytes = b"") -> MatchState:
-    return MatchState(phase[0], goals[0], goals[1], int.from_bytes(pending[:2], "little"),
+    phase = OUTSIDE if not on[0] else RESULT if over[0] else PLAYING
+    return MatchState(phase, goals[0], goals[1], int.from_bytes(pending[:2], "little"),
                       int.from_bytes(pending[2:4], "little"), int.from_bytes(clock[:4], "little"), map_code,
                       story_flag, int.from_bytes(challenge_losses, "little"), int.from_bytes(opponent, "little"),
                       any(scene))
@@ -117,7 +118,8 @@ class DeathTracker:
             self.fought = state.story_flag, state.opponent
         story_flag, opponent = self.fought or (state.story_flag, state.opponent)
         challenge_lost = self.challenge_losses is not None and state.challenge_losses == self.challenge_losses + 1
-        match_lost = state.phase == RESULT and state.our_goals < state.their_goals
+        # Only right after the match was seen being played: MATCH_OVER may still be set when the next one starts.
+        match_lost = state.phase == RESULT and self.playing and state.our_goals < state.their_goals
         self.challenge_losses = state.challenge_losses
         send = False
         if challenge_lost or match_lost:

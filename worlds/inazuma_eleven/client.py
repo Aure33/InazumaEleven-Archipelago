@@ -504,12 +504,12 @@ class InazumaElevenClient(BizHawkClient):
             outside = "20% of your points" if points_penalty else "and go back to your last save"
             logger.info(f"DeathLink: you lose the match being played, or else {outside}.")
         at = self.at
-        phase, goals, pending, clock, losses, opponent, busy, step = await bizhawk.read(ctx.bizhawk_ctx, [
-            (at.match_phase, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM),
+        on, over, goals, pending, clock, losses, opponent, busy, step = await bizhawk.read(ctx.bizhawk_ctx, [
+            (at.match_on, 1, ram.MAIN_RAM), (at.match_over, 1, ram.MAIN_RAM), (at.match_goals, 2, ram.MAIN_RAM),
             (at.friendly_pending, 4, ram.MAIN_RAM), (at.match_time, 4, ram.MAIN_RAM),
             (at.challenge_losses, 4, ram.MAIN_RAM), (at.challenge_opponent, 2, ram.MAIN_RAM),
             (at.scene_busy, 4, ram.MAIN_RAM), (at.scene_step, 4, ram.MAIN_RAM)])
-        state = match_state(phase, goals, pending, clock, snapshot.map_code, snapshot.story_flag, losses, opponent,
+        state = match_state(on, over, goals, pending, clock, snapshot.map_code, snapshot.story_flag, losses, opponent,
                             busy + step)
         send, action = self.death.in_game(state, points_penalty)
         if send:
@@ -519,7 +519,8 @@ class InazumaElevenClient(BizHawkClient):
         if action == "points":
             return await self.take_points(ctx, snapshot)
         writes = lose_writes(at, state) if action == "lose" else reset_writes(at)
-        guards = [(at.current_map, snapshot.map_code, ram.MAIN_RAM), (at.match_phase, phase, ram.MAIN_RAM)]
+        guards = [(at.current_map, snapshot.map_code, ram.MAIN_RAM), (at.match_on, on, ram.MAIN_RAM),
+                  (at.match_over, over, ram.MAIN_RAM)]
         if action == "reset":  # a scene may have started since the reading
             guards += [(at.scene_busy, busy, ram.MAIN_RAM), (at.scene_step, step, ram.MAIN_RAM)]
         if await bizhawk.guarded_write(ctx.bizhawk_ctx, [(address, data, ram.MAIN_RAM) for address, data in writes],

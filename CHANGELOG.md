@@ -5,6 +5,12 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Fixed
+- **DeathLink**: the client misread the match state (it followed the opposing team's form, which depends on the goal
+  difference). A match lost by one or two goals sent no death; a match 3 goals behind sent one before it was over; a
+  death received while leading by 3 goals took points instead of losing the match. All fixed; replace the apworld, games
+  already generated keep working.
+
 ### Added
 - Option **Shop Checks** (0 by default, up to 8 goods per shop): the first purchase of a good in one of the six shops
   sends a check, and the shop shows what you will get. New games only; new Shops tab in the PopTracker pack.
