@@ -13,7 +13,7 @@ from ..items import ITEM_NAME_TO_ID
 from ..location_data import CHEST_POSITIONS, CHESTS
 from ..locations import CHEST_ID_BASE, LOCATION_NAME_TO_ID, MILESTONE_ID_BASE, SHOP_GOODS, shop_location_id
 from ..options import ExpMultiplier
-from ..shops import ORIGINAL_NAMES, PRICES, bought, offer_name
+from ..shops import ORIGINAL_NAMES, PRICES, bought, bought_name, offer_name
 from ..techniques import TECHNIQUE_ID_BASE
 
 
@@ -308,6 +308,10 @@ class TestShops(unittest.TestCase):
         self.assertEqual(4, result.inventory[good.item])
         self.assertEqual(bytes((4,)), write.call_args.args[1][0][1])
         ctx.check_locations.assert_awaited_once_with({location})
+
+    def test_a_bought_good_is_marked(self) -> None:
+        self.assertEqual(b"Milk (bought)".ljust(32, b"\0"), bought_name(b"Milk"))
+        self.assertEqual(b"Crampons de 7 (bought)".ljust(32, b"\0"), bought_name(b"Crampons de 7 lieues"))
 
     def test_a_good_is_named_after_its_check(self) -> None:
         self.assertEqual(b"Gym key".ljust(32, b"\0"), offer_name("Gym key", None))
