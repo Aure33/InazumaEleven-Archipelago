@@ -2,7 +2,7 @@
 
 A shop draws its list from the table of the items, which is always in memory: while Mark is in a shop's room, the client
 writes there, in place of the name of each good still to check, what buying it will send. A purchase is a good added to
-the bag while Motivation Points are spent; the client takes the good back and sends the check.
+the bag while Motivation Points are spent; the client takes one copy back (the others stay) and sends the check.
 """
 from __future__ import annotations
 
@@ -28,8 +28,6 @@ def offer_name(item: str, player: str | None) -> bytes:
     return name_field(text.encode("ascii"))
 
 
-def bought(price: int, spent: int, added: int) -> int:
-    """How many of a good were bought between two readings, from the points spent and the quantity added."""
-    if price <= 0 or spent < price or added <= 0:
-        return 0
-    return min(added, spent // price)
+def bought(price: int, spent: int, added: int) -> bool:
+    """Whether a good was bought between two readings, from the points spent and the quantity added."""
+    return 0 < price <= spent and added > 0
