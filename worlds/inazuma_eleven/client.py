@@ -406,22 +406,21 @@ class InazumaElevenClient(BizHawkClient):
                 if good.map == room and location in ctx.server_locations and location not in done}
 
     async def check_shop(self, ctx: BizHawkClientContext, snapshot: Snapshot) -> Snapshot:
-        """Send the check of a good bought since the last pass in this room, and take the good back (shops.py)."""
+        """Send the check of a good bought since the last pass in this room, and take one copy back (shops.py)."""
         before = self.previous
         if before is None or before.map_code != snapshot.map_code:
             return snapshot
         spent = before.points["Motivation Points"] - snapshot.points["Motivation Points"]
         inventory = bytearray(snapshot.inventory)
         for item, location in self.open_goods(ctx, snapshot.map_code).items():
-            count = bought(PRICES[item], spent, inventory[item] - before.inventory[item])
-            if not count:
+            if not bought(PRICES[item], spent, inventory[item] - before.inventory[item]):
                 continue
             slot = self.at.inventory + item
             if not await bizhawk.guarded_write(ctx.bizhawk_ctx,
-                                               [(slot, bytes((inventory[item] - count,)), ram.MAIN_RAM)],
+                                               [(slot, bytes((inventory[item] - 1,)), ram.MAIN_RAM)],
                                                [(slot, bytes((inventory[item],)), ram.MAIN_RAM)]):
                 continue
-            inventory[item] -= count
+            inventory[item] -= 1
             ctx.locations_checked.add(location)
             await ctx.check_locations({location})
             await self.tell_found_items(ctx, {location})

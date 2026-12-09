@@ -1,8 +1,11 @@
+import asyncio
 import struct
 import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from .. import ram
-from ..client import (CHEST_CONTENTS, Contents, Snapshot, chapter_of, club_challenges, done_locations, given_amount, goal_reached,
+from ..client import (CHEST_CONTENTS, Contents, InazumaElevenClient, Snapshot, chapter_of, club_challenges, done_locations, given_amount, goal_reached,
                       in_game, newly_opened, received_writes, recruited, release_of, technique_writes, tracker_keys)
 from ..chest_text import WORDS, chest_in_reach, message, player_position
 from ..experience import EXP_WORDS, exp_word, needs_patch
@@ -282,11 +285,29 @@ class TestStoryTechniques(unittest.TestCase):
 
 class TestShops(unittest.TestCase):
     def test_a_purchase_is_points_spent_for_goods_added(self) -> None:
-        self.assertEqual(1, bought(price=250, spent=250, added=1))
-        self.assertEqual(3, bought(price=10, spent=30, added=3))
-        self.assertEqual(1, bought(price=250, spent=250, added=2))  # the other one came from the server
-        self.assertEqual(0, bought(price=250, spent=0, added=1))  # a chest or a received item
-        self.assertEqual(0, bought(price=250, spent=900, added=0))  # something else was bought
+        self.assertTrue(bought(price=250, spent=250, added=1))
+        self.assertTrue(bought(price=10, spent=30, added=3))
+        self.assertFalse(bought(price=250, spent=0, added=1))  # a chest or a received item
+        self.assertFalse(bought(price=250, spent=900, added=0))  # something else was bought
+
+    def test_one_copy_of_several_is_taken_back(self) -> None:
+        good = next(iter(SHOP_GOODS.values()))
+        location = shop_location_id(good)
+        client = InazumaElevenClient()
+        client.previous = snapshot(map_code=good.map.encode() + b"\0",
+                                   points={"Motivation Points": 10_000, "Friendship Points": 0})
+        inventory = bytearray(ram.INVENTORY_SIZE)
+        inventory[good.item] = 5
+        after = client.previous._replace(inventory=bytes(inventory),
+                                         points={"Motivation Points": 10_000 - 5 * good.price, "Friendship Points": 0})
+        ctx = SimpleNamespace(bizhawk_ctx=None, checked_locations=set(), locations_checked=set(),
+                              server_locations={location}, check_locations=AsyncMock())
+        with patch("worlds.inazuma_eleven.client.bizhawk.guarded_write", AsyncMock(return_value=True)) as write, \
+                patch.object(client, "tell_found_items", AsyncMock()):
+            result = asyncio.run(client.check_shop(ctx, after))
+        self.assertEqual(4, result.inventory[good.item])
+        self.assertEqual(bytes((4,)), write.call_args.args[1][0][1])
+        ctx.check_locations.assert_awaited_once_with({location})
 
     def test_a_good_is_named_after_its_check(self) -> None:
         self.assertEqual(b"Gym key".ljust(32, b"\0"), offer_name("Gym key", None))
