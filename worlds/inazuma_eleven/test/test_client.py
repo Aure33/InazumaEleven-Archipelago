@@ -314,7 +314,7 @@ class TestShops(unittest.TestCase):
         self.assertEqual(b"Crampons de 7 (bought)".ljust(32, b"\0"), bought_name(b"Crampons de 7 lieues"))
 
     def test_a_good_is_named_after_its_check(self) -> None:
-        self.assertEqual(b"Gym key".ljust(32, b"\0"), offer_name("Gym key", None))
+        self.assertEqual(b"Gym key (Mark)".ljust(32, b"\0"), offer_name("Gym key", "Mark"))
         self.assertEqual(b"Shield (Friend)".ljust(32, b"\0"), offer_name("Shield", "Friend"))
         long = offer_name("Progressive Chapter", "A very long player name")
         self.assertEqual(32, len(long))

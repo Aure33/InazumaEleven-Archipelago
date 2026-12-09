@@ -451,8 +451,8 @@ class InazumaElevenClient(BizHawkClient):
             elif found is None:
                 name = name_field(originals[item])
             else:
-                other = None if ctx.slot_concerns_self(found.player) else ctx.player_names[found.player]
-                name = offer_name(ctx.item_names.lookup_in_slot(found.item, found.player), other)
+                name = offer_name(ctx.item_names.lookup_in_slot(found.item, found.player),
+                                  ctx.player_names[found.player])
             if record[:ram.ITEM_NAME_SIZE] != name:
                 writes.append((table + ram.ITEM_RECORD_SIZE * item, name, ram.MAIN_RAM))
         if writes:
