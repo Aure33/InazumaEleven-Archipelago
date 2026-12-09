@@ -6,7 +6,7 @@ from worlds.AutoWorld import WebWorld, World
 
 from . import client as client  # importing the module registers the BizHawk client
 from . import items, locations, regions, rules
-from .options import POST_GAME_CHAPTER, InazumaElevenOptions
+from .options import InazumaElevenOptions
 from .rom import InazumaElevenProcedurePatch, InazumaElevenSettings
 
 
@@ -79,8 +79,10 @@ class InazumaElevenWorld(World):
             "goal_chapter": self.options.last_chapter(),
             # The client sends the goal when StoryFlag reaches this value (0: the whole story, milestone 255 instead).
             "goal_story_flag": locations.goal_story_flag(self.options.last_chapter()),
-            # After the end: the client sends the goal on a win against this Top Match node (0: no such goal).
-            "goal_top_match": locations.INAZUMA_08_NODE if self.options.last_chapter() == POST_GAME_CHAPTER else 0,
+            # After the end: the client sends the goal on a win against each of these Top Match nodes (none: no such
+            # goal). goal_top_match (one node) is kept for the clients of games generated before goal_top_matches.
+            "goal_top_matches": locations.goal_top_nodes(self),
+            "goal_top_match": next(iter(locations.goal_top_nodes(self)), 0),
             # The client holds each new chapter until its Progressive Chapter item is received (chapters.py).
             "progressive_chapters": self.options.progressive_chapters.value,
             # The PopTracker pack shows the friendly matches only when they are in the slot.

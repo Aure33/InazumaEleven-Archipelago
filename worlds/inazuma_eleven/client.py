@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Sequence
 from typing import TYPE_CHECKING, NamedTuple
 
 from NetUtils import ClientStatus
@@ -181,11 +181,11 @@ def done_locations(snapshot: Snapshot, location_ids: Collection[int]) -> set[int
     return done
 
 
-def goal_reached(snapshot: Snapshot, goal_story_flag: int, goal_top_match: int = 0) -> bool:
+def goal_reached(snapshot: Snapshot, goal_story_flag: int, goal_top_matches: Sequence[int] = ()) -> bool:
     """The end of the goal chapter, or, for the whole story, milestone 255 (stays after the credits, D30), or after the
-    end a win against the Top Match node `goal_top_match` (Inazuma 08)."""
-    if goal_top_match:
-        return friendly_won(snapshot.top_matches, goal_top_match)
+    end a win against each Top Match node of `goal_top_matches` (Inazuma 08, Fallen Zeus, or both)."""
+    if goal_top_matches:
+        return all(friendly_won(snapshot.top_matches, node) for node in goal_top_matches)
     if goal_story_flag:
         return snapshot.story_flag >= goal_story_flag
     return snapshot.milestones >= ram.LAST_MILESTONE
@@ -359,7 +359,10 @@ class InazumaElevenClient(BizHawkClient):
                 await self.set_shop_names(ctx, snapshot)
 
             slot_data = ctx.slot_data or {}
-            goal = (slot_data.get("goal_story_flag", 0), slot_data.get("goal_top_match", 0))
+            # Games generated before 0.15 only have goal_top_match (one node).
+            top_nodes = slot_data.get("goal_top_matches") or ([slot_data["goal_top_match"]]
+                                                              if slot_data.get("goal_top_match") else [])
+            goal = (slot_data.get("goal_story_flag", 0), top_nodes)
             if not ctx.finished_game and goal_reached(snapshot, *goal):
                 await ctx.send_msgs([{"cmd": "StatusUpdate", "status": ClientStatus.CLIENT_GOAL}])
                 ctx.finished_game = True

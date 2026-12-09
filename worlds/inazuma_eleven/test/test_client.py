@@ -131,9 +131,13 @@ class TestReading(unittest.TestCase):
         table = bytearray(ram.TOP_MATCHES_SIZE)
         table[2:4] = (44).to_bytes(2, "little")  # node 1, FF Regional Pick A: the value of the real win seen in game
         self.assertEqual({pick}, done_locations(snapshot(top_matches=bytes(table)), {pick, woods}))
-        self.assertFalse(goal_reached(snapshot(top_matches=bytes(table), milestones=255), 0, 9))
+        self.assertFalse(goal_reached(snapshot(top_matches=bytes(table), milestones=255), 0, [9]))
         table[18:20] = (44).to_bytes(2, "little")  # node 9, Inazuma 08
-        self.assertTrue(goal_reached(snapshot(top_matches=bytes(table)), 0, 9))
+        self.assertTrue(goal_reached(snapshot(top_matches=bytes(table)), 0, [9]))
+        # Both branches: Inazuma 08 alone is not enough, Fallen Zeus (node 19) is needed too.
+        self.assertFalse(goal_reached(snapshot(top_matches=bytes(table)), 0, [9, 19]))
+        table[38:40] = (44).to_bytes(2, "little")
+        self.assertTrue(goal_reached(snapshot(top_matches=bytes(table)), 0, [9, 19]))
 
     def test_challenge_tiers(self) -> None:
         one, three = LOCATION_NAME_TO_ID["Win 1 Challenge"], LOCATION_NAME_TO_ID["Win 3 Challenges"]

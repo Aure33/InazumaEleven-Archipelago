@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- Goal **fallen_zeus** (the governor's other branch, up to Ultra Zeus) and goal **both** (win once Inazuma 08 and Ultra
+  Zeus are beaten). New games only.
+
 ## 0.14.0 - 2026-12-09
 
 Shops, real items in chests, the whole governor route, and a DeathLink fix.

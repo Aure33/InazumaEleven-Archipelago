@@ -18,6 +18,9 @@ class Goal(Choice):
     inazuma_08: after the end of the story, beat Inazuma 08 at the end of the governor's Top Matches route (talk to him
     in his office, 2nd floor of the main building). The eight teams before it on the route are locations; two of them
     must be beaten with a team of a single element (all Air players, then all Fire players): recruit enough first.
+    fallen_zeus: the same route's other branch, ending with Ultra Zeus (Fallen Zeus in English, last team of the top
+    branch): two of its teams need a team of a single element too (all Earth players, then all Wood players).
+    both: both branches, the goal is reached once Inazuma 08 and Ultra Zeus are beaten (all four elements needed).
     Only the locations you can do before the goal are included (Goal Chapter is only used by chapter).
     """
 
@@ -26,6 +29,8 @@ class Goal(Choice):
     option_royal_academy = 1
     option_zeus = 2
     option_inazuma_08 = 3
+    option_fallen_zeus = 4
+    option_both = 5
     default = 0
 
 
@@ -194,6 +199,6 @@ class InazumaElevenOptions(PerGameCommonOptions):
             return ROYAL_ACADEMY_CHAPTER
         if self.goal == Goal.option_zeus:
             return ZEUS_CHAPTER
-        if self.goal == Goal.option_inazuma_08:
+        if self.goal in (Goal.option_inazuma_08, Goal.option_fallen_zeus, Goal.option_both):
             return POST_GAME_CHAPTER
         return self.goal_chapter.value
