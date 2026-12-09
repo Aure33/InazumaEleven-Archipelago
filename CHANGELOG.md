@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-09
+
+Shops, real items in chests, the whole governor route, and a DeathLink fix.
+
 ### Fixed
 - **DeathLink**: the client misread the match state (it followed the opposing team's form, which depends on the goal
   difference). A match lost by one or two goals sent no death; a match 3 goals behind sent one before it was over; a
