@@ -18,7 +18,8 @@ LINE = 30
 """Characters that fit on one line of the message box."""
 
 CHEST_CHAPTERS = {data.number: data.chapter for data in CHESTS}
-WORDS = {b"YEEF": ("Vous obtenez:", "pour"), b"YEEP": ("Item found:", "for")}
+WORDS = {b"YEEF": ("Vous obtenez:", "pour"), b"YEEP": ("Item found:", "for"),
+         b"YEES": ("Has conseguido:", "para")}
 """Release -> first line of the message, and the word before the other player's name."""
 
 

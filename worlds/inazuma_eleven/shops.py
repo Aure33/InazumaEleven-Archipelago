@@ -12,10 +12,10 @@ from .location_data import SHOPS
 
 ORIGINAL_NAMES: dict[bytes, dict[int, bytes]] = {
     code: {item: names[index] for shop in SHOPS for item, _, *names in shop.goods}
-    for index, code in enumerate((b"YEEF", b"YEEP"))
+    for index, code in enumerate((b"YEEF", b"YEEP", b"YEES"))
 }
 """Release -> item number -> its name in the game."""
-PRICES: dict[int, int] = {item: price for shop in SHOPS for item, price, _, _ in shop.goods}
+PRICES: dict[int, int] = {item: price for shop in SHOPS for item, price, *_ in shop.goods}
 
 
 def name_field(name: bytes) -> bytes:

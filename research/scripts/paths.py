@@ -13,3 +13,4 @@ REMOTE_DIR = RESEARCH_DIR / "remote"  # ordres, comptes rendus, captures
 DUMP_DIR = RESEARCH_DIR / "dumps"  # photos de la mémoire
 ROM_FR = RESEARCH_DIR / "ie1_research.nds"  # copie de Claude de la ROM FR YEEF
 ROM_EN = RESEARCH_DIR / "ie1_research_en.nds"  # copie de Claude de la ROM EN YEEP
+ROM_ES = RESEARCH_DIR / "ie1_research_es.nds"  # copie de Claude de la ROM ES YEES

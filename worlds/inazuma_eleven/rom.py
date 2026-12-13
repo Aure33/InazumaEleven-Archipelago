@@ -16,19 +16,19 @@ PATCH_FILE_ENDING = ".apie1"
 
 
 def check_header(rom: bytes) -> None:
-    """Raise if `rom` is not a supported release: English (YEEP) or French (YEEF), revision 0.
+    """Raise if `rom` is not a supported release: English (YEEP), French (YEEF) or Spanish (YEES), revision 0.
 
     The cartridge header has the same layout as its copy in memory that the client reads (ram.ROM_HEADER_COPY).
     """
     if (rom[:len(ram.TITLE)] != ram.TITLE or bytes(rom[0x0C:0x10]) not in ram.RELEASES
             or rom[0x10:0x12] != ram.MAKER or rom[ram.REVISION_OFFSET] != 0):
         raise ValueError("This is not a supported Inazuma Eleven ROM: use the European release, English (game code "
-                         "YEEP) or French (YEEF), revision 0.")
+                         "YEEP), French (YEEF) or Spanish (YEES), revision 0.")
 
 
 class InazumaElevenSettings(settings.Group):
     class RomFile(settings.UserFilePath):
-        """File name of your Inazuma Eleven ROM (European release: English YEEP, or French YEEF)"""
+        """File name of your Inazuma Eleven ROM (European release: English YEEP, French YEEF or Spanish YEES)"""
         description = "Inazuma Eleven ROM File"
         copy_to = "Inazuma Eleven (Europe).nds"
 

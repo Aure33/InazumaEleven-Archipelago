@@ -20,6 +20,7 @@ import ndspy.rom
 from extract_rom_data import (
     EXPECTED_SHA1,
     EXPECTED_SHA1_EN,
+    EXPECTED_SHA1_ES,
     FILES,
     MAP_SCRIPTS,
     _all_names,
@@ -37,7 +38,7 @@ from extract_rom_data import (
     read_script_chapters,
     read_treasure,
 )
-from paths import ROM_EN, ROM_FR
+from paths import ROM_EN, ROM_ES, ROM_FR
 from rom_text import cstring
 from ssd import parse, records
 
@@ -91,15 +92,18 @@ SHOP_GOODS = 8  # articles retenus par boutique, les moins chers d'abord (la plu
 SHOP_UNLOCK = 41  # item.dat : 0 = en vente dès le départ, sinon l'article arrive plus tard (collège seulement, C80)
 
 
-def shop_goods(rom: ndspy.rom.NintendoDSRom, rom_en: ndspy.rom.NintendoDSRom, shop: int) -> list[tuple]:
-    """(n° d'objet, prix, nom FR en octets du jeu, nom EN) des articles les moins chers d'une boutique."""
+def shop_goods(rom: ndspy.rom.NintendoDSRom, rom_en: ndspy.rom.NintendoDSRom, rom_es: ndspy.rom.NintendoDSRom,
+               shop: int) -> list[tuple]:
+    """(n° d'objet, prix, nom FR en octets du jeu, nom EN, nom ES) des articles les moins chers d'une boutique."""
     ids = struct.unpack_from("<32H", rom.getFileByName("data_iz/logic/fr/shop.dat"), shop * SHOP_SIZE)
-    fr, en = (r.getFileByName(f"data_iz/logic/{lang}/item.dat") for r, lang in ((rom, "fr"), (rom_en, "en")))
+    fr, en, es = (r.getFileByName(f"data_iz/logic/{lang}/item.dat")
+                  for r, lang in ((rom, "fr"), (rom_en, "en"), (rom_es, "sp")))
+    assert rom_es.getFileByName("data_iz/logic/sp/shop.dat") == rom.getFileByName("data_iz/logic/fr/shop.dat")
 
     def name(data: bytes, item: int) -> bytes:
         return bytes(data[item * ITEM_RECORD:item * ITEM_RECORD + 32]).split(b"\0", 1)[0]
 
-    goods = [(item, struct.unpack_from("<H", fr, item * ITEM_RECORD + 36)[0], name(fr, item), name(en, item))
+    goods = [(item, struct.unpack_from("<H", fr, item * ITEM_RECORD + 36)[0], name(fr, item), name(en, item), name(es, item))
              for item in ids if item and not fr[item * ITEM_RECORD + SHOP_UNLOCK]]
     return sorted(goods, key=lambda good: good[1])[:SHOP_GOODS]
 
@@ -123,11 +127,12 @@ def keys_by_map(exits: dict[str, dict[str, int]]) -> dict[str, frozenset[int]]:
 
 
 def build() -> str:
-    for path, expected in ((ROM_FR, EXPECTED_SHA1), (ROM_EN, EXPECTED_SHA1_EN)):
+    for path, expected in ((ROM_FR, EXPECTED_SHA1), (ROM_EN, EXPECTED_SHA1_EN), (ROM_ES, EXPECTED_SHA1_ES)):
         if sha1_of(path) != expected:
             raise SystemExit(f"ROM inattendue : {path}")
     rom = ndspy.rom.NintendoDSRom(ROM_FR.read_bytes())
     en = ndspy.rom.NintendoDSRom(ROM_EN.read_bytes())
+    es = ndspy.rom.NintendoDSRom(ROM_ES.read_bytes())
 
     def get(key: str) -> bytes:
         return rom.getFileByName(FILES[key])
@@ -206,7 +211,7 @@ def build() -> str:
     shop_lines = []
     for shop, (map_code, title) in SHOP_ROOMS.items():
         shop_lines.append(f"    ShopData({shop}, {map_code!r}, {title!r}, {place(map_code)[2]}, (")
-        shop_lines += [f"        {good!r}," for good in shop_goods(rom, en, shop)]
+        shop_lines += [f"        {good!r}," for good in shop_goods(rom, en, es, shop)]
         shop_lines.append("    )),")
 
     titles_en = {number: title for _, number, title in read_milestones(get_en("milestones"))[0]}
@@ -249,8 +254,8 @@ def build() -> str:
         "    name: str",
         "    chapter: int",
         '    """Story chapter from which its room is open."""',
-        "    goods: tuple[tuple[int, int, bytes, bytes], ...]",
-        '    """(item number, price, French name, English name) of its cheapest goods, names as the game stores them."""',
+        "    goods: tuple[tuple[int, int, bytes, bytes, bytes], ...]",
+        '    """(item number, price, French, English and Spanish name) of its cheapest goods, names as the game stores them."""',
         "",
         "",
         "ITEMS: dict[str, tuple[int, str]] = {",

@@ -4,7 +4,7 @@
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 or later
 - [BizHawk](https://tasvideos.org/BizHawk/ReleaseHistory) 2.11 (melonDS core)
-- Your own copy of Inazuma Eleven, European release: English (YEEP, revision 0) or French (YEEF, revision 0)
+- Your own copy of Inazuma Eleven, European release: English (YEEP), French (YEEF) or Spanish (YEES, experimental), revision 0
 
 ## Installing the world
 
@@ -22,7 +22,7 @@ archipelago.gg offers it too). Give each player their own.
 ## Playing
 
 1. Open your `.apie1` file (double-click it, or "Open Patch" in the Archipelago Launcher). The first time, Archipelago
-   asks for your ROM (English or French) and for `EmuHawk.exe`, then remembers them.
+   asks for your ROM (English, French or Spanish) and for `EmuHawk.exe`, then remembers them.
 2. BizHawk starts with your ROM and the connector script, and the **BizHawk Client** opens. Start a new game, or load
    your save, then connect the client to the server (`/connect <address>`) and type your slot name.
 

@@ -29,6 +29,7 @@ EXPECTED_SHA1 = "7fd6dfbd3821b17e0f8dbbf0bcea151c659d2b52"  # FR YEEF rév. 0
 # Version anglaise européenne : source des noms anglais officiels (mêmes tables, dossiers de langue « en »).
 DEFAULT_ROM_EN = ROM_EN
 EXPECTED_SHA1_EN = "d55169c0b93d26b4037379d3b81a61b5404945e5"  # EN YEEP rév. 0
+EXPECTED_SHA1_ES = "1977bf71a45a9ab654427f359eb7fbaa62d97ebe"  # ES YEES rév. 0
 
 FILES = {
     "item": "data_iz/logic/fr/item.dat",

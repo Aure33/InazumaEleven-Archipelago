@@ -6,7 +6,7 @@ This is a work in progress: an [Archipelago](https://archipelago.gg) multiworld 
 (Nintendo DS), played in BizHawk with the generic BizHawk Client. The ROM is not modified; a client reads and writes
 the game's memory.
 
-You need your own copy of the game, European release, **English** (game code `YEEP`) or French (`YEEF`), revision 0:
+You need your own copy of the game, European release, **English** (game code `YEEP`), French (`YEEF`) or Spanish (`YEES`, experimental), revision 0:
 this repository contains no ROM and no game data.
 
 ## How to play (short version)
