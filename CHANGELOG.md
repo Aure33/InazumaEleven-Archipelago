@@ -5,9 +5,13 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.16.0 - 2026-12-13
+
+The Spanish game can now be used. Replace the apworld; games already generated keep working.
+
 ### Added
-- The European Spanish release (`YEES`, revision 0) is accepted, with Spanish messages in chests.
-  Not yet tested in game.
+- The European Spanish release (`YEES`, revision 0), with Spanish messages in chests. Archipelago item names stay in
+  English.
 
 ## 0.15.0 - 2026-12-09
 
