@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Added
+- The European Spanish release (`YEES`, revision 0) is accepted, with Spanish messages in chests.
+  Not yet tested in game.
+
 ## 0.15.0 - 2026-12-09
 
 Two new goals on the governor's route. They apply to new games only: games already generated keep working.

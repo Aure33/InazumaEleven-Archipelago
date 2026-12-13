@@ -14,8 +14,8 @@ import sys
 
 from remote import send
 
-SHIFT = 0x560 if os.environ.get("IE1_ROM") == "en" else 0
-"""IE1_ROM=en : ROM anglaise YEEP, toutes les adresses à − 0x560 (C51, table des personnages comprise, C68)."""
+SHIFT = {"en": 0x560, "es": 0x120}.get(os.environ.get("IE1_ROM", ""), 0)
+"""IE1_ROM=en : ROM anglaise YEEP, adresses à − 0x560 (C51, C68) ; es : ROM espagnole YEES, à − 0x120 (C82)."""
 PLAYER_SLOT = int(os.environ.get("IE1_PLAYER_SLOT", "0"))
 """N° du personnage qu'on déplace : 0 = Mark pendant l'histoire ; après la fin, Mark est plus loin dans le tableau (le
 personnage de fiche n° 10, suivi des fiches 30, 2 et 0 : n° 10 dans la partie FR, 5 dans la partie EN, C68)."""

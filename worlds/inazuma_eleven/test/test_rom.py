@@ -27,6 +27,9 @@ class TestRomCheck(unittest.TestCase):
     def test_the_french_release_passes(self) -> None:
         check_header(bytes(header(b"YEEF")))
 
+    def test_the_spanish_release_passes(self) -> None:
+        check_header(bytes(header(b"YEES")))
+
     def test_another_revision_is_refused(self) -> None:
         with self.assertRaises(ValueError):
             check_header(bytes(header(revision=1)))

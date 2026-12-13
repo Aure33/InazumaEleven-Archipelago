@@ -59,6 +59,7 @@ class TestChestText(unittest.TestCase):
         self.assertEqual(b"Item found:\nGym key!\0", message(WORDS[b"YEEP"], "Gym key", None, 120))
         self.assertEqual(b"Item found:\nSenzu Bean\nfor Goku!\0", message(WORDS[b"YEEP"], "Senzu Bean", "Goku", 120))
         self.assertEqual(b"Vous obtenez:\nShield\npour Goku!\0", message(WORDS[b"YEEF"], "Shield", "Goku", 160))
+        self.assertEqual(b"Has conseguido:\nShield\npara Goku!\0", message(WORDS[b"YEES"], "Shield", "Goku", 150))
         long = message(WORDS[b"YEEP"], "A very long item name that goes on and on % é forever " * 3, "Name" * 20, 120)
         self.assertLessEqual(len(long), 120)
         self.assertNotIn(b"%", long)
@@ -246,6 +247,11 @@ class TestReleases(unittest.TestCase):
         english = release_of(self.header(b"YEEP"))
         self.assertEqual(ram.FRENCH.inventory - 0x560, english.inventory)
         self.assertEqual(ram.FRENCH.story_flag - 0x560, english.story_flag)
+
+    def test_spanish(self) -> None:
+        spanish = release_of(self.header(b"YEES"))
+        self.assertEqual(ram.FRENCH.inventory - 0x120, spanish.inventory)
+        self.assertEqual(ram.FRENCH.item_table_pointer - 0x120, spanish.item_table_pointer)
 
     def test_other_games_and_revisions(self) -> None:
         self.assertIsNone(release_of(self.header(b"YEEJ")))  # Japanese release: not supported

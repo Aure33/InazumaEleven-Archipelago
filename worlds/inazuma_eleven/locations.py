@@ -243,7 +243,7 @@ class ShopGood(NamedTuple):
 _ITEM_BY_NUMBER = {number: name for name, (number, _) in ITEMS.items()}
 SHOP_GOODS: dict[str, ShopGood] = {
     f"{shop.name} - Buy {_ITEM_BY_NUMBER[item]}": ShopGood(shop.number, shop.map, shop.chapter, rank, item, price)
-    for shop in SHOPS for rank, (item, price, _, _) in enumerate(shop.goods)
+    for shop in SHOPS for rank, (item, price, *_) in enumerate(shop.goods)
 }
 
 

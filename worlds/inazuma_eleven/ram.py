@@ -3,7 +3,8 @@
 The constants are those of the French release (YEEF rev. 0), each checked in game (research/ram_map.md). The English
 release (YEEP rev. 0) has the same code and data with a 0x560-byte shorter ARM9 binary: its whole static data area
 (BSS) is the French one moved 0x560 bytes down, which holds every address below (research/decisions.md, C51; checked in
-game on the English release, C52).
+game on the English release, C52). The Spanish release (YEES rev. 0) is the same again, moved 0x120 bytes down
+(research/decisions.md, C82).
 """
 from typing import NamedTuple
 
@@ -15,7 +16,7 @@ TITLE = b"INAZUMA11\0\0\0"
 """Title in the header copy (12 bytes), followed by the game code (4 bytes) and the maker code "01" (Nintendo)."""
 MAKER = b"01"
 REVISION_OFFSET = 0x1E
-"""Revision byte in the header copy: 0 for both supported releases."""
+"""Revision byte in the header copy: 0 for every supported release."""
 
 INVENTORY = 0x0CACEC
 INVENTORY_SIZE = 1024
@@ -122,6 +123,7 @@ class ChestText(NamedTuple):
 CHEST_TEXTS = {
     b"YEEF": ChestText(0x0B46D0, (0x020B2058, 0x020B3240, 0x020B318C, 0x020B2278, 0x020B1F14, 0x020B18DC), 0x0B3F64, 160),
     b"YEEP": ChestText(0x0B4170, (0x020B1A98, 0x020B2038, 0x020B1E0C, 0x020B1E28, 0x020B1ED8, 0x020B0DA4), 0x0B3AA4, 120),
+    b"YEES": ChestText(0x0B45AC, (0x020B1224, 0x020B2928, 0x020B2A30, 0x020B2474, 0x020B24EC, 0x020B1238), 0x0B3CAC, 150),
 }
 
 
@@ -176,7 +178,10 @@ ENGLISH_SHIFT = -0x560
 """The English static data area (0x020BB040-0x020FC7E0) is the French one (0x020BB5A0-0x020FCD40) minus 0x560: same
 size, and the 63 data addresses used by the code move by the same amount (research/decisions.md, C51)."""
 ENGLISH = Addresses(*(address + ENGLISH_SHIFT for address in FRENCH))
-RELEASES = {b"YEEF": FRENCH, b"YEEP": ENGLISH}
+SPANISH_SHIFT = -0x120
+"""Spanish static data area: 0x020BB480-0x020FCC20, the French one minus 0x120 (research/decisions.md, C82)."""
+SPANISH = Addresses(*(address + SPANISH_SHIFT for address in FRENCH))
+RELEASES = {b"YEEF": FRENCH, b"YEEP": ENGLISH, b"YEES": SPANISH}
 """Game code (header copy +0x0C) -> addresses of that release."""
 
 POINTS_CAP = 999_999
