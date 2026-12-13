@@ -108,7 +108,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-09 : **v0.14.0 publiée** (boutiques, vrai objet dans les coffres, parcours du gouverneur, correction DeathLink). Fin Ultra Zeus / les deux (#134) à faire avant la 1.0.
 - 2026-12-09 : #134 fins `fallen_zeus` et `both` codées (D63), essai réel EN de `fallen_zeus` réussi ; **v0.15.0 publiée**.
 - 2026-12-13 : #151 **ROM espagnole `YEES`** (envoyée par un joueur, C82) : adresses FR − 0x120, **essai réel réussi**
-  (sauvegarde FR, contrôles, objet reçu, coffres en espagnol, boutique, DeathLink reçu) ; pas encore publiée.
+  (sauvegarde FR, contrôles, objet reçu, coffres en espagnol, boutique, DeathLink reçu) ; **v0.16.0 publiée**.
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
