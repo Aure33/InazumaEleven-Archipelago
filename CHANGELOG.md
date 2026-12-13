@@ -6,7 +6,7 @@ This file lists the notable changes to the world. Versions follow `world_version
 ## Unreleased
 
 ### Added
-- **Experimental:** the European Spanish release (`YEES`, revision 0) is accepted, with Spanish messages in chests.
+- The European Spanish release (`YEES`, revision 0) is accepted, with Spanish messages in chests.
   Not yet tested in game.
 
 ## 0.15.0 - 2026-12-09

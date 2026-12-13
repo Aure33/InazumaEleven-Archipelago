@@ -112,7 +112,7 @@ the chest held and for whom.
 
 ## Which version of the game?
 
-The European releases, revision 0: English (game code YEEP), French (YEEF) and Spanish (YEES, experimental: not yet tested in game).
+The European releases, revision 0: English (game code YEEP), French (YEEF) and Spanish (YEES).
 Names of items and places in Archipelago stay in English.
 
 ## Is there a tracker?

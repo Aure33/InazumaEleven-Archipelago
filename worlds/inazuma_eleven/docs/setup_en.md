@@ -4,7 +4,7 @@
 
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.8 or later
 - [BizHawk](https://tasvideos.org/BizHawk/ReleaseHistory) 2.11 (melonDS core)
-- Your own copy of Inazuma Eleven, European release: English (YEEP), French (YEEF) or Spanish (YEES, experimental), revision 0
+- Your own copy of Inazuma Eleven, European release: English (YEEP), French (YEEF) or Spanish (YEES), revision 0
 
 ## Installing the world
 
