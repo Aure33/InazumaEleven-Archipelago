@@ -109,6 +109,10 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
 - 2026-12-09 : #134 fins `fallen_zeus` et `both` codées (D63), essai réel EN de `fallen_zeus` réussi ; **v0.15.0 publiée**.
 - 2026-12-13 : #151 **ROM espagnole `YEES`** (envoyée par un joueur, C82) : adresses FR − 0x120, **essai réel réussi**
   (sauvegarde FR, contrôles, objet reçu, coffres en espagnol, boutique, DeathLink reçu) ; **v0.16.0 publiée**.
+- 2026-12-21 : retours de testeurs : #155 **les deux scènes du Choc du dragon du ch. 2 envoyaient une mort** (Défis
+  perdus imposés, fiche 25, C83, D64), corrigé, essais réels ; #154 (mort « après un match gagné » en avance rapide) =
+  sans doute la 1re scène, qui suit le match contre KFT : matchs gagnés à ×8 sans mort. Vieux états `ch01_*` : ne pas
+  les charger (fenêtre « sync settings mismatch » qui bloque la télécommande).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status

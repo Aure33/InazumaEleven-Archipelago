@@ -5,6 +5,13 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Fixed
+- DeathLink: the two chapter 2 scenes where Kevin uses Dragon Crash, after the matches against the Inazuma KFT, no
+  longer send a death. The game counts them as challenges lost whatever the player does. This was also the death seen
+  "after a won match" with fast forward: the first scene comes right after the match.
+- DeathLink: a challenge lost by the story is recognised even when the client did not see it being played (fast
+  forward).
+
 ## 0.16.0 - 2026-12-13
 
 The Spanish game can now be used. Replace the apworld; games already generated keep working.
