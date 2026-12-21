@@ -111,7 +111,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   (sauvegarde FR, contrôles, objet reçu, coffres en espagnol, boutique, DeathLink reçu) ; **v0.16.0 publiée**.
 - 2026-12-21 : retours de testeurs : #155 **les deux scènes du Choc du dragon du ch. 2 envoyaient une mort** (Défis
   perdus imposés, fiche 25, C83, D64), corrigé, essais réels ; #154 (mort « après un match gagné » en avance rapide) =
-  sans doute la 1re scène, qui suit le match contre KFT : matchs gagnés à ×8 sans mort. Vieux états `ch01_*` : ne pas
+  sans doute la 1re scène, qui suit le match contre KFT : matchs gagnés à ×8 sans mort. **v0.16.1 publiée**. Vieux états `ch01_*` : ne pas
   les charger (fenêtre « sync settings mismatch » qui bloque la télécommande).
 
 ## Gestion de projet
