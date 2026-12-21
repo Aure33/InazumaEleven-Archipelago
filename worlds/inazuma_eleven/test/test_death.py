@@ -63,6 +63,26 @@ class TestSendDeath(unittest.TestCase):
             after = state(story_flag=flag + 1, opponent=1, challenge_losses=1)
             self.assertEqual(sent, tracker.in_game(after)[0], (flag, opponent))
 
+    def test_dragon_crash_scenes_of_chapter_2(self) -> None:
+        """Values read in the game (#155): opponent 25 stays after the scene, the story is at 2085, then 2095."""
+        for during, after in ((2085, 2085), (2094, 2095)):
+            tracker = DeathTracker()
+            tracker.in_game(state(story_flag=during - 5, opponent=11))
+            tracker.in_game(state(phase=PLAYING, story_flag=during, opponent=25))
+            self.assertFalse(tracker.in_game(state(story_flag=after, opponent=25, challenge_losses=1))[0], during)
+
+    def test_scripted_scene_not_seen_being_played(self) -> None:
+        """Fast forward: the scene is over before the client sees it; the values read after it are enough."""
+        tracker = DeathTracker()
+        tracker.in_game(state(phase=PLAYING, story_flag=2070, opponent=11))  # the match against the Inazuma KFT
+        tracker.in_game(state(phase=RESULT, our_goals=3, story_flag=2080, opponent=11))
+        self.assertFalse(tracker.in_game(state(story_flag=2085, opponent=25, challenge_losses=1))[0])
+        tracker.in_game(state(phase=PLAYING, story_flag=2093, opponent=43, challenge_losses=1))
+        self.assertFalse(tracker.in_game(state(story_flag=2095, opponent=25, challenge_losses=2))[0])
+        # A real challenge lost later still sends one.
+        tracker.in_game(state(phase=PLAYING, story_flag=2096, opponent=131, challenge_losses=2))
+        self.assertTrue(tracker.in_game(state(story_flag=2096, opponent=131, challenge_losses=3))[0])
+
     def test_won_match_and_draw_send_nothing(self) -> None:
         tracker = DeathTracker()
         self.assertFalse(tracker.in_game(state(phase=RESULT, our_goals=2, their_goals=1))[0])

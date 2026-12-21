@@ -39,12 +39,16 @@ SCRIPTED_MATCHES = (
 )
 """StoryFlag ranges of the matches the story makes you lose."""
 SCRIPTED_CHALLENGES = frozenset({
+    # Kevin's Dragon Crash scenes of chapter 2 (games.dat 25, a scripted mini-match), after the matches against the
+    # Inazuma KFT: the story stays at 2085 after the first one, moves to 2095 right after the second one (#155).
+    (2085, 25), (2094, 25), (2095, 25),
     (7050, 39), (7130, 39),  # sumo shots of chapter 7
     (8141, 14),              # rugby shot of chapter 8
     (9030, 9), (9140, 39), (9150, 9),  # sumo shots of chapter 9
 })
-"""(StoryFlag, opponent) of the shots that the game counts as challenges lost whatever the player does (C67), read
-while they are played: the story moves on right after."""
+"""(StoryFlag, opponent) of the shots that the game counts as challenges lost whatever the player does (C67, C83),
+read while they are played: the story moves on right after. Also compared with the values read when the loss is
+seen: a short scene may be over before the client sees it being played (fast forward)."""
 
 
 def points_left(total: int) -> int:
@@ -123,7 +127,8 @@ class DeathTracker:
         self.challenge_losses = state.challenge_losses
         send = False
         if challenge_lost or match_lost:
-            imposed = ((story_flag, opponent) in SCRIPTED_CHALLENGES if challenge_lost
+            imposed = ((story_flag, opponent) in SCRIPTED_CHALLENGES
+                       or (state.story_flag, state.opponent) in SCRIPTED_CHALLENGES if challenge_lost
                        else any(first <= story_flag <= last for first, last in SCRIPTED_MATCHES))
             send = not (self.counted or self.forced or imposed)
             self.counted = True
