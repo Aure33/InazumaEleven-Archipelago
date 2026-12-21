@@ -5,6 +5,10 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+## 0.16.1 - 2026-12-21
+
+DeathLink fixes. Replace the apworld; games already generated keep working.
+
 ### Fixed
 - DeathLink: the two chapter 2 scenes where Kevin uses Dragon Crash, after the matches against the Inazuma KFT, no
   longer send a death. The game counts them as challenges lost whatever the player does. This was also the death seen
