@@ -117,7 +117,7 @@ Names of items and places in Archipelago stay in English.
 
 ## Is there a tracker?
 
-Yes: a PopTracker pack, built from your own ROM (see the README of the world's repository). It shows every room with
+Yes: a PopTracker pack, attached to every release of the world. It shows every room with
 its minimap and a pin on each chest, where it stands in the room; it follows the area you are in and the story chapter you have reached.
 
 ## How do I play?

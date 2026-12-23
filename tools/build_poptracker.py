@@ -8,7 +8,8 @@ ROM: extract them first (they never go into the repository):
 Then run with the Python of the Archipelago clone (it imports the world):
     ~/Coding/ArchipelagoRom/Archipelago/.venv/bin/python tools/build_poptracker.py [--deploy <PopTracker packs folder>]
 Output: build/poptracker/inazuma_eleven/ and build/poptracker/inazuma_eleven.zip. Without the minimaps the cards get
-a grey box of the same size instead, with the pins at the same places (the pack still works).
+a grey box of the same size instead, with the pins at the same places (the pack still works); with --require-minimaps
+the build fails instead. tools/release_pack.sh publishes the complete pack on a stable release.
 
 Logic: the same as rules.py, location by location (door keys), plus the story chapter the player has reached: the
 world never locks a chapter, but a chest of chapter 5 cannot be opened before the story gets there. Autotracking uses
@@ -484,6 +485,10 @@ Archipelago:AddRetrievedHandler("storage retrieved handler", onStorage)
 
 
 if __name__ == "__main__":
+    missing = sorted({info["minimap"] for info in PINS["maps"].values()
+                      if not (MINIMAPS / f"{info['minimap']}.png").exists()})
+    if "--require-minimaps" in sys.argv[1:] and missing:
+        sys.exit(f"Minimaps missing in {MINIMAPS}: {', '.join(missing)}")
     build()
     if "--deploy" in sys.argv[1:]:
         target = Path(sys.argv[sys.argv.index("--deploy") + 1]) / "inazuma_eleven"

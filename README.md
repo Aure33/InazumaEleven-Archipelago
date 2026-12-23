@@ -32,8 +32,9 @@ from the game and a pin on each chest, where it stands in the room, and a Story 
 Archipelago connection of PopTracker it follows your game: received keys and Progressive Chapters, checked locations, the story chapter you
 have reached (what you can open now) and the area you are in.
 
-Every release has the pack: `inazuma_eleven_poptracker.zip`. Its room cards show grey boxes (with the pins at the
-right places), because the minimaps come from the game and are never published. To get them, build the pack from your own ROM:
+Every release has the pack: `inazuma_eleven_poptracker.zip`. The pack of the `dev` pre-release shows
+grey boxes in place of the minimaps (with the pins at the right places), because it is built without the ROM. To build
+the complete pack from your own ROM:
 
 ```sh
 python3 -m venv research/.venv && research/.venv/bin/pip install -r research/requirements.txt
@@ -41,7 +42,7 @@ research/.venv/bin/python research/scripts/minimap.py render build/tracker_asset
 ARCHIPELAGO=<Archipelago source checkout> <its Python> tools/build_poptracker.py    # pack in build/poptracker/
 ```
 
-Then copy `build/poptracker/inazuma_eleven.zip` into the `packs` folder of PopTracker, load "Inazuma Eleven
+Copy the pack into the `packs` folder of PopTracker, load "Inazuma Eleven
 Archipelago" and connect with the AP button (server, slot name). The BizHawk Client must be connected too: it sends
 your chapter and map.
 
