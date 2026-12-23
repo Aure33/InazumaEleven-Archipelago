@@ -72,3 +72,6 @@ The repository is private on a free plan, so GitHub cannot enforce these rules. 
   3. Merge.
   4. Run `git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z`. The release workflow checks that the tag matches
      `world_version`, runs the tests and publishes the release.
+  5. Once the release is out, run `tools/release_pack.sh vX.Y.Z` on a PC that has the English ROM: CI builds the
+     PopTracker pack with grey boxes, this script replaces it with the pack that has the room minimaps. The minimaps
+     are only published inside that pack, never committed.

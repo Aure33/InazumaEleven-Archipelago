@@ -58,9 +58,10 @@ def decode(data: bytes) -> Image.Image:
 
 
 def minimaps(rom: ndspy.rom.NintendoDSRom) -> dict[str, Image.Image]:
-    """Toutes les mini-cartes, par code de carte (la version française d'une carte remplace la commune)."""
+    """Toutes les mini-cartes, par code de carte (la version de la langue de la ROM remplace la commune)."""
     found = {}
-    for folder in ("data_iz/map2d", "data_iz/map2d/fr"):
+    languages = [f"data_iz/map2d/{name}" for name, _ in rom.filenames["data_iz/map2d"].folders]  # fr, en ou sp
+    for folder in ("data_iz/map2d", *languages):
         for name in rom.filenames[folder].files:
             if name.endswith("_mn.pac_"):
                 found[name[:-len("_mn.pac_")]] = decode(rom.getFileByName(f"{folder}/{name}"))

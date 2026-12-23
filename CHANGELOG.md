@@ -5,6 +5,9 @@ This file lists the notable changes to the world. Versions follow `world_version
 
 ## Unreleased
 
+### Changed
+- PopTracker pack: the pack of a stable release (from 0.16.1 on) shows the room minimaps instead of grey boxes.
+
 ## 0.16.1 - 2026-12-21
 
 DeathLink fixes. Replace the apworld; games already generated keep working.

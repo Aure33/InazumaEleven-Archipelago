@@ -41,5 +41,5 @@ Téléchargez `inazuma_eleven_poptracker.zip` sur la page de la version et mette
 PopTracker. Chargez « Inazuma Eleven Archipelago » et connectez-le au serveur avec le bouton AP ; le BizHawk Client lui
 envoie votre chapitre et la zone où vous êtes.
 
-Le pack publié montre des cases grises à la place des mini-cartes des pièces, qui viennent du jeu. Pour les avoir,
-construisez le pack à partir de votre propre ROM : voir le README du dépôt du world.
+Le pack de la pré-version `dev` montre des cases grises à la place des mini-cartes des pièces (les points des coffres
+sont aux mêmes endroits) : prenez celui d'une version stable pour les voir.

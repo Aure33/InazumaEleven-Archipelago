@@ -113,6 +113,7 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   perdus imposés, fiche 25, C83, D64), corrigé, essais réels ; #154 (mort « après un match gagné » en avance rapide) =
   sans doute la 1re scène, qui suit le match contre KFT : matchs gagnés à ×8 sans mort. **v0.16.1 publiée**. Vieux états `ch01_*` : ne pas
   les charger (fenêtre « sync settings mismatch » qui bloque la télécommande).
+- 2026-12-23 : #158 **pack PopTracker publié avec les mini-cartes** (choix de l'utilisateur, D65).
 
 ## Gestion de projet
 - Kanban : <https://github.com/users/Aure33/projects/3> (projet n° 3, id `PVT_kwHOBm9efc4BtfPC` ; champ Status
@@ -126,6 +127,8 @@ Premier regard sur la ROM : [research/etude_rom.md](research/etude_rom.md).
   et ce fichier. Chaque changement visible par les joueurs va dans `## Unreleased` du `CHANGELOG.md`.
 - Releases : pré-version `dev` reconstruite à chaque push sur `main` (dès que `worlds/inazuma_eleven` existe) ;
   stable = tag `vX.Y.Z` égal à `world_version`. Construction commune dans `.github/actions/build-world/`.
+  **Après chaque version stable** : `tools/release_pack.sh vX.Y.Z` (remplace le pack à cases grises par celui avec les
+  mini-cartes de la ROM anglaise, D65 ; les images ne vont jamais dans Git).
 - Avant un commit : `tools/check_no_game_files.sh`, `uvx ruff check research tools`, `research/.venv/bin/python -m pytest -q research/tests`.
 - Noms du jeu : `research/rom_names.md`, produit par `research/.venv/bin/python research/scripts/extract_rom_data.py` (ne pas l'éditer à la main).
 
